@@ -560,7 +560,7 @@ const NET = (() => {
   let role = "", code = "", peer = null, me = {}, cb = null, self = "", timer = 0, dirtyMe = false, up = null, lastUp = 0, tries = 0, state = "", onState = () => {
   };
   const ps = /* @__PURE__ */ new Map(), cs = /* @__PURE__ */ new Map(), dirty = /* @__PURE__ */ new Set();
-  const RELAY = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"], TOP = "havales-party-v1/";
+  const RELAY = ["wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"], TOP = "havales-party-v1/";
   const E8 = new TextEncoder(), D8 = new TextDecoder();
   function mqtt(url, sub, onMsg, onUp, onDown) {
     let ws, ok = false, dead = false, buf = new Uint8Array(0), ka = 0;
@@ -699,7 +699,10 @@ const NET = (() => {
             c.fire("open");
           }
           m.forEach((o) => o && (o.t === "bye" ? c.close() : c.fire("data", o)));
-        }, () => say("open"), () => setTimeout(go, 4e3));
+        }, () => {
+          ls("havales-code", code);
+          say("open");
+        }, () => setTimeout(go, 4e3));
         links[n] = l;
       };
       go();
@@ -729,7 +732,7 @@ const NET = (() => {
       clearTimeout(lim);
       l.close();
       fail();
-    }, lim = setTimeout(no, 4500);
+    }, lim = setTimeout(no, 8e3);
     return { stop() {
       done = true;
       clearTimeout(lim);
@@ -911,14 +914,20 @@ const NET = (() => {
     const relay = () => {
       if (rs || done || up || peer !== mine) return;
       rs = true;
-      rl = relayPhone(0, use, () => {
-        if (done || up) return;
-        rl = relayPhone(1, use, () => {
-          if (done || up) return;
+      let left = RELAY.length;
+      const all = RELAY.map((u, n) => relayPhone(n, (c) => {
+        if (up || done) return c.close();
+        all.forEach((a, k) => k !== n && a.stop());
+        use(c);
+      }, () => {
+        if (--left < 1 && !done && !up) {
           say("none");
           again(800);
-        });
-      });
+        }
+      }));
+      rl = { stop() {
+        all.forEach((a) => a.stop());
+      } };
     }, t1 = setTimeout(relay, 3500);
     mine.on("open", () => {
       const c = mine.connect(PRE + code, { reliable: true, serialization: "json", metadata: { id: self } });
