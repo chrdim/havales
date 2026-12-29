@@ -560,6 +560,182 @@ const NET = (() => {
   let role = "", code = "", peer = null, me = {}, cb = null, self = "", timer = 0, dirtyMe = false, up = null, lastUp = 0, tries = 0, state = "", onState = () => {
   };
   const ps = /* @__PURE__ */ new Map(), cs = /* @__PURE__ */ new Map(), dirty = /* @__PURE__ */ new Set();
+  const RELAY = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"], TOP = "havales-party-v1/";
+  const E8 = new TextEncoder(), D8 = new TextDecoder();
+  function mqtt(url, sub, onMsg, onUp, onDown) {
+    let ws, ok = false, dead = false, buf = new Uint8Array(0), ka = 0;
+    const st = (t) => {
+      const b = E8.encode(t);
+      return [b.length >> 8, b.length & 255, ...b];
+    }, pk = (h, body) => {
+      let n = body.length;
+      const l = [];
+      do {
+        let d = n % 128;
+        n = n >> 7;
+        if (n) d |= 128;
+        l.push(d);
+      } while (n);
+      const o = new Uint8Array(1 + l.length + body.length);
+      o[0] = h;
+      o.set(l, 1);
+      o.set(body, 1 + l.length);
+      try {
+        ws.readyState === 1 && ws.send(o);
+      } catch (e) {
+      }
+    };
+    const end = () => {
+      if (dead) return;
+      dead = true;
+      ok = false;
+      clearInterval(ka);
+      onDown && onDown();
+    };
+    try {
+      ws = new WebSocket(url, "mqtt");
+    } catch (e) {
+      setTimeout(end, 0);
+      return { pub() {
+      }, close() {
+      }, get ok() {
+        return false;
+      } };
+    }
+    ws.binaryType = "arraybuffer";
+    ws.onopen = () => pk(16, [...st("MQTT"), 4, 2, 0, 40, ...st("hv" + Math.random().toString(36).slice(2, 14))]);
+    ws.onclose = ws.onerror = end;
+    ws.onmessage = (e) => {
+      const a = new Uint8Array(e.data), j = new Uint8Array(buf.length + a.length);
+      j.set(buf);
+      j.set(a, buf.length);
+      buf = j;
+      for (; ; ) {
+        let i = 1, n = 0, m = 1, d;
+        if (buf.length < 2) return;
+        do {
+          if (i >= buf.length) return;
+          d = buf[i++];
+          n += (d & 127) * m;
+          m *= 128;
+        } while (d & 128);
+        if (buf.length < i + n) return;
+        const h = buf[0], b = buf.subarray(i, i + n);
+        buf = buf.slice(i + n);
+        if (h >> 4 === 2) {
+          if (b[1]) return end();
+          pk(130, [0, 1, ...st(sub), 0]);
+        } else if (h >> 4 === 9) {
+          ok = true;
+          onUp && onUp();
+        } else if (h >> 4 === 3) {
+          const l = b[0] * 256 + b[1];
+          try {
+            onMsg(D8.decode(b.subarray(2, 2 + l)), JSON.parse(D8.decode(b.subarray(2 + l + (h & 6 ? 2 : 0)))));
+          } catch (x) {
+          }
+        }
+      }
+    };
+    ka = setInterval(() => pk(192, []), 2e4);
+    return { pub(t, o) {
+      const b = E8.encode(JSON.stringify(o)), h = st(t), x = new Uint8Array(h.length + b.length);
+      x.set(h);
+      x.set(b, h.length);
+      pk(48, x);
+    }, close() {
+      dead = true;
+      clearInterval(ka);
+      try {
+        ws.close();
+      } catch (e) {
+      }
+    }, get ok() {
+      return ok;
+    } };
+  }
+  function vconn(pub) {
+    const h = {}, q = /* @__PURE__ */ new Map();
+    let t = 0;
+    const c = { open: true, relay: true, on(e, f) {
+      (h[e] = h[e] || []).push(f);
+    }, fire(e, d) {
+      (h[e] || []).forEach((f) => f(d));
+    }, send(o) {
+      if (!c.open) return;
+      q.set(o.t + (o.i || ""), o);
+      if (!t) t = setTimeout(() => {
+        t = 0;
+        pub([...q.values()]);
+        q.clear();
+      }, 80);
+    }, close() {
+      if (!c.open) return;
+      c.open = false;
+      clearTimeout(t);
+      c.fire("close");
+    } };
+    return c;
+  }
+  let links = [];
+  const vs = /* @__PURE__ */ new Map();
+  function relayTv() {
+    links.forEach((l) => l.close());
+    links = [];
+    const my = code;
+    RELAY.forEach((u, n) => {
+      const go = () => {
+        if (role !== "tv" || code !== my) return;
+        const l = mqtt(u, TOP + my + "/up/+", (t, m) => {
+          const id = t.split("/").pop().slice(0, 24);
+          if (!Array.isArray(m)) return;
+          let c = vs.get(id);
+          if (!c || !c.open || c.n !== n) {
+            if (m.some((o) => o && o.t === "bye")) return;
+            c = vconn((o) => links[n] && links[n].pub(TOP + my + "/dn/" + id, o));
+            c.n = n;
+            vs.set(id, c);
+            attach(c, id);
+            c.fire("open");
+          }
+          m.forEach((o) => o && (o.t === "bye" ? c.close() : c.fire("data", o)));
+        }, () => say("open"), () => setTimeout(go, 4e3));
+        links[n] = l;
+      };
+      go();
+    });
+  }
+  function relayPhone(n, ok, fail) {
+    let c = null, done = false;
+    const l = mqtt(RELAY[n], TOP + code + "/dn/" + self, (t, m) => {
+      if (!Array.isArray(m) || done && !c) return;
+      if (!c) {
+        c = vconn((o) => l.pub(TOP + code + "/up/" + self, o));
+        c.on("close", () => {
+          l.pub(TOP + code + "/up/" + self, [{ t: "bye" }]);
+          setTimeout(() => l.close(), 200);
+        });
+        clearTimeout(lim);
+        ok(c);
+      }
+      m.forEach((o) => o && c.fire("data", o));
+    }, () => l.pub(TOP + code + "/up/" + self, [{ t: "p" }, { t: "u", p: me }]), () => {
+      if (c) c.close();
+      else no();
+    });
+    const no = () => {
+      if (done || c) return;
+      done = true;
+      clearTimeout(lim);
+      l.close();
+      fail();
+    }, lim = setTimeout(no, 4500);
+    return { stop() {
+      done = true;
+      clearTimeout(lim);
+      if (!c) l.close();
+    } };
+  }
   const say = (s, m) => {
     if (s !== state || s === "none" || s === "off") {
       state = s;
@@ -602,10 +778,49 @@ const NET = (() => {
     } catch (_) {
     }
   }
+  function attach(c, id) {
+    if (cs.size >= 12 && !cs.has(id)) {
+      c.on("open", () => c.close());
+      return;
+    }
+    c.on("open", () => {
+      const old = cs.get(id);
+      cs.set(id, { c, at: Date.now() });
+      if (old && old.c !== c) try {
+        old.c.close();
+      } catch (_) {
+      }
+      if (!old) ps.set(id, {});
+      tx(c, { t: "q" });
+      tx(c, { t: "u", i: "tv", p: me });
+      ps.forEach((p, k) => {
+        if (k !== id) tx(c, { t: "u", i: k, p });
+      });
+      tell();
+    });
+    c.on("data", (d) => {
+      const e = cs.get(id);
+      if (!e || e.c !== c || !d) return;
+      e.at = Date.now();
+      if (d.t === "u") {
+        ps.set(id, clean(d.p));
+        dirty.add(id);
+        tell();
+      } else if (d.t === "p") {
+        if (c.relay && d.p) ps.set(id, clean(d.p));
+        tx(c, c.relay ? { t: "u", i: "tv", p: me } : { t: "p" });
+      }
+    });
+    c.on("close", () => drop(id, c));
+    c.on("error", () => drop(id, c));
+  }
   function host() {
     self = "tv";
+    const was = code;
     code = ls("havales-code") || String(1e3 + Math.floor(Math.random() * 9e3));
     say("wait");
+    if (code !== was || !links.length) relayTv();
+    else if (links.some((l) => l.ok)) say("open");
     peer = new Peer(PRE + code, Object.assign({ debug: 0 }, SERVER));
     const mine = peer;
     peer.on("open", () => {
@@ -613,40 +828,7 @@ const NET = (() => {
       ls("havales-code", code);
       say("open");
     });
-    peer.on("connection", (c) => {
-      const id = String(c.metadata && c.metadata.id || c.peer).slice(0, 24);
-      if (cs.size >= 12 && !cs.has(id)) {
-        c.on("open", () => c.close());
-        return;
-      }
-      c.on("open", () => {
-        const old = cs.get(id);
-        cs.set(id, { c, at: Date.now() });
-        if (old && old.c !== c) try {
-          old.c.close();
-        } catch (_) {
-        }
-        if (!old) ps.set(id, {});
-        tx(c, { t: "q" });
-        tx(c, { t: "u", i: "tv", p: me });
-        ps.forEach((p, k) => {
-          if (k !== id) tx(c, { t: "u", i: k, p });
-        });
-        tell();
-      });
-      c.on("data", (d) => {
-        const e = cs.get(id);
-        if (!e || e.c !== c || !d) return;
-        e.at = Date.now();
-        if (d.t === "u") {
-          ps.set(id, clean(d.p));
-          dirty.add(id);
-          tell();
-        } else if (d.t === "p") tx(c, { t: "p" });
-      });
-      c.on("close", () => drop(id, c));
-      c.on("error", () => drop(id, c));
-    });
+    peer.on("connection", (c) => attach(c, String(c.metadata && c.metadata.id || c.peer).slice(0, 24)));
     peer.on("disconnected", () => {
       setTimeout(() => {
         if (peer === mine && !mine.destroyed && mine.disconnected) try {
@@ -666,9 +848,10 @@ const NET = (() => {
         }
         mine.destroy();
         setTimeout(() => role === "tv" && host(), 1500);
-      } else if (e.type === "browser-incompatible") say("bad");
-      else if (["network", "server-error", "socket-error", "socket-closed"].includes(e.type) && !mine.open) {
-        say("off");
+      } else if (e.type === "browser-incompatible") {
+        if (!links.some((l) => l.ok)) say("bad");
+      } else if (["network", "server-error", "socket-error", "socket-closed"].includes(e.type) && !mine.open) {
+        if (!links.some((l) => l.ok)) say("off");
         mine.destroy();
         setTimeout(() => role === "tv" && peer === mine && host(), 3e3);
       }
@@ -683,32 +866,29 @@ const NET = (() => {
     }
     up = null;
     const mine = peer = new Peer(Object.assign({ debug: 0 }, SERVER));
-    let done = false;
+    let done = false, rl = null, rs = false, none = false;
     const again = (ms) => {
       if (done || peer !== mine) return;
       done = true;
-      clearTimeout(lim);
+      clearTimeout(t1);
+      if (rl) rl.stop();
+      if (up && up.relay && up.open) up.close();
       up = null;
       ps.clear();
       tell();
       setTimeout(() => peer === mine && join(), ms);
-    }, lim = setTimeout(() => {
-      say("none");
-      again(300);
-    }, 9e3);
-    mine.on("open", () => {
-      const c = mine.connect(PRE + code, { reliable: true, serialization: "json", metadata: { id: self } });
-      c.on("open", () => {
-        clearTimeout(lim);
-        up = c;
-        lastUp = Date.now();
-        ps.clear();
-        dirtyMe = true;
-        say("open");
-      });
+    };
+    const use = (c) => {
+      if (done || peer !== mine || up) return;
+      clearTimeout(t1);
+      if (rl && !c.relay) rl.stop();
+      up = c;
+      lastUp = Date.now();
+      ps.clear();
+      dirtyMe = true;
       c.on("data", (d) => {
+        if (up !== c || !d) return;
         lastUp = Date.now();
-        if (!d) return;
         if (d.t === "u") {
           if (d.i !== self) {
             ps.set(String(d.i), clean(d.p));
@@ -721,16 +901,36 @@ const NET = (() => {
         }
       });
       c.on("close", () => {
-        say("lost");
-        again(700);
+        if (up === c || !up) {
+          say("lost");
+          again(700);
+        }
       });
-      c.on("error", () => again(1200));
+      say("open");
+    };
+    const relay = () => {
+      if (rs || done || up || peer !== mine) return;
+      rs = true;
+      rl = relayPhone(0, use, () => {
+        if (done || up) return;
+        rl = relayPhone(1, use, () => {
+          if (done || up) return;
+          say("none");
+          again(800);
+        });
+      });
+    }, t1 = setTimeout(relay, 3500);
+    mine.on("open", () => {
+      const c = mine.connect(PRE + code, { reliable: true, serialization: "json", metadata: { id: self } });
+      if (!c) return relay();
+      c.on("open", () => {
+        if (up) c.close();
+        else use(c);
+      });
+      c.on("error", relay);
     });
-    mine.on("error", (e) => {
-      if (e.type === "browser-incompatible") return say("bad");
-      if (up && up.open) return;
-      say(e.type === "peer-unavailable" ? "none" : "off");
-      again(1800);
+    mine.on("error", () => {
+      if (!(up && up.open)) relay();
     });
     mine.again = again;
   }
@@ -757,7 +957,7 @@ const NET = (() => {
       if (n - e.at > 12e3) drop(k);
     });
     else if (role === "phone" && up) {
-      tx(up, { t: "p" });
+      tx(up, { t: "p", p: me });
       if (n - lastUp > 12e3 && peer && peer.again) {
         say("lost");
         peer.again(100);
@@ -767,7 +967,7 @@ const NET = (() => {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && role === "phone") {
       if (up && up.open) {
-        tx(up, { t: "p" });
+        tx(up, { t: "p", p: me });
         const t = lastUp;
         setTimeout(() => {
           if (lastUp === t && peer && peer.again) {
@@ -818,6 +1018,8 @@ const NET = (() => {
       if (peer) peer.destroy();
       peer = null;
       up = null;
+      links.forEach((l) => l.close());
+      links = [];
       ps.clear();
       tell();
     },
