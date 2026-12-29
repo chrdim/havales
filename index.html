@@ -461,7 +461,7 @@ section.v {
 </style>
 <section id="solo" class="v" hidden><div><button id="soBack" class="txt">Αρχική</button><h2>Τι παίζουμε;</h2></div><div class="grid" id="gSo"></div></section>
 <section id="me" class="v" hidden><div class="f"><h2>Πώς σε λένε;</h2><input id="kod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Κωδικός τηλεόρασης" aria-label="Κωδικός τηλεόρασης"><input id="nm" maxlength="12" autocomplete="off" placeholder="Το όνομά σου" aria-label="Το όνομά σου"><fieldset id="sw"><legend>Διάλεξε χρώμα, θα το έχεις παντού</legend></fieldset><button id="ok" class="main">Μπαίνω</button><p id="err" role="status"></p></div></section>
-<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><button id="edit" class="txt">Αλλαγή</button></div><h2 id="lh"></h2><p id="lt"></p><div class="grid" id="gPh"></div></section>
+<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><button id="edit" class="txt">Αλλαγή</button></div><h2 id="lh"></h2><p id="lt"></p><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
 
 <style>
 #play {
@@ -484,10 +484,39 @@ section.v {
   font-size: 16px;
 }
 #bar button {
-  min-height: 38px;
-  padding: 4px 16px;
-  font-size: 15px;
+  min-height: 44px;
+  padding: 4px 20px;
+  font-size: 17px;
   border-radius: 12px;
+  background: var(--sun);
+}
+#ask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+}
+#ask h2 {
+  font-size: clamp(38px, 11vw, 60px);
+  margin-bottom: 10px;
+}
+#ask button {
+  min-height: 68px;
+  font-size: 20px;
+}
+#ask > * {
+  width: 100%;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
 }
 #fr {
   flex: 1;
@@ -543,7 +572,8 @@ section.v {
   z-index: 1;
 }
 </style>
-<div id="play" hidden><div id="bar"><button id="quit">Άλλο παιχνίδι</button><span id="bn"></span></div><div id="fr"><div id="wait"><img id="wi" alt=""><h2 id="wh"></h2><p id="wp"></p></div><button id="chg" class="main" hidden>Άλλο παιχνίδι</button></div></div>
+<div id="play" hidden><div id="bar"><button id="quit">Έξοδος</button><span id="bn"></span></div><div id="fr"><div id="wait"><img id="wi" alt=""><h2 id="wh"></h2><p id="wp"></p></div><button id="chg" class="main" hidden>Άλλο παιχνίδι</button></div>
+ <div id="ask" role="dialog" aria-label="Έξοδος" hidden><h2>Φεύγουμε;</h2><button id="aAll" class="main">Άλλο παιχνίδι για όλους</button><button id="aMe">Βγαίνω μόνο εγώ</button><button id="aNo" class="txt">Συνεχίζω να παίζω</button></div></div>
 
 <script src="lib/qrcode.js"></script>
 <script src="lib/peerjs.min.js"></script>
@@ -1098,7 +1128,11 @@ const NET = (() => {
     txt("wp", g.h);
     $("wait").hidden = false;
     $("chg").hidden = true;
-    $("bar").hidden = m === "phone";
+    $("ask").hidden = true;
+    if (m !== "phone") try {
+      history.pushState({ game: 1 }, "");
+    } catch (e) {
+    }
     txt("bn", g.n);
     show("play");
     const c = cur, src = "g/" + id + ".html";
@@ -1190,10 +1224,8 @@ const NET = (() => {
         const k = p.q.presence.pk || {}, c = num(k.c), o = seenPk[p.peer];
         seenPk[p.peer] = c;
         if (o !== void 0 && c > o) {
-          if (p === lead && (!cur || ["end", "lobby", "over"].includes(cur.ph))) {
-            if (k.id === "") cur && lobbyTv2();
-            else if (!cur && game(k.id)) startTv2(k.id);
-          }
+          if (k.id === "") cur && lobbyTv2();
+          else if (p === lead && !cur && game(k.id)) startTv2(k.id);
         }
       });
       if (!cur) {
@@ -1308,6 +1340,7 @@ const NET = (() => {
       post({ t: "init", mode: cur.m, n: me.n, ci: cur.m === "phone" && p ? p.ci : me.ci, count: players2().length, lobby: !!g.lobby });
       feed2();
     }
+    if (d.t === "quit") return exit();
     if (d.t === "on") {
       cur.on = true;
       $("wait").hidden = true;
@@ -1385,13 +1418,43 @@ const NET = (() => {
     mode = "home";
     show("home");
   };
-  $("quit").onclick = () => {
-    if (cur && cur.m === "tv") lobbyTv2();
-    else {
+  const exit = () => {
+    if (!cur) return;
+    if (cur.m === "tv") lobbyTv2();
+    else if (cur.m === "solo") {
       close_2();
       show("solo");
-    }
+    } else $("ask").hidden = false;
   };
+  $("quit").onclick = exit;
+  $("aNo").onclick = () => {
+    $("ask").hidden = true;
+  };
+  $("aAll").onclick = () => {
+    $("ask").hidden = true;
+    send({ pk: { id: "", c: ++pick } });
+  };
+  const leave = () => {
+    send({ hr: "", n: "", k: "", s: {} });
+    save(sessionStorage, "havales-me", null);
+    me.jt = 0;
+    setTimeout(() => {
+      history.replaceState(null, "", location.pathname);
+      location.reload();
+    }, 200);
+  };
+  $("aMe").onclick = leave;
+  $("out").onclick = leave;
+  addEventListener("popstate", () => {
+    if (cur && cur.m !== "phone") exit();
+  });
+  const back = (e) => ["Escape", "GoBack", "BrowserBack", "XF86Back"].includes(e.key) || [461, 10009].includes(e.keyCode);
+  addEventListener("keydown", (e) => {
+    if (cur && back(e)) {
+      e.preventDefault();
+      exit();
+    }
+  });
   $("chg").onclick = () => send({ pk: { id: "", c: ++pick } });
   $("full").onclick = () => {
     const r = document.documentElement;

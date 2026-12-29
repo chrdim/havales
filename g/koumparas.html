@@ -510,6 +510,12 @@ const HUB = (() => {
     f({ peers: last });
   } };
   const ci = (q, d = 0) => q && q.presence && q.presence.ci >= 0 && q.presence.ci < 8 ? q.presence.ci : d;
+  addEventListener("keydown", (e) => {
+    if (["Escape", "GoBack", "BrowserBack", "XF86Back"].includes(e.key) || [461, 10009].includes(e.keyCode)) {
+      e.preventDefault();
+      up({ t: "quit" });
+    }
+  });
   up({ t: "hello" });
   return {
     use: async (n) => {
