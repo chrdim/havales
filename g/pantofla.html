@@ -521,6 +521,10 @@ input:focus-visible {
 #pJoin {
   visibility: hidden;
 }
+#zones,
+#phone {
+  touch-action: none;
+}
 </style>
 <script>
 const HUB = (() => {
@@ -555,6 +559,10 @@ const HUB = (() => {
   });
   up({ t: "hello" });
   return {
+    ready,
+    on() {
+      up({ t: "on" });
+    },
     use: async (n) => {
       const c = await ready;
       return n === "room" && c.mode !== "solo" ? room : null;
@@ -609,6 +617,289 @@ const HUB = (() => {
     }
   };
 })();
+HUB.buzz = (p) => {
+  try {
+    navigator.vibrate && navigator.vibrate(p);
+  } catch (e) {
+  }
+};
+HUB.pad = (el, o) => {
+  const mk = (c, h) => {
+    const d = document.createElement("div");
+    d.className = c;
+    if (h) d.innerHTML = h;
+    el.append(d);
+    return d;
+  };
+  const st = mk("hp-s", '<svg viewBox="-100 -100 200 200"><circle r="92" class="a"/><path class="w" d="M-34-86A92 92 0 0 1 34-86L20-60A62 62 0 0 0-20-60Z"/><path class="t" d="M0-84l9 13h-18zM0 84l9-13h-18zM-84 0l13 9v-18zM84 0l-13 9v-18z"/></svg><i></i>'), kn = st.querySelector("i"), wd = st.querySelector(".w");
+  const bt = o.btn ? mk("hp-b", "<b></b>") : null;
+  if (bt) bt.firstChild.textContent = o.btn.label;
+  const R = 62, DZ = 0.1;
+  let id = null, bid = null, cx = 0, cy = 0, sx = 0, sy = 0, t0 = 0, moved = false, x = 0, y = 0, rx = 0, ry = 0, bb = null;
+  const zero = () => {
+    const b = el.getBoundingClientRect(), w = b.width, h = b.height, wide = w > h;
+    rx = bt ? wide ? Math.max(120, w * 0.2) : Math.max(98, w * 0.29) : w / 2;
+    ry = h - (wide ? Math.min(110, h * 0.34) : Math.max(120, h * 0.2));
+    if (bt) {
+      const k = wide ? w - Math.max(120, w * 0.18) : w - Math.max(84, w * 0.21);
+      bt.style.left = k + "px";
+      bt.style.top = ry - (wide ? 0 : 14) + "px";
+      bb = [k, ry];
+    }
+    if (id === null) put_(rx, ry);
+  }, put_ = (a, b) => {
+    st.style.transform = `translate(${a}px,${b}px)`;
+  };
+  const knob = (a, b) => {
+    kn.style.transform = `translate(${a}px,${b}px)`;
+    const m = Math.hypot(a, b);
+    wd.style.opacity = m > R * 0.2 ? Math.min(1, m / R) : 0;
+    wd.setAttribute("transform", `rotate(${Math.atan2(a, -b) * 180 / Math.PI})`);
+  };
+  const emit = (a, b) => {
+    if (a !== x || b !== y) {
+      x = a;
+      y = b;
+      o.move(a, b);
+    }
+  }, press = (v) => {
+    if (!bt) return;
+    bt.classList.toggle("on", v);
+    if (v) {
+      HUB.buzz(18);
+      o.btn.down && o.btn.down();
+    } else o.btn.up && o.btn.up();
+  };
+  const inBtn = (px, py, b) => bt && !bt.hidden && bb && (Math.hypot(px - bb[0], py - bb[1]) < 92 || px > b.width * (b.width > b.height ? 0.6 : 0.58) && py > b.height * 0.45);
+  const down = (e) => {
+    if (!o.on() || e.target.closest && e.target.closest("button,input,textarea")) return;
+    const b = el.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch (_) {
+    }
+    if (bid === null && bt && (inBtn(px, py, b) || id !== null)) {
+      bid = e.pointerId;
+      press(true);
+      return;
+    }
+    if (id !== null) {
+      o.tap && o.tap();
+      return;
+    }
+    id = e.pointerId;
+    const h = b.height, w = b.width;
+    cx = Math.max(R + 8, Math.min(w - R - 8, px));
+    cy = Math.max(R + 8, Math.min(h - R - 8, py));
+    sx = px;
+    sy = py;
+    t0 = performance.now();
+    moved = false;
+    st.classList.add("on");
+    put_(cx, cy);
+    knob(0, 0);
+    HUB.buzz(8);
+    if (Math.hypot(px - cx, py - cy) > 8) move(e);
+  };
+  const move = (e) => {
+    if (e.pointerId !== id) return;
+    const b = el.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+    if (!moved && Math.hypot(px - sx, py - sy) < 5) return;
+    moved = true;
+    let dx = px - cx, dy = py - cy, m = Math.hypot(dx, dy) || 1;
+    if (m > R * 1.2) {
+      cx += dx / m * (m - R * 1.2);
+      cy += dy / m * (m - R * 1.2);
+      dx = px - cx;
+      dy = py - cy;
+      m = Math.hypot(dx, dy) || 1;
+      put_(cx, cy);
+    }
+    const k = Math.min(m, R), q = Math.max(0, Math.min(1, (m / R - DZ) / (0.85 - DZ)));
+    knob(dx / m * k, dy / m * k);
+    emit(+(dx / m * q).toFixed(2), +(dy / m * q).toFixed(2));
+  };
+  const up = (e) => {
+    if (e.pointerId === bid) {
+      bid = null;
+      press(false);
+      return;
+    }
+    if (e.pointerId !== id) return;
+    const a = x, b = y, q = !moved && e.type === "pointerup" && performance.now() - t0 < 230;
+    id = null;
+    st.classList.remove("on");
+    knob(0, 0);
+    emit(0, 0);
+    put_(rx, ry);
+    if (e.type === "pointerup") {
+      if (moved && (a || b)) o.release && o.release(a, b);
+      if (q) o.tap ? o.tap() : bt && (press(true), setTimeout(() => press(false), 60));
+    }
+  };
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointermove", move);
+  ["pointerup", "pointercancel"].forEach((n) => el.addEventListener(n, up));
+  el.addEventListener("touchmove", (e) => {
+    if (o.on() && e.cancelable && !(e.target.closest && e.target.closest("textarea,input"))) e.preventDefault();
+  }, { passive: false });
+  const stop = () => {
+    if (bid !== null) {
+      bid = null;
+      press(false);
+    }
+    id = null;
+    st.classList.remove("on");
+    knob(0, 0);
+    emit(0, 0);
+    zero();
+  };
+  addEventListener("resize", zero);
+  addEventListener("blur", stop);
+  document.addEventListener("visibilitychange", () => document.hidden && stop());
+  if (window.ResizeObserver) new ResizeObserver(zero).observe(el);
+  zero();
+  knob(0, 0);
+  stop.show = (v) => {
+    st.hidden = !v;
+    if (bt) bt.hidden = !v;
+    if (v) zero();
+  };
+  stop.label = (t) => {
+    if (bt && bt.firstChild.textContent !== t) bt.firstChild.textContent = t;
+  };
+  stop.cool = (v) => {
+    if (bt) bt.style.setProperty("--cd", v);
+  };
+  stop.dim = (v) => bt && bt.classList.toggle("no", v);
+  return stop;
+};
+HUB.out = (ac) => {
+  if (ac.__o) return ac.__o;
+  const g = ac.createGain(), c = ac.createDynamicsCompressor(), lp = ac.createBiquadFilter(), cv = ac.createConvolver(), w = ac.createGain(), n = Math.floor(ac.sampleRate * 1.1), b = ac.createBuffer(2, n, ac.sampleRate);
+  for (let k = 0; k < 2; k++) {
+    const d = b.getChannelData(k);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2);
+  }
+  cv.buffer = b;
+  w.gain.value = 0.2;
+  g.gain.value = 1.25;
+  lp.type = "lowpass";
+  lp.frequency.value = 8200;
+  c.threshold.value = -16;
+  c.ratio.value = 5;
+  c.attack.value = 4e-3;
+  c.release.value = 0.16;
+  g.connect(lp);
+  lp.connect(c);
+  lp.connect(cv);
+  cv.connect(w);
+  w.connect(c);
+  c.connect(ac.destination);
+  ac.__o = g;
+  return g;
+};
+HUB.nb = (ac) => {
+  if (ac.__n) return ac.__n;
+  const n = ac.sampleRate, b = ac.createBuffer(1, n, n), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return ac.__n = b;
+};
+HUB.hit = (ac, t, k, v = 1) => {
+  const o = HUB.out(ac), g = ac.createGain();
+  g.connect(o);
+  if (k === "k") {
+    const q = ac.createOscillator();
+    q.frequency.setValueAtTime(140, t);
+    q.frequency.exponentialRampToValueAtTime(44, t + 0.13);
+    g.gain.setValueAtTime(0.34 * v, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + 0.2);
+    q.connect(g);
+    q.start(t);
+    q.stop(t + 0.22);
+    return;
+  }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), d = k === "s" ? 0.14 : k === "o" ? 0.16 : 0.045;
+  s.buffer = HUB.nb(ac);
+  f.type = k === "s" ? "bandpass" : "highpass";
+  f.frequency.value = k === "s" ? 1900 : 7e3;
+  f.Q.value = 0.7;
+  g.gain.setValueAtTime((k === "s" ? 0.2 : 0.07) * v, t);
+  g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+  s.connect(f);
+  f.connect(g);
+  s.start(t, Math.random() * 0.7);
+  s.stop(t + d + 0.02);
+};
+HUB.drum = (ac, b, t) => {
+  const k = b % 8;
+  if (k === 0 || k === 5) HUB.hit(ac, t, "k", 0.8);
+  if (k === 4) HUB.hit(ac, t, "s", 0.7);
+  HUB.hit(ac, t, "h", k % 2 ? 0.5 : 0.9);
+};
+HUB.rich = (ac, f, d, ty, v, t, to) => {
+  if (!to || v < 0.05) return;
+  const saw = ty === "sawtooth" && d >= 0.14, th = ty === "sine" && f < 260 && to < f;
+  if (!saw && !th) return;
+  const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(), D = th ? 0.07 : d;
+  s.buffer = HUB.nb(ac);
+  b.type = th ? "lowpass" : "bandpass";
+  b.Q.value = 0.8;
+  b.frequency.setValueAtTime(th ? 700 : Math.min(6e3, f * 4), t);
+  if (!th) b.frequency.exponentialRampToValueAtTime(Math.max(180, Math.min(6e3, to * 4)), t + D);
+  g.gain.setValueAtTime(1e-4, t);
+  g.gain.exponentialRampToValueAtTime(v * (th ? 0.5 : 1.1), t + 0.012);
+  g.gain.exponentialRampToValueAtTime(1e-4, t + D);
+  s.connect(b);
+  b.connect(g);
+  g.connect(HUB.out(ac));
+  s.start(t, Math.random() * 0.6);
+  s.stop(t + D + 0.02);
+};
+HUB.ratio = (s) => s ? Math.min(devicePixelRatio || 1, 1.7) : Math.min(devicePixelRatio || 1, 2, Math.sqrt(23e5 / Math.max(1, innerWidth * innerHeight)));
+HUB.party = () => {
+  const e = document.getElementById("end"), a = document.getElementById("again");
+  if (!e || !a || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  let was = false;
+  new MutationObserver(() => {
+    const v = !e.hidden && !a.hidden;
+    if (v === was) return;
+    was = v;
+    if (!v) return;
+    const c = document.createElement("canvas"), x = c.getContext("2d");
+    c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9";
+    document.body.append(c);
+    const W = c.width = innerWidth, H = c.height = innerHeight, P = [], C = ["#ffc62e", "#ff6f61", "#8fe04f", "#c08cff", "#4cc9ff", "#ff9ed0"];
+    for (let i = 0; i < 130; i++) {
+      const s = i % 2;
+      P.push({ x: s ? W : 0, y: H * 0.75, vx: (s ? -1 : 1) * (0.25 + Math.random() * 0.75) * W * 0.75, vy: -(0.55 + Math.random() * 0.75) * H * 1.35, r: Math.random() * 6, w: Math.random() * 14 - 7, c: C[i % 6], s: (8e-3 + Math.random() * 9e-3) * Math.min(W, H) * 1.5 });
+    }
+    let l = performance.now(), t0 = l;
+    const f = (n) => {
+      const d = Math.min(0.05, (n - l) / 1e3);
+      l = n;
+      x.clearRect(0, 0, W, H);
+      P.forEach((p) => {
+        p.vx *= Math.exp(-1.3 * d);
+        p.vy += H * 1.5 * d;
+        if (p.vy > H * 0.32) p.vy = H * 0.32;
+        p.x += p.vx * d;
+        p.y += p.vy * d;
+        p.r += p.w * d;
+        x.save();
+        x.translate(p.x, p.y);
+        x.rotate(p.r);
+        x.scale(1, Math.cos(p.r * 1.7));
+        x.fillStyle = p.c;
+        x.fillRect(-p.s, -p.s * 0.6, p.s * 2, p.s * 1.2);
+        x.restore();
+      });
+      if (n - t0 < 5200 && was) requestAnimationFrame(f);
+      else c.remove();
+    };
+    requestAnimationFrame(f);
+  }).observe(e.parentNode, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+};
 </script>
 <script>
 {
@@ -618,11 +909,13 @@ const HUB = (() => {
     o.type = type;
     o.frequency.setValueAtTime(f, t);
     if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-    g.gain.setValueAtTime(v, t);
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 6e-3);
     g.gain.exponentialRampToValueAtTime(1e-4, t + d);
-    o.connect(g).connect(ac.destination);
+    o.connect(g).connect(HUB.out(ac));
     o.start(t);
     o.stop(t + d + 0.02);
+    HUB.rich(ac, f, d, type, v, t, to);
   }, noise2 = function(d, v, f, at = 0) {
     if (!live()) return;
     const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0);
@@ -633,7 +926,7 @@ const HUB = (() => {
     q.Q.value = 1.2;
     g.gain.value = v;
     s.buffer = b;
-    s.connect(q).connect(g).connect(ac.destination);
+    s.connect(q).connect(g).connect(HUB.out(ac));
     s.start(ac.currentTime + at);
   }, roster2 = function(fresh) {
     roster02(fresh);
@@ -1568,13 +1861,17 @@ const HUB = (() => {
       }
       if (parts.length > PM) parts.splice(0, parts.length - PM);
     };
-    let W0 = 0, H0 = 0, ratio = Math.min(devicePixelRatio || 1, small ? 1.7 : 2), slow = 0, last = performance.now(), thr = 0, ln = 0, zz = 1, was = false;
+    let W0 = 0, H0 = 0, ratio = HUB.ratio(small), slow = 0, last = performance.now(), thr = 0, ln = 0, zz = 1, was = false;
     const cp = new X.Vector3(0, 8, 14), ct = new X.Vector3(), wp = new X.Vector3(), wt = new X.Vector3();
     return { draw(dt) {
       const w = innerWidth, h = innerHeight, now = performance.now(), ms = now - last;
       last = now;
       if (ms < 400) {
         slow = slow * 0.95 + ms * 0.05;
+        if (slow > 42 && ratio <= 0.75 && sun.castShadow) {
+          sun.castShadow = false;
+          slow = 18;
+        }
         if (slow > 36 && ratio > 0.75) {
           ratio *= 0.85;
           slow = 18;
@@ -1941,6 +2238,7 @@ const HUB = (() => {
         snd2(hz(m + 24), 0.05, "square", 0.02, nextT);
       }
       if (b % 4 === 2) snd2(3800, 0.02, "square", 0.014, nextT);
+      HUB.drum(ac, b, nextT);
       nextT += st;
     }
   }, 50);
@@ -2140,5 +2438,6 @@ const HUB = (() => {
   if (!V) txt("msg", "Χρειάζεται browser με 3D");
   requestAnimationFrame(loop2);
   HUB.boot(goTv2, goPhone2);
+  HUB.party();
 }
 </script></body></html>

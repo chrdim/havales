@@ -2,7 +2,7 @@
 <html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Χαβαλές</title>
-<meta name="description" content="Δέκα παιχνίδια παρέας στην τηλεόραση, με τα κινητά για χειριστήρια.">
+<meta name="description" content="Είκοσι παιχνίδια παρέας στην τηλεόραση, με τα κινητά για χειριστήρια.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;900&display=swap">
 <script>if(self.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};if(![].flat)Array.prototype.flat=function(){return[].concat(...this)};if(!Object.fromEntries)Object.fromEntries=e=>{const o={};for(const[k,v]of e)o[k]=v;return o};if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...a){this.textContent='';this.append(...a)};</script>
@@ -173,7 +173,7 @@ section.v {
 }
 </style>
 <section id="home" class="v"><h1>Χαβαλές</h1><div id="strip" aria-hidden="true"></div>
- <div id="hb"><p>Δέκα παιχνίδια στην τηλεόραση, με τα κινητά σας για χειριστήρια.</p><button id="bTv" class="main">Είμαι η τηλεόραση</button><button id="bPh">Είμαι το κινητό</button><button id="bSo">Παίζω μόνος</button></div></section>
+ <div id="hb"><p>Είκοσι παιχνίδια στην τηλεόραση, με τα κινητά σας για χειριστήρια.</p><button id="bTv" class="main">Είμαι η τηλεόραση</button><button id="bPh">Είμαι το κινητό</button><button id="bSo">Παίζω μόνος</button></div></section>
 
 <style>
 #tv {
@@ -246,11 +246,10 @@ section.v {
   }
   #tv .grid {
     height: auto;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     grid-template-rows: none;
   }
   #gTv .gm {
-    grid-column: auto !important;
     aspect-ratio: 1.3;
     min-height: 0;
   }
@@ -277,15 +276,22 @@ section.v {
 }
 #tv .grid {
   height: calc(100vh - 2*clamp(14px, 2.4vh, 34px));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
 }
 @media (min-width: 821px) {
   #gTv {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  #gTv .gm:nth-child(1),
-  #gTv .gm:nth-child(8) {
-    grid-column: span 2;
+  #gTv .gm small {
+    display: none;
+  }
+  #gTv .gm {
+    min-height: 0;
+  }
+  #gTv .gm span {
+    font-size: clamp(14px, min(2.7vh, 1.4vw), 30px);
+    padding: .35em .7em .5em;
+    line-height: 1.05;
   }
 }
 .gm {
@@ -360,7 +366,7 @@ section.v {
   }
 }
 </style>
-<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="full">Πλήρης οθόνη</button><button id="tvBack">Αρχική</button></div></div><div class="grid" id="gTv"></div></section>
+<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="rnd" class="main">Στην τύχη</button><button id="full">Πλήρης οθόνη</button><button id="tvBack">Αρχική</button></div></div><div class="grid" id="gTv"></div></section>
 
 <style>
 #solo h2,
@@ -453,6 +459,10 @@ section.v {
 #hi button {
   color: var(--ink);
 }
+#rndP {
+  width: 100%;
+  margin-bottom: 14px;
+}
 #lt {
   font-weight: 700;
   font-size: 19px;
@@ -461,7 +471,7 @@ section.v {
 </style>
 <section id="solo" class="v" hidden><div><button id="soBack" class="txt">Αρχική</button><h2>Τι παίζουμε;</h2></div><div class="grid" id="gSo"></div></section>
 <section id="me" class="v" hidden><div class="f"><h2>Πώς σε λένε;</h2><input id="kod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Κωδικός τηλεόρασης" aria-label="Κωδικός τηλεόρασης"><input id="nm" maxlength="12" autocomplete="off" placeholder="Το όνομά σου" aria-label="Το όνομά σου"><fieldset id="sw"><legend>Διάλεξε χρώμα, θα το έχεις παντού</legend></fieldset><button id="ok" class="main">Μπαίνω</button><p id="err" role="status"></p></div></section>
-<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><button id="edit" class="txt">Αλλαγή</button></div><h2 id="lh"></h2><p id="lt"></p><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
+<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><button id="edit" class="txt">Αλλαγή</button></div><h2 id="lh"></h2><p id="lt"></p><button id="rndP" class="main">Διάλεξε στην τύχη</button><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
 
 <style>
 #play {
@@ -1277,13 +1287,23 @@ const NET = (() => {
       const lead = p === pl[0];
       txt("lh", !h ? "Πού είναι η τηλεόραση;" : lead ? "Διάλεξε παιχνίδι" : "Είσαι μέσα");
       txt("lt", !h ? "Άνοιξε τον Χαβαλέ στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»." : lead ? "Μπήκες πρώτα, οπότε διαλέγεις για όλους. Περίμενε να μπουν και οι άλλοι." : "Παιχνίδι διαλέγει: " + pl[0].n + ". Κοίτα την τηλεόραση.");
-      $("gPh").hidden = !h || !lead;
+      $("gPh").hidden = $("rndP").hidden = !h || !lead;
       [...$("gPh").children].forEach((b) => b.disabled = !enough(b.dataset.id, pl.length));
     }
   };
   var players = players2, cards = cards2, open_ = open_2, close_ = close_2, feed = feed2, count = count2, drawQr = drawQr2, goTv = goTv2, startTv = startTv2, lobbyTv = lobbyTv2, goPhone = goPhone2, enter = enter2, draw = draw2;
   const URL_ = location.href.split("#")[0].split("?")[0].replace(/index\.html$/, "");
   const GAMES = [
+    { id: "mpogia", n: "Μπογιατζήδες", s: "Βάψε το μεγαλύτερο κομμάτι", h: "Βάφεις ό,τι πατάς. Το κουμπί πετάει τον κουβά και κάνει μεγάλο λεκέ." },
+    { id: "mpougelo", n: "Μπουγέλο", s: "Νερομπόμπες στην αυλή", h: "Κράτα το κουμπί για δύναμη και άφησέ το για να πετάξεις." },
+    { id: "taxi", n: "Ταξί!", s: "Κούρσες σε μικρή πόλη", h: "Πάρε πελάτη και πήγαινέ τον στη σημαία με το χρώμα σου." },
+    { id: "provata", n: "Ποιο πρόβατο;", s: "Κρύψου μέσα στο κοπάδι", h: "Ένα από τα πρόβατα είσαι εσύ. Φάε λουλούδια χωρίς να σε καταλάβουν." },
+    { id: "mparoufes", n: "Μπαρούφες", s: "Γράψε, ψήφισε, γέλα. Από 3 άτομα", h: "Όλοι απαντάνε στην ίδια ερώτηση και ψηφίζετε την πιο αστεία.", min: 3 },
+    { id: "panigyri", n: "Το πανηγύρι", s: "Χορός με ρυθμό", h: "Σύρε προς το βέλος πάνω στον ρυθμό. Στο «Ώπα» πάτα μία φορά." },
+    { id: "karpouzi", n: "Καρπουζοβόλεϊ", s: "Ομάδες, δίχτυ, καρπούζι", h: "Τρέξε, πήδα και μην αφήσεις το καρπούζι να σκάσει στη μεριά σου." },
+    { id: "myges", n: "Μύγες", s: "Μην ξυπνήσεις τον παππού", h: "Σύρε το δάχτυλο για σημάδι και πάτα για να χτυπήσεις." },
+    { id: "piata", n: "Πιάτα", s: "Στοίβαξε και σέρβιρε", h: "Άσε το πιάτο όταν είναι στη μέση και σέρβιρε πριν πέσουν." },
+    { id: "psarema", n: "Ψαριά", s: "Πρόσεχε τον καρχαρία", h: "Κράτα για να κατέβει το αγκίστρι, άσε για να ανέβει." },
     { id: "tilefono", n: "Χαλασμένο τηλέφωνο", s: "Γράψε, ζωγράφισε, μάντεψε. Από 3 άτομα", h: "Γράφεις μια φράση, ο επόμενος τη ζωγραφίζει, ο άλλος μαντεύει τι βλέπει.", min: 3 },
     { id: "baza", n: "Μπάζα", s: "Δύο ομάδες, πετράδια στην πλάτη", h: "Μάζεψε πετράδια, γύρνα στη βάση σου και ρίξε τους αντιπάλους.", lobby: 1 },
     { id: "koilia", n: "Κοιλιομαχία", s: "Σούμο πάνω από το νερό", h: "Σύρε και κράτα για να φουσκώσεις, άφησε για να ορμήξεις." },
@@ -1320,9 +1340,9 @@ const NET = (() => {
   const tvPeer = () => peers.filter((q) => q.presence && q.presence.hr === "tv").sort((a, b) => num(a.presence.ht) - num(b.presence.ht))[0], mine = () => (peers.find((q) => q.sameTab) || {}).peer;
   cards2($("gTv"), (id) => startTv2(id));
   cards2($("gSo"), (id) => open_2(id, "solo", "solo"));
-  $("gSo").querySelector("[data-id=tilefono]").remove();
+  ["tilefono", "mparoufes"].forEach((i) => $("gSo").querySelector("[data-id=" + i + "]").remove());
   cards2($("gPh"), (id) => send({ pk: { id, c: ++pick } }));
-  ["koilia", "gaidaroi", "baza", "kota", "pantofla", "souvlaki", "koumparas", "kratisou", "listeia", "tilefono"].forEach((id) => {
+  ["koilia", "mpogia", "taxi", "gaidaroi", "psarema", "myges", "kota", "mpougelo", "pantofla", "karpouzi", "panigyri", "koumparas", "provata", "souvlaki", "mparoufes", "baza", "piata", "kratisou", "listeia", "tilefono"].forEach((id) => {
     const i = document.createElement("img");
     i.src = "img/" + id + ".jpg";
     i.alt = "";
@@ -1358,6 +1378,7 @@ const NET = (() => {
       }
     }
   });
+  const played = [];
   const ht = Date.now();
   let seq = 0;
   const seenPk = {};
@@ -1456,6 +1477,18 @@ const NET = (() => {
     }
   });
   $("chg").onclick = () => send({ pk: { id: "", c: ++pick } });
+  const luck = () => {
+    const n = players2().length, l = GAMES.filter((g2) => enough(g2.id, n) && !played.includes(g2.id));
+    if (!l.length) {
+      played.length = 0;
+      return luck();
+    }
+    const g = l[Math.floor(Math.random() * l.length)];
+    played.push(g.id);
+    return g.id;
+  };
+  $("rnd").onclick = () => players2().length && startTv2(luck());
+  $("rndP").onclick = () => send({ pk: { id: luck(), c: ++pick } });
   $("full").onclick = () => {
     const r = document.documentElement;
     (r.requestFullscreen ? r.requestFullscreen() : Promise.reject()).catch(() => {
