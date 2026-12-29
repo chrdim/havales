@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Γάιδαροι με ρόδες</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;900&display=swap">
+<script>if(self.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};if(![].flat)Array.prototype.flat=function(){return[].concat(...this)};if(!Object.fromEntries)Object.fromEntries=e=>{const o={};for(const[k,v]of e)o[k]=v;return o};if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...a){this.textContent='';this.append(...a)};</script>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#16323a;
+  --milk:#fff;
+  --wat:#ffd23f;
+  --pop:#d63c22;
+  --bg:#bfe3e0;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    500 17px/1.45 Commissioner,
+    system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+h1,
+h2,
+.big {
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -.035em;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button {
+  font:
+    700 18px/1.2 Commissioner,
+    system-ui,
+    sans-serif;
+  min-height: 54px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 16px;
+  background: #d8efec;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.main {
+  background: var(--pop);
+  color: #fff;
+}
+button:disabled {
+  opacity: .5;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style></head><body>
+
+<style>
+#game {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+#cv {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#tags,
+#pops {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#tags div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(66px, 12.5vmin, 140px);
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(13px, 2.2vmin, 24px);
+  line-height: 1.2;
+  color: #fff;
+  -webkit-text-stroke: .2em #16323a;
+  paint-order: stroke fill;
+  white-space: nowrap;
+}
+#tags i {
+  display: block;
+  height: clamp(10px, 1.8vmin, 19px);
+  border-radius: 9px;
+  background: #16323a;
+  padding: 2px;
+  margin-top: 1px;
+}
+#tags b {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--wat);
+  width: 0;
+}
+#hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(8px, env(safe-area-inset-top));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 8px;
+  pointer-events: none;
+}
+#clock {
+  background: #fff;
+  border-radius: 16px;
+  padding: .08em .3em;
+  font-size: clamp(34px, 6.4vmin, 68px);
+  min-width: 1.9em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#clock.hot {
+  background: var(--pop);
+  color: #fff;
+}
+#hud span {
+  background: var(--c);
+  border-radius: 12px;
+  padding: .15em .6em;
+  font-weight: 900;
+  font-size: clamp(14px, 2.5vmin, 28px);
+  display: flex;
+  gap: .5em;
+}
+#obj {
+  position: absolute;
+  left: 50%;
+  bottom: max(70px, 9vh);
+  transform: translateX(-50%);
+  background: #16323a;
+  color: #fff;
+  font-weight: 900;
+  font-size: clamp(20px, 4.4vmin, 46px);
+  padding: .25em .8em;
+  border-radius: 16px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#obj.go {
+  background: #d63c22;
+}
+@media (min-aspect-ratio: 6/5) {
+  #obj {
+    bottom: 2.4vh;
+  }
+  #game #tip {
+    max-width: 28vw;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  #obj {
+    bottom: 150px;
+  }
+}
+#msg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  text-align: center;
+  font-size: clamp(44px, 12vmin, 140px);
+  color: #fff;
+  -webkit-text-stroke: .13em var(--ink);
+  paint-order: stroke fill;
+  pointer-events: none;
+  padding: 0 16px;
+  text-wrap: balance;
+}
+#msg small {
+  display: block;
+  font-size: .38em;
+  margin-top: .35em;
+  letter-spacing: 0;
+  -webkit-text-stroke: .22em var(--ink);
+}
+#msg.pop {
+  animation: pop .3s cubic-bezier(.2, 1.9, .4, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(.3);
+  }
+}
+#card {
+  position: absolute;
+  left: 50%;
+  top: max(16px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  width: min(92vw, 740px);
+  background: #fff;
+  border-radius: 26px;
+  padding: clamp(14px, 2.4vmin, 30px);
+  text-align: center;
+  font-size: clamp(16px, 2.4vmin, 27px);
+  pointer-events: none;
+}
+#card h2 {
+  font-size: clamp(38px, 8vmin, 92px);
+  margin: .05em 0 .15em;
+}
+#menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) 5vw max(22px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+#menu h1 {
+  font-size: min(16vw, 20vh);
+  line-height: .88;
+  color: #fff;
+  -webkit-text-stroke: .1em var(--ink);
+  paint-order: stroke fill;
+}
+#go {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  background: #fff;
+  padding: 20px;
+  border-radius: 28px;
+  width: min(100%, 940px);
+}
+#go p {
+  flex: 1 1 300px;
+  font-weight: 700;
+}
+#go button {
+  flex: 1 1 200px;
+}
+</style>
+<main id="game"><canvas id="cv" aria-label="Το γραφείο με τους γαϊδάρους"></canvas><div id="tags"></div><div id="pops"></div>
+ <div id="hud" hidden></div><div id="obj" hidden></div><div id="card" hidden><p id="k1"></p><h2 id="k2"></h2><p id="k3"></p></div><div id="msg" class="big" role="status"></div>
+ <section id="menu"><h1>Γάιδαροι<br>με ρόδες</h1><div id="go"><p>Κούρσα με καρέκλες γραφείου. Τράβα πίσω, άφησε, και πρόλαβε το ασανσέρ.</p><button id="mSolo" class="main">Παίξε τώρα</button><button id="mTv">Είμαι η τηλεόραση</button><button id="mPh">Είμαι το κινητό</button></div></section>
+
+<style>
+#lobby,
+#end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding: 4vmin 4vw;
+  background: rgba(22, 50, 58, .4);
+}
+#qr {
+  background: #fff;
+  padding: 16px;
+  border-radius: 22px;
+  width: min(36vw, 52vh);
+  overflow-wrap: anywhere;
+}
+#qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sheet {
+  background: #fff;
+  border-radius: 28px;
+  padding: clamp(18px, 3vw, 40px);
+  max-height: 100%;
+  overflow: auto;
+  flex: 0 1 660px;
+}
+.sheet h2 {
+  font-size: clamp(38px, 7.6vmin, 86px);
+  margin-bottom: .2em;
+}
+#who {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+}
+#who li {
+  background: var(--c);
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-weight: 900;
+  font-size: clamp(16px, 2.4vmin, 26px);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#tb {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+#tb div {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 5.4em;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  font-size: clamp(15px, 2.3vmin, 25px);
+}
+#tb i {
+  display: block;
+  height: 1.5em;
+  border-radius: 9px;
+  background: var(--c);
+  transition: width .9s cubic-bezier(.3, 1.3, .5, 1);
+  min-width: 4px;
+}
+#tb span {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#tb b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mute {
+  position: absolute;
+  right: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+  background: #fff;
+}
+#stick {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  margin: -60px;
+  border-radius: 50%;
+  background: rgba(22, 50, 58, .28);
+  pointer-events: none;
+}
+#stick i {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fff;
+}
+#tip {
+  position: absolute;
+  left: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  font-weight: 700;
+  pointer-events: none;
+  background: rgba(255, 255, 255, .85);
+  padding: 6px 12px;
+  border-radius: 12px;
+  max-width: 62vw;
+  font-size: 15px;
+}
+</style>
+ <section id="lobby" hidden><div id="qr"></div><div class="sheet"><h2>Πιάστε καρέκλα</h2><p>Σκανάρετε με το κινητό. Αν είστε λίγοι, συμπληρώνουν ρομπότ.</p><ul id="who"></ul><div class="row"><button id="start" class="main">Πάμε</button><button id="full">Πλήρης οθόνη</button></div><p id="conn"></p></div></section>
+ <section id="end" hidden><div class="sheet"><h2 id="et"></h2><p id="es"></p><div id="tb"></div><button id="again" class="main">Ρεβάνς</button></div></section>
+ <div id="band0" hidden></div><div id="stick" hidden><i></i></div><p id="tip" hidden></p><button id="mute" hidden>Ήχος: ναι</button>
+</main>
+
+<style>
+#phone {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--c,#bfe3e0);
+  color: #16323a;
+  display: flex;
+  flex-direction: column;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  touch-action: none;
+  overflow: hidden;
+}
+#phone section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  position: relative;
+}
+#phone h2 {
+  font-size: 50px;
+}
+#phone input {
+  font: 700 24px Commissioner, sans-serif;
+  min-height: 64px;
+  border: 0;
+  border-radius: 18px;
+  padding: 10px 18px;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#phone.bust {
+  background: #16323a;
+  color: #fff;
+}
+#pPlay {
+  justify-content: flex-start !important;
+  padding-top: 13vh;
+}
+#band,
+#band0 {
+  position: absolute;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 8px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+#band0 {
+  background: #fff;
+  height: 10px;
+  margin-top: -5px;
+}
+#pb,
+#ps {
+  position: relative;
+}
+#pPlay {
+  text-align: center;
+}
+#pn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+#pb {
+  font-size: clamp(50px, 17vw, 100px);
+  text-wrap: balance;
+  pointer-events: none;
+}
+#ps {
+  font-size: 21px;
+  font-weight: 700;
+  pointer-events: none;
+}
+#nub {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  margin: -70px;
+  border-radius: 50%;
+  background: rgba(22, 50, 58, .2);
+  pointer-events: none;
+  z-index: 2;
+}
+#nub i {
+  position: absolute;
+  left: 35px;
+  top: 35px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #fff;
+}
+</style>
+<div id="phone" hidden>
+ <section id="pJoin"><h2>Πώς σε λένε;</h2><input id="nm" maxlength="12" autocomplete="off" aria-label="Το όνομά σου"><button id="join" class="main">Μπαίνω</button><p id="pErr"></p></section>
+ <section id="pWait" hidden><h2 id="wt"></h2><p id="wp"></p><button id="pGo" class="main">Πάμε</button></section>
+ <section id="pPlay" hidden><div id="pn"><span id="pn1"></span><span id="pn2"></span></div><div id="pb" class="big"></div><p id="ps"></p></section><div id="band" hidden></div><div id="nub" hidden><i></i></div>
+</div>
+
+<script src="../lib/three.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<style>
+#menu,
+#home,
+#qr,
+#full {
+  display: none !important;
+}
+#pJoin {
+  visibility: hidden;
+}
+</style>
+<script>
+const HUB = (() => {
+  let cfg = null, last = [], cb = null, me = {}, go;
+  const ready = new Promise((r) => go = r), up = (m) => parent.postMessage({ hub: 1, ...m }, "*"), $ = (i) => document.getElementById(i);
+  addEventListener("message", (e) => {
+    const d = e.data;
+    if (e.source !== parent || !d || d.hub !== 1) return;
+    if (d.t === "init" && !cfg) {
+      cfg = d;
+      go(d);
+    } else if (d.t === "peers") {
+      last = d.peers;
+      cfg && (cfg.count = d.count);
+      cb && cb({ peers: last });
+    }
+  });
+  const room = { presence(p) {
+    Object.assign(me, p);
+    up({ t: "p", s: me });
+    return Promise.resolve();
+  }, onPeers(f) {
+    cb = f;
+    f({ peers: last });
+  } };
+  const ci = (q, d = 0) => q && q.presence && q.presence.ci >= 0 && q.presence.ci < 8 ? q.presence.ci : d;
+  up({ t: "hello" });
+  return {
+    use: async (n) => {
+      const c = await ready;
+      return n === "room" && c.mode !== "solo" ? room : null;
+    },
+    ci,
+    /* κάθε παίκτης κρατάει το χρώμα του, τα ρομπότ παίρνουν ό,τι περισσεύει */
+    fix(pl, COL, peers, mode) {
+      pl.forEach((p) => {
+        if (!p.bot) p.c = COL[mode === "solo" ? cfg.ci : ci(peers.find((q) => q.peer === p.p), COL.indexOf(p.c))];
+      });
+      pl.forEach((b) => {
+        if (b.bot && pl.some((p) => p !== b && p.c === b.c && (!p.bot || pl.indexOf(p) < pl.indexOf(b)))) b.c = COL.find((c) => !pl.some((p) => p !== b && p.c === c)) || b.c;
+      });
+    },
+    mine(p, peers, COL) {
+      return COL[p.p === "me" ? cfg.ci : ci(peers.find((q) => q.peer === p.p))];
+    },
+    my: () => cfg ? cfg.ci : 0,
+    boot(tv, ph) {
+      ready.then((c) => {
+        setTimeout(() => dispatchEvent(new Event("pointerdown")), 50);
+        if (c.mode === "solo") {
+          $("mSolo").click();
+          up({ t: "on" });
+        } else if (c.mode === "tv") {
+          tv();
+          if (c.lobby) {
+            up({ t: "on" });
+            return;
+          }
+          const t0 = Date.now(), k = setInterval(() => {
+            const n = last.filter((q) => q.presence.r === "p" && q.presence.n).length, s = $("start");
+            if (n && !s.disabled && (n >= cfg.count || Date.now() - t0 > 8e3)) {
+              clearInterval(k);
+              s.click();
+              up({ t: "on" });
+            }
+          }, 150);
+        } else {
+          ph();
+          const k = setInterval(() => {
+            if ($("pJoin").hidden) {
+              clearInterval(k);
+              up({ t: "on" });
+              return;
+            }
+            $("nm").value = c.n;
+            $("join").click();
+          }, 120);
+        }
+      });
+    }
+  };
+})();
+</script>
+<script>
+{
+  let snd2 = function(f, d = 0.1, type = "square", v = 0.08, at = 0, to = 0) {
+    if (!live()) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = at > 1 ? at : ac.currentTime + at;
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + d + 0.02);
+  }, roster2 = function(fresh) {
+    roster02(fresh);
+    HUB.fix(G.pl, COL, peers, mode);
+  }, roster02 = function(fresh) {
+    if (fresh) G.pl = [];
+    if (mode === "solo") {
+      if (fresh) G.pl = [mk("me", "Εσύ", false, 0), ...BN.slice().sort(() => Math.random() - 0.5).slice(0, 3).map((n, i) => mk("b" + i, n, true, i + 1))];
+    } else {
+      const hs = humans(), free = () => COL.findIndex((c) => !G.pl.some((p) => p.c === c));
+      hs.forEach((q) => {
+        if (!G.pl.some((p) => p.p === q.peer)) {
+          const b = G.pl.findIndex((p) => p.bot);
+          if (b >= 0 && G.pl.length >= 4) G.pl.splice(b, 1);
+          if (G.pl.length < 8) G.pl.push(mk(q.peer, nameOf(q), false, Math.max(0, free())));
+        }
+      });
+      if (!fresh) G.pl = G.pl.filter((p) => p.bot || hs.some((q) => q.peer === p.p));
+      let k = 0;
+      while (G.pl.length < 4) G.pl.push(mk("b" + Date.now() + k++, BN.find((n) => !G.pl.some((p) => p.n === n)), true, free()));
+    }
+  }, setup2 = function(rd) {
+    G.w = RD[rd].w;
+    G.time = CAP;
+    G.last = 9;
+    G.fin = false;
+    G.open = 0;
+    G.dn = 0;
+    G.cn = 5;
+    G.hn = 5;
+    G.fk = Math.PI;
+    G.cof = [];
+    G.hz = [];
+    G.pud = G.w === "kit" ? [[6.9, -1.6, 1.15], [2.6, 3.3, 1], [-7, 1.6, 1.1], [-3.2, -3.2, 1]].map(([x, z, r]) => ({ x, z, r, t: 1e9 })) : [];
+    G.it = IT[G.w].map(([k, x, z]) => ({ k, x, z, r: RI[k], t: 0, s: 1 }));
+    G.pl.slice().sort((a, b) => b.sc - a.sc).forEach((p, i) => {
+      const n = G.pl.length, c = Math.floor(i / 3), x = -(n > 3 ? 0.2 : 0.2) - (Math.floor((n - 1) / 3) - c) * 0 - 1.1 * (Math.floor((n - 1) / 3) - c), z = -4.35 + i % 3 * 1.05;
+      Object.assign(p, { x: -0.9 - c * 1.15, z, vx: 0, vz: 0, a: Math.PI / 2, sp: 0, rk: i + 1, done: 0, ft: 0, g: 0, cool: 0, dz: 0, tur: 0, by: null, byT: 0, slip: 0, wait: rnd(0.5, 0.05), stk: 0, want: null, ax: 0, ay: 0 });
+      p.ph = phi(p.x, p.z);
+      p.pr = p.ph / TAU - 1;
+    });
+  }, begin2 = function() {
+    G.rd = 0;
+    roster2(true);
+    ready2();
+  }, ready2 = function() {
+    if (G.rd) roster2(false);
+    setup2(G.rd);
+    G.ph = "ready";
+    G.cd = G.rd ? 4.4 : 6.4;
+    ui2();
+  }, bray2 = function(v = 0.08) {
+    if (!on()) return;
+    snd2(640, 0.16, "sawtooth", v, 0, 760);
+    snd2(420, 0.3, "sawtooth", v, 0.17, 210);
+  }, launch2 = function(p, x, y) {
+    const m = Math.hypot(x, y);
+    if (m < 0.14 || p.cool > 0 || p.dz > 0 || p.done) return;
+    const k = Math.min(1, m), v = vel(k) * (1 + (p.rk - 1) / Math.max(1, G.pl.length - 1) * 0.13) * (p.bot ? [0.8, 0.85, 0.9, 0.95][G.rd] * (1 + (G.lead || 0)) : 1);
+    p.vx = x / m * v + p.vx * 0.18;
+    p.vz = y / m * v + p.vz * 0.18;
+    p.a = Math.atan2(x, y);
+    p.sp = 0;
+    p.cool = 0.5;
+    p.jv -= 4;
+    G.ev.push(["go", p.x, p.z]);
+    if (on()) {
+      snd2(180 + k * 90, 0.2, "sawtooth", 0.05, 0, 620);
+      if (Math.random() < 0.16) bray2(0.045);
+    }
+  }, smash2 = function(p, o) {
+    const v = VI[o.k] * X2();
+    o.s = 0;
+    o.t = 13;
+    p.brk++;
+    p.g += v;
+    p.jv += 6;
+    G.ev.push([o.k, o.x, o.z]);
+    if (o.k === "wat") G.pud.push({ x: o.x * 0.93, z: o.z * 0.9, r: 1, t: 7, w: 1 });
+    if (on()) {
+      pop(p, "+" + v, p.c);
+      G.stop = Math.max(G.stop, o.k === "cop" ? 0.07 : 0.03);
+      if (!calm) G.shake = Math.max(G.shake, o.k === "cop" ? 0.3 : 0.16);
+      snd2(o.k === "cop" ? 120 : 190, 0.22, "square", 0.13, 0, 45);
+      snd2(1400, 0.1, "square", 0.05, 0.02, 300);
+      snd2(o.k === "wat" ? 900 : 2200, 0.16, "triangle", 0.07, 0.05, o.k === "wat" ? 200 : 900);
+    }
+  }, ai2 = function(p, dt) {
+    p.wait -= dt;
+    if (p.stk > 1.6) {
+      p.stk = 0;
+      const w = way(p.ph + 0.25), a2 = Math.atan2(w[0] - p.x, w[1] - p.z) + rnd(1.2, -1.2);
+      return [Math.sin(a2) * 0.6, Math.cos(a2) * 0.6];
+    }
+    if (p.wait > 0 || p.cool > 0 || p.dz > 0 || Math.hypot(p.vx, p.vz) > 4.2) return null;
+    let t = null;
+    for (const d2 of [1.25, 1.05, 0.85, 0.65, 0.5, 0.35, 0.2]) {
+      const w = way(p.ph + d2, 1 + p.lp * 0.12);
+      if (clear(p.x, p.z, w[0], w[1], PR + 0.08)) {
+        t = w;
+        break;
+      }
+    }
+    if (!t) t = way(p.ph + 0.3);
+    const c = G.cof.find((c2) => mod(phi(c2.x, c2.z) - p.ph, TAU) < 1 && Math.hypot(c2.x - p.x, c2.z - p.z) < 5);
+    if (c && p.lp > -0.5) t = [c.x, c.z];
+    const it = !c && p.lp > 0.45 && G.it.find((o) => o.s && mod(phi(o.x, o.z) - p.ph, TAU) < 0.9 && Math.hypot(o.x - p.x, o.z - p.z) < 4.5 && clear(p.x, p.z, o.x, o.z, 0.3));
+    if (it) t = [it.x, it.z];
+    const dx = t[0] - p.x, dz = t[1] - p.z, d = Math.hypot(dx, dz), k = clamp(((d + 1.2) * FR - 4.6) / 8.6, 0.25, 1), a = Math.atan2(dx, dz) + rnd(0.2, -0.2) * (1.3 - G.rd * 0.2);
+    p.wait = rnd(0.5, 0.08);
+    p.lp = rnd(1, -1);
+    return [Math.sin(a) * k, Math.cos(a) * k];
+  }, wall2 = function(p, nx, nz, play) {
+    const v = -(p.vx * nx + p.vz * nz);
+    if (v <= 0) return;
+    p.vx += nx * v * 1.62;
+    p.vz += nz * v * 1.62;
+    if (v > 4.5) {
+      p.jv += v * 0.7;
+      G.ev.push(["hit", p.x - nx * 0.5, p.z - nz * 0.5, clamp(v / 12, 0.2, 1)]);
+      if (on()) snd2(150, 0.14, "square", 0.09, 0, 50);
+      if (p.byT > 0 && p.by && play) {
+        const q = p.by, s = 5 * X2();
+        p.byT = 0;
+        q.g += s;
+        q.trk++;
+        p.g = Math.max(0, p.g - s);
+        p.dz = 0.7;
+        p.sp = 16;
+        pop(q, "Τράκα! +" + s, q.c);
+        if (on()) {
+          bray2(0.1);
+          if (!calm) G.shake = Math.max(G.shake, 0.25);
+        }
+      } else if (v > 9.5) {
+        p.dz = 0.35;
+        p.sp = 9;
+        if (on() && Math.random() < 0.35) pop(p, ["Γκααα!", "Ωχ!", "Η μέση μου!"][G.hits++ % 3], "#fff");
+      }
+    }
+  }, knock2 = function(p, x, z, v, t) {
+    p.vx = x * v;
+    p.vz = z * v;
+    p.dz = t;
+    p.sp = 17;
+    p.jv += 9;
+    G.ev.push(["hit", p.x, p.z, 0.8]);
+    if (on()) {
+      snd2(160, 0.24, "square", 0.14, 0, 48);
+      bray2(0.09);
+      if (!calm) G.shake = Math.max(G.shake, 0.3);
+    }
+  }, tick2 = function(dt) {
+    const play = on() || G.ph === "attract";
+    {
+      const hs = G.pl.filter((p) => !p.bot), h = Math.max(-9, ...hs.map((p) => p.done ? 9 : p.pr)), b = Math.max(-9, ...G.pl.filter((p) => p.bot).map((p) => p.done ? 9 : p.pr));
+      G.lead = on() && hs.length ? clamp((h - b) * 0.35, -0.16, 0.12) : 0;
+    }
+    G.pl.slice().sort((a, b) => (a.done || 99) - (b.done || 99) || b.pr - a.pr).forEach((p, i) => p.rk = i + 1);
+    for (const o of G.it) if (!o.s) {
+      o.t -= dt;
+      if (o.t <= 0 && !G.pl.some((p) => Math.hypot(p.x - o.x, p.z - o.z) < 1.6)) {
+        o.s = 1;
+        o.t = 0.4;
+      }
+    } else if (o.t > 0) o.t -= dt;
+    for (let i = G.pud.length - 1; i >= 0; i--) if ((G.pud[i].t -= dt) <= 0) G.pud.splice(i, 1);
+    if (play) {
+      G.cn -= dt;
+      if (G.cn <= 0) {
+        G.cn = rnd(4.2, 2.8);
+        const r = G.pl.filter((p) => !p.done).sort((a, b) => a.pr - b.pr)[0];
+        if (r && G.cof.length < 3) {
+          const [x, z] = way(r.ph + rnd(1, 0.7), rnd(1.1, 0.9));
+          if (!OB[G.w].some(([a, b, c, d]) => x > a - 0.6 && x < b + 0.6 && z > c - 0.6 && z < d + 0.6)) G.cof.push({ x, z, t: 9 });
+        }
+      }
+      if (G.w === "sto") G.fk = mod(G.fk - dt * 0.46, TAU);
+      if (G.w === "bos") {
+        G.hn -= dt;
+        if (G.hn <= 0) {
+          G.hn = rnd(2.6, 1.6);
+          const f = G.pl.filter((p) => !p.done), q = f[Math.floor(rnd(f.length))];
+          if (q) {
+            const [x, z] = way(q.ph + rnd(0.7, 0.1), rnd(1.12, 0.88));
+            G.hz.push({ x, z, r: 1.05, t: 0, d: 1.45 });
+          }
+        }
+      }
+    }
+    for (let i = G.cof.length - 1; i >= 0; i--) if ((G.cof[i].t -= dt) <= 0) G.cof.splice(i, 1);
+    for (let i = G.hz.length - 1; i >= 0; i--) {
+      const h = G.hz[i];
+      h.t += dt;
+      if (h.t >= h.d) {
+        G.hz.splice(i, 1);
+        G.ev.push(["file", h.x, h.z]);
+        if (on()) snd2(110, 0.2, "square", 0.12, 0, 45);
+        for (const p of G.pl) {
+          const d = Math.hypot(p.x - h.x, p.z - h.z);
+          if (!p.done && d < h.r + 0.3) knock2(p, (p.x - h.x) / (d || 1), (p.z - h.z) / (d || 1), 6, 0.8);
+        }
+      }
+    }
+    const F = way(G.fk, 0.9), F2 = way(G.fk - 0.06, 0.9), fl = Math.hypot(F2[0] - F[0], F2[1] - F[1]) || 1;
+    G.fx = F[0];
+    G.fz = F[1];
+    const fd = [(F2[0] - F[0]) / fl, (F2[1] - F[1]) / fl];
+    G.fa = Math.atan2(fd[0], fd[1]);
+    for (const p of G.pl) {
+      p.cool -= dt;
+      p.byT -= dt;
+      p.dz = Math.max(0, p.dz - dt);
+      p.tur = Math.max(0, p.tur - dt);
+      p.jv += (-p.jig * 240 - p.jv * 9) * dt;
+      p.jig = clamp(p.jig + p.jv * dt, -0.4, 0.5);
+      if (p.done) {
+        p.ft += dt;
+        const k = 1 - Math.exp(-5 * dt);
+        p.x += ((p.done % 2 ? -0.5 : 0.5) - p.x) * k;
+        p.z += (-6.4 - p.z) * k;
+        p.a += (mod(0 - p.a + Math.PI, TAU) - Math.PI) * k;
+        continue;
+      }
+      if (play) {
+        if (p.bot) {
+          const q = ai2(p, dt);
+          if (q) launch2(p, q[0], q[1]);
+        } else {
+          if (p.p === "me") {
+            p.ax = inp.x;
+            p.ay = inp.y;
+          } else {
+            const q = peers.find((q2) => q2.peer === p.p);
+            if (q) {
+              p.ax = clamp(num(q.presence.x, 0), -1, 1);
+              p.ay = clamp(num(q.presence.y, 0), -1, 1);
+            }
+          }
+          if (p.want) {
+            p.wt -= dt;
+            if (p.wt <= 0) p.want = null;
+            else if (p.cool <= 0 && p.dz <= 0) {
+              const [x, y] = p.want;
+              p.want = null;
+              launch2(p, x, y);
+            }
+          }
+        }
+      }
+      const sl = p.slip = G.pud.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < q.r) ? 1 : 0, v = Math.hypot(p.vx, p.vz);
+      if (sl && v > 3 && Math.abs(p.sp) < 7) p.sp = p.x > 0 ? 11 : -11;
+      const f = Math.exp(-(p.tur > 0 ? 0.35 : sl ? 0.4 : FR + (v < 1.6 ? 1.5 : 0)) * dt);
+      p.vx *= f;
+      p.vz *= f;
+      p.x += p.vx * dt;
+      p.z += p.vz * dt;
+      p.sp *= Math.exp(-(sl ? 0.6 : 2.6) * dt);
+      p.a += p.sp * dt;
+      if (Math.abs(p.sp) < 2 && v > 1) p.a += (mod(Math.atan2(p.vx, p.vz) - p.a + Math.PI, TAU) - Math.PI) * Math.min(1, dt * 7);
+      if (p.x < -WX + PR) {
+        p.x = -WX + PR;
+        wall2(p, 1, 0, play);
+      }
+      if (p.x > WX - PR) {
+        p.x = WX - PR;
+        wall2(p, -1, 0, play);
+      }
+      if (p.z < -WZ + PR) {
+        p.z = -WZ + PR;
+        wall2(p, 0, 1, play);
+      }
+      if (p.z > WZ - PR) {
+        p.z = WZ - PR;
+        wall2(p, 0, -1, play);
+      }
+      for (const [a, b, c, d] of OB[G.w]) {
+        const cx = clamp(p.x, a, b), cz = clamp(p.z, c, d), dx = p.x - cx, dz = p.z - cz, e = Math.hypot(dx, dz);
+        if (e >= PR) continue;
+        if (e > 1e-3) {
+          p.x = cx + dx / e * PR;
+          p.z = cz + dz / e * PR;
+          wall2(p, dx / e, dz / e, play);
+        } else {
+          const o2 = [[p.x - a, -1, 0], [b - p.x, 1, 0], [p.z - c, 0, -1], [d - p.z, 0, 1]].sort((u, v2) => u[0] - v2[0])[0];
+          p.x += o2[1] * (o2[0] + PR);
+          p.z += o2[2] * (o2[0] + PR);
+        }
+      }
+      if (play) for (const o2 of G.it) {
+        if (!o2.s) continue;
+        const dx = p.x - o2.x, dz = p.z - o2.z, d = Math.hypot(dx, dz) || 0.01, R = o2.r + PR;
+        if (d < R) {
+          const n2 = -(p.vx * dx + p.vz * dz) / d;
+          if (n2 > 2.6) {
+            smash2(p, o2);
+            p.vx *= o2.k === "cop" ? 0.55 : 0.8;
+            p.vz *= o2.k === "cop" ? 0.55 : 0.8;
+          } else {
+            p.x = o2.x + dx / d * R;
+            p.z = o2.z + dz / d * R;
+            if (n2 > 0) {
+              p.vx += dx / d * n2 * 1.3;
+              p.vz += dz / d * n2 * 1.3;
+            }
+          }
+        }
+      }
+      if (play) for (let i = G.cof.length - 1; i >= 0; i--) {
+        const c = G.cof[i];
+        if (Math.hypot(p.x - c.x, p.z - c.z) < 0.95) {
+          G.cof.splice(i, 1);
+          const w = way(p.ph + 0.42), dx = w[0] - p.x, dz = w[1] - p.z, d = Math.hypot(dx, dz) || 1;
+          p.vx = dx / d * 12.5;
+          p.vz = dz / d * 12.5;
+          p.a = Math.atan2(dx, dz);
+          p.sp = 0;
+          p.dz = 0;
+          p.tur = 0.75;
+          p.cool = 0.15;
+          if (on()) {
+            pop(p, "Καφές!", "#fff");
+            [440, 660, 880, 1175].forEach((f2, i2) => snd2(f2, 0.1, "square", 0.07, i2 * 0.05));
+          }
+        }
+      }
+      if (play && G.w === "sto" && p.dz <= 0) {
+        const dx = p.x - F[0], dz = p.z - F[1], d = Math.hypot(dx, dz) || 1;
+        if (d < 1.38) {
+          const x = fd[0] * 0.7 + dx / d * 0.7, z = fd[1] * 0.7 + dz / d * 0.7, m = Math.hypot(x, z) || 1;
+          knock2(p, x / m, z / m, 8.5, 0.7);
+          p.x = F[0] + dx / d * 1.42;
+          p.z = F[1] + dz / d * 1.42;
+        }
+      }
+      if (!isFinite(p.x + p.z + p.vx + p.vz)) {
+        p.x = way(p.ph)[0];
+        p.z = way(p.ph)[1];
+        p.vx = p.vz = 0;
+      }
+      const n = phi(p.x, p.z), o = mod(n - p.ph + Math.PI, TAU) - Math.PI, ol = Math.floor(p.pr);
+      p.ph = n;
+      p.pr += o / TAU;
+      if (play) {
+        p.stk = Math.abs(o) < 15e-4 ? p.stk + dt : Math.max(0, p.stk - dt * 2);
+      }
+      if (on() && Math.floor(p.pr) > ol) {
+        const l = Math.floor(p.pr);
+        if (l > (p.ml = p.pr < 0.02 && ol < 0 ? 0 : p.ml || 0)) {
+          p.ml = l;
+          if (l >= LAP()) {
+            p.done = ++G.dn;
+            const v2 = PTS[p.done - 1] * X2();
+            p.g += v2;
+            if (p.done === 1) p.win1++;
+            pop({ x: 0, z: -3.6 }, "+" + v2, p.c);
+            G.ev.push(["done", 0, -4.6]);
+            snd2(1320, 0.5, "sine", 0.14);
+            snd2(1056, 0.6, "sine", 0.12, 0.16);
+            if (p.done === 1) {
+              G.fin = true;
+              G.time = Math.min(G.time, 10);
+              say(p.p === "me" ? "Πρώτη θέση!" : "Πρώτη θέση: " + p.n, "Οι πόρτες κλείνουν σε 10", 1.9);
+              bray2(0.1);
+              ui2();
+            }
+          } else if (p.p === "me" || mode === "tv" && p.rk === 1) {
+            if (l === LAP() - 1) {
+              say("Τελευταίος γύρος!", null, 1.1);
+            }
+            snd2(700, 0.1, "square", 0.08);
+            snd2(1050, 0.16, "square", 0.08, 0.09);
+          }
+        }
+      }
+    }
+    for (let i = 0; i < G.pl.length; i++) for (let j = i + 1; j < G.pl.length; j++) {
+      const a = G.pl[i], b = G.pl[j];
+      if (a.done || b.done) continue;
+      const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 0.01;
+      if (d >= PR * 2) continue;
+      const nx = dx / d, nz = dz / d, u = (PR * 2 - d) / 2;
+      a.x -= nx * u;
+      a.z -= nz * u;
+      b.x += nx * u;
+      b.z += nz * u;
+      const va = a.vx * nx + a.vz * nz, vb = b.vx * nx + b.vz * nz, rv = va - vb;
+      if (rv <= 0) continue;
+      const k = rv * 0.92;
+      a.vx -= nx * k * (Math.abs(va) > Math.abs(vb) ? 0.75 : 1);
+      a.vz -= nz * k * (Math.abs(va) > Math.abs(vb) ? 0.75 : 1);
+      b.vx += nx * k;
+      b.vz += nz * k;
+      if (rv > 4) {
+        const h = Math.abs(va) >= Math.abs(vb) ? a : b, v = h === a ? b : a;
+        v.by = h;
+        v.byT = 0.9;
+        v.jv += rv * 0.8;
+        v.sp = rnd(1) < 0.5 ? 9 : -9;
+        G.ev.push(["hit", (a.x + b.x) / 2, (a.z + b.z) / 2, clamp(rv / 12, 0.2, 1)]);
+        if (on()) {
+          snd2(230, 0.16, "square", 0.1, 0, 70);
+          snd2(900, 0.06, "triangle", 0.08);
+          G.stop = Math.max(G.stop, 0.03);
+        }
+      }
+    }
+    G.open += ((G.pl.some((p) => p.pr > LAP() - 1 || p.done) && G.ph !== "done" ? 1 : 0) - G.open) * Math.min(1, dt * 3);
+    if (on()) {
+      G.time -= dt;
+      const c = Math.ceil(G.time);
+      if (c <= 5 && c > 0 && c !== G.last) {
+        G.last = c;
+        snd2(880, 0.1, "square", 0.08);
+      }
+      const lf = G.pl.filter((p) => !p.done);
+      if (G.fin && !lf.some((p) => !p.bot)) G.time = Math.min(G.time, 2.2);
+      if (G.time <= 0 || !lf.length) {
+        G.time = Math.max(0, G.time);
+        G.ph = "done";
+        G.cd = 2.3;
+        say(lf.length ? "Έκλεισε το ασανσέρ!" : "Μπήκαν όλοι!", lf.length === 1 ? lf[0].n + (lf[0].p === "me" ? ", πας από τις σκάλες" : " πάει από τις σκάλες") : lf.length ? "Οι υπόλοιποι από τις σκάλες" : null, 2);
+        ui2();
+      }
+    }
+  }, board2 = function(old) {
+    const e = $("tb");
+    e.textContent = "";
+    const s = G.pl.slice().sort((a, b) => b.sc - a.sc), m = Math.max(10, s[0].sc);
+    s.forEach((p) => {
+      const d = document.createElement("div");
+      d.style.setProperty("--c", p.c === "#f4f7fa" ? "#c3ced8" : p.c);
+      const b = document.createElement("b"), i = document.createElement("i"), t = document.createElement("span");
+      b.textContent = p.n;
+      t.textContent = p.sc + (old && p.g ? " (+" + p.g + ")" : "");
+      i.style.width = (p.sc - p.g) / m * 100 + "%";
+      d.append(b, i, t);
+      e.append(d);
+      requestAnimationFrame(() => requestAnimationFrame(() => i.style.width = p.sc / m * 100 + "%"));
+    });
+    return s;
+  }, tally2 = function() {
+    G.pl.forEach((p) => p.sc += p.g);
+    const s = board2(true), top = (f) => G.pl.slice().sort((a2, b2) => b2[f] - a2[f])[0], a = top("brk"), b = top("trk"), L = [];
+    if (a.brk) L.push("Χειρότερος υπάλληλος: " + a.n + ", έσπασε " + a.brk + ".");
+    if (b.trk) L.push("Πιο γάιδαρος: " + b.n + ", " + b.trk + (b.trk === 1 ? " τράκα." : " τράκες."));
+    txt("es", L.join(" "));
+    if (G.rd >= RD.length - 1) {
+      G.ph = "end";
+      const w = s.filter((p) => p.sc === s[0].sc);
+      G.win = w.map((p) => p.p);
+      txt("et", w.length > 1 ? "Ισοπαλία!" : w[0].p === "me" ? "Κέρδισες!" : "Προαγωγή: " + w[0].n);
+      [523, 659, 784, 1047, 1319].forEach((f, i) => snd2(f, 0.35, "triangle", 0.15, i * 0.12));
+    } else {
+      G.ph = "tally";
+      G.cd = mode === "solo" ? 3.6 : 5;
+      txt("et", s[0].p === "me" ? "Προηγείσαι!" : "Προηγείται: " + s[0].n);
+    }
+    ui2();
+  }, step2 = function(dt) {
+    if (G.stop > 0) {
+      G.stop -= dt;
+      return;
+    }
+    if (msgT > 0) {
+      msgT -= dt;
+      if (msgT <= 0) $("msg").textContent = "";
+    }
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 1.4);
+    if (G.ph === "ready") {
+      G.cd -= dt;
+      const c = Math.ceil(G.cd);
+      if (c <= 3 && c > 0 && c !== G.last) {
+        G.last = c;
+        say(String(c), null, 0.8);
+        snd2(440, 0.14, "square", 0.09);
+      }
+      if (G.cd <= 0) {
+        G.ph = "play";
+        G.last = 9;
+        G.pl.forEach((p) => p.ml = 0);
+        say("Φύγαμε!", null, 0.8);
+        snd2(880, 0.3, "square", 0.1);
+        bray2(0.1);
+        ui2();
+      }
+    } else if (G.ph === "done") {
+      G.cd -= dt;
+      if (G.cd <= 0) tally2();
+    } else if (G.ph === "tally") {
+      G.cd -= dt;
+      if (G.cd <= 0) {
+        G.rd++;
+        ready2();
+      }
+    }
+    if (G.ph !== "lobby") tick2(dt);
+    if (G.ph === "play") {
+      const me = G.pl.find((p) => p.p === "me"), q = me || G.pl.slice().sort((a, b) => a.rk - b.rk)[0], l = clamp(Math.floor(q.pr) + 1, 1, LAP());
+      let t, c = "";
+      if (me && me.done) t = "Μπήκες, " + me.done + "η θέση!";
+      else if (G.fin) {
+        t = "Τρέξτε, κλείνει!";
+        c = "go";
+      } else if (me && me.pr < 0.12 && me.brk + me.trk === 0 && G.rd === 0 && me.pr < 0) t = "Τράβα πίσω και άφησε!";
+      else t = (me ? me.rk + "η θέση" : "Μπροστά: " + q.n) + ", γύρος " + l + " από " + LAP();
+      txt("obj", t);
+      $("obj").className = c;
+    }
+    if (G.ph === "play" || G.ph === "done") hud2();
+  }, hud2 = function() {
+    const c = $("clock");
+    if (c) {
+      txt("clock", Math.ceil(G.time));
+      c.className = "big" + (G.fin ? " hot" : "");
+    }
+    const s = G.pl.slice().sort((a, b) => a.rk - b.rk), k = s.map((p) => p.p + (p.sc + p.g)).join();
+    if (k === hk && c) return;
+    hk = k;
+    const e = $("hud");
+    e.textContent = "";
+    const d = document.createElement("div");
+    d.id = "clock";
+    d.className = "big";
+    d.textContent = Math.ceil(G.time);
+    e.append(d);
+    s.forEach((p) => {
+      const s2 = document.createElement("span"), a = document.createElement("em"), b = document.createElement("b");
+      s2.style.setProperty("--c", p.c);
+      a.style.fontStyle = "normal";
+      a.textContent = p.rk + ". " + p.n;
+      b.textContent = p.sc + p.g;
+      s2.append(a, b);
+      e.append(s2);
+    });
+  }, ui2 = function() {
+    const g = mode === "tv" || mode === "solo";
+    show("menu", mode === "home");
+    show("lobby", mode === "tv" && G.ph === "lobby");
+    show("end", g && (G.ph === "end" || G.ph === "tally"));
+    show("again", G.ph === "end");
+    show("mute", g);
+    show("hud", g && (G.ph === "play" || G.ph === "done"));
+    show("card", g && G.ph === "ready");
+    show("obj", g && G.ph === "play");
+    show("tip", mode === "solo" && (G.ph === "ready" || G.ph === "play") && G.rd === 0);
+    txt("tip", touch ? "Σύρε προς τα πίσω σαν σφεντόνα και άφησε." : "Τράβα πίσω με το ποντίκι και άφησε. Ή βελάκια και κενό.");
+    if (G.ph === "ready") {
+      const R = RD[G.rd];
+      txt("k1", "Όροφος " + (G.rd + 1) + " από " + RD.length);
+      txt("k2", R.n);
+      txt("k3", R.t);
+    }
+    pub2();
+  }, inbox2 = function() {
+    if (mode !== "tv") return;
+    peers.forEach((q) => {
+      const s = q.presence;
+      if (s.r !== "p") return;
+      const o = seen[q.peer], n = { g: num(s.g, 0), b: num(s.b, 0) };
+      seen[q.peer] = n;
+      if (!o) return;
+      if (n.g > o.g && (G.ph === "lobby" || G.ph === "end") && humans().length) begin2();
+      const p = G.pl.find((p2) => p2.p === q.peer);
+      if (p && n.b > o.b) {
+        p.want = [clamp(num(s.ax, 0), -1, 1), clamp(num(s.ay, 0), -1, 1)];
+        p.wt = 0.45;
+      }
+    });
+    if (G.ph === "lobby") {
+      const e = $("who");
+      e.textContent = "";
+      humans().forEach((q, i) => {
+        const l = document.createElement("li");
+        l.textContent = nameOf(q);
+        l.style.setProperty("--c", COL[i]);
+        e.append(l);
+      });
+      $("start").disabled = !humans().length;
+    }
+    pub2();
+  }, pub2 = function() {
+    if (!room || mode !== "tv") return;
+    const o = { r: "tv", t0, ph: G.ph, rd: G.rd, f: G.fin ? 1 : 0, n: LAP(), pl: G.pl.filter((p) => !p.bot).map((p) => ({ p: p.p, c: COL.indexOf(p.c), x: p.dz > 0 ? 1 : 0, k: p.rk, d: p.done, l: clamp(Math.floor(p.pr) + 1, 1, LAP()), g: p.g, sc: p.sc })), w: G.ph === "end" ? G.win : null }, j = JSON.stringify(o);
+    if (j !== lastPub) {
+      lastPub = j;
+      room.presence(o).catch(() => {
+      });
+    }
+  }, scene2 = function() {
+    if (!window.THREE) return null;
+    const X = THREE, cn = $("cv");
+    let R;
+    try {
+      R = new X.WebGLRenderer({ canvas: cn, antialias: true, powerPreference: "high-performance" });
+    } catch (e) {
+      return null;
+    }
+    const small = Math.min(screen.width, screen.height) < 700;
+    R.outputEncoding = X.sRGBEncoding;
+    R.shadowMap.enabled = true;
+    R.shadowMap.type = X.PCFSoftShadowMap;
+    const sc = new X.Scene(), cam = new X.PerspectiveCamera(36, 1, 0.1, 120), bg = new X.Color("#8fdcf5");
+    sc.background = bg;
+    sc.fog = new X.Fog("#8fdcf5", 34, 80);
+    const hemi = new X.HemisphereLight("#fff", "#c9a27a", 0.62);
+    sc.add(hemi);
+    const sun = new X.DirectionalLight("#fff3d8", 0.7);
+    sun.position.set(-7, 15, 8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+    {
+      const q = sun.shadow.camera;
+      q.left = -13;
+      q.right = 13;
+      q.top = 10;
+      q.bottom = -10;
+      q.far = 40;
+    }
+    sun.shadow.bias = -6e-4;
+    sun.shadow.normalBias = 0.03;
+    sc.add(sun);
+    const box = (a, b, c) => new X.BoxGeometry(a, b, c), cyl = (a, b, h, n = 18) => new X.CylinderGeometry(a, b, h, n), sph = (r, a = 18, b = 14) => new X.SphereGeometry(r, a, b), cone = (r, h, n = 14) => new X.ConeGeometry(r, h, n), tor = (r, t, n = 26, a = TAU) => new X.TorusGeometry(r, t, 8, n, a), tc = new X.Color(), M = (color, o = {}) => new X.MeshStandardMaterial({ color, roughness: 0.7, ...o }), B = (color) => new X.MeshBasicMaterial({ color });
+    function fuse(ps) {
+      const P2 = [], N = [], C = [];
+      ps.forEach(([g, c, x = 0, y = 0, z = 0, o = {}]) => {
+        const m = new X.Matrix4().compose(new X.Vector3(x, y, z), new X.Quaternion().setFromEuler(new X.Euler(...o.r || [0, 0, 0])), new X.Vector3(...o.s || [1, 1, 1]));
+        const q = g.index ? g.toNonIndexed() : g.clone();
+        q.applyMatrix4(m);
+        tc.set(c).convertSRGBToLinear();
+        P2.push(...q.attributes.position.array);
+        N.push(...q.attributes.normal.array);
+        for (let i = 0; i < q.attributes.position.count; i++) C.push(tc.r, tc.g, tc.b);
+      });
+      const b = new X.BufferGeometry();
+      b.setAttribute("position", new X.Float32BufferAttribute(P2, 3));
+      b.setAttribute("normal", new X.Float32BufferAttribute(N, 3));
+      b.setAttribute("color", new X.Float32BufferAttribute(C, 3));
+      return b;
+    }
+    const VM = new X.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), put = (g, geo, x = 0, y = 0, z = 0, m = VM, s = true) => {
+      const e = new X.Mesh(geo, m);
+      e.position.set(x, y, z);
+      e.castShadow = e.receiveShadow = s;
+      g.add(e);
+      return e;
+    };
+    const tile = (w, h, f, o = {}) => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      f(c.getContext("2d"), w, h);
+      const t = new X.CanvasTexture(c);
+      t.encoding = X.sRGBEncoding;
+      t.anisotropy = 8;
+      return new X.MeshStandardMaterial({ map: t, roughness: 0.85, ...o });
+    }, floor = (g, m, w = 20, d = 11.4, z = 0.2) => {
+      const e = new X.Mesh(new X.PlaneGeometry(w, d), m);
+      e.rotation.x = -Math.PI / 2;
+      e.position.set(0, 0, z);
+      e.receiveShadow = true;
+      g.add(e);
+      return e;
+    }, ground = (g, c) => {
+      const e = floor(g, M(c, { roughness: 1 }), 120, 90, 0);
+      e.position.y = -0.06;
+    };
+    const word = (t, c, b, w = 512, h = 128) => {
+      const m = tile(w, h, (k) => {
+        k.fillStyle = b;
+        k.fillRect(0, 0, w, h);
+        k.fillStyle = c;
+        k.font = `900 ${h * 0.66}px Commissioner,sans-serif`;
+        k.textAlign = "center";
+        k.textBaseline = "middle";
+        const q = k.measureText(t).width;
+        if (q > w * 0.9) k.font = `900 ${h * 0.66 * w * 0.9 / q}px Commissioner,sans-serif`;
+        k.fillText(t, w / 2, h * 0.54);
+      });
+      return new X.MeshBasicMaterial({ map: m.map });
+    };
+    const WL = {};
+    const world = (k, o) => {
+      const g = new X.Group();
+      g.visible = false;
+      sc.add(g);
+      WL[k] = { g, ...o };
+      return g;
+    };
+    const deck = (g, base, ar) => floor(g, tile(1400, 798, (c, w, h) => {
+      const k = 70, X_ = (x) => (x + 10) * k, Z_ = (z) => (z + 5.5) * k;
+      base(c, w, h, k);
+      c.fillStyle = ar;
+      for (let i = 0; i < 14; i++) {
+        const f = (i + 0.5) / 14 * TAU, [x, z] = way(f), [x2, z2] = way(f + 0.04), a = Math.atan2(z2 - z, x2 - x);
+        c.save();
+        c.translate(X_(x), Z_(z));
+        c.rotate(a);
+        c.beginPath();
+        [[-22, -24], [2, -24], [26, 0], [2, 24], [-22, 24], [2, 0]].forEach(([u, v], j) => j ? c.lineTo(u, v) : c.moveTo(u, v));
+        c.fill();
+        c.restore();
+      }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 14; j++) {
+        c.fillStyle = (i + j) % 2 ? "#fff" : "#16181f";
+        c.fillRect(X_(-0.5) + i * 17.5, Z_(-5.2) + j * 18.9, 17.5, 18.9);
+      }
+    }), 20, 11.4, 0.2);
+    const room2 = (k, o, wl, tr) => {
+      const g = world(k, o), W = WL[k];
+      ground(g, o.gr);
+      for (const s of [-1, 1]) {
+        put(g, box(7.9, 2.7, 0.4), s * 6, 1.35, -5.5, M(wl));
+        put(g, box(7.9, 0.35, 0.45), s * 6, 0.17, -5.48, M(tr));
+        put(g, box(0.4, 1.1, 11), s * 10, 0.55, 0, M(wl));
+        put(g, box(0.44, 0.12, 11), s * 10, 1.14, 0, M(tr));
+      }
+      put(g, box(20.4, 0.45, 0.35), 0, 0.22, 5.5, M(tr));
+      put(g, box(4.2, 0.5, 0.6), 0, 2.75, -5.5, M("#59616e"));
+      for (const s of [-1, 1]) put(g, box(0.35, 2.6, 0.6), s * 1.95, 1.3, -5.5, M("#59616e"));
+      put(g, box(3.6, 2.6, 0.1), 0, 1.3, -7.4, M("#ffe9b8", { emissive: "#ffcf6a", emissiveIntensity: 0.55 }));
+      put(g, box(3.6, 0.06, 2), 0, 0, -6.4, M("#d8b070"));
+      W.dr = [-1, 1].map((s) => put(g, box(1.72, 2.5, 0.12), s * 0.86, 1.25, -5.42, M("#c9d1db", { metalness: 0.5, roughness: 0.3 })));
+      put(g, new X.PlaneGeometry(1.9, 0.42), 0, 2.76, -5.18, word("ΑΣΑΝΣΕΡ", "#ffd23f", "#22262f", 512, 112), false);
+      W.up = () => W.dr.forEach((d, i) => d.position.x = (i ? 1 : -1) * (0.86 + G.open * 1.55));
+      return g;
+    };
+    const sign = (g, x, y, w, h, t, c, b) => {
+      put(g, box(w + 0.12, h + 0.12, 0.05), x, y, -5.27, M("#3a3f4b"));
+      put(g, new X.PlaneGeometry(w, h), x, y, -5.23, word(t, c, b, Math.round(w * 220), Math.round(h * 220)), false);
+    }, win = (g, x, sky) => {
+      put(g, box(1.7, 1.25, 0.06), x, 1.65, -5.28, M("#fff"));
+      put(g, box(1.5, 1.05, 0.08), x, 1.65, -5.27, M(sky, { emissive: sky, emissiveIntensity: 0.35 }));
+      put(g, box(0.07, 1.05, 0.1), x, 1.65, -5.25, M("#fff"));
+    };
+    const desk = (x, z, c, r = 0) => [[box(1.7, 0.09, 0.95), c, x, 0.78, z], [box(0.09, 0.75, 0.85), c, x - 0.78, 0.38, z], [box(0.09, 0.75, 0.85), c, x + 0.78, 0.38, z], [box(0.62, 0.42, 0.06), "#22262f", x - 0.1, 1.12, z + (r ? -0.15 : 0.15)], [box(0.55, 0.35, 0.07), ["#7fe0ff", "#9be35a", "#ffd23f"][Math.abs(Math.round(x)) % 3], x - 0.1, 1.12, z + (r ? -0.15 : 0.15)], [box(0.12, 0.16, 0.08), "#22262f", x - 0.1, 0.88, z + (r ? -0.15 : 0.15)], [box(0.3, 0.2, 0.4), "#fff", x + 0.52, 0.92, z]];
+    {
+      const g = room2("acc", { bg: "#bfe3e0", gr: "#8fb7b3", h: ["#fff", "#9ab0a8", 0.62], l: ["#fff3dc", 0.58] }, "#f3ead6", "#2f8f83");
+      deck(g, (c, w, h, k) => {
+        c.fillStyle = "#5fa79d";
+        c.fillRect(0, 0, w, h);
+        for (let y = 0; y < 12; y++) for (let x = 0; x < 20; x++) {
+          c.fillStyle = (x + y) % 2 ? "#66b0a5" : "#5aa196";
+          c.fillRect(x * k, y * k, k, k);
+        }
+      }, "rgba(255,255,255,.5)");
+      put(g, box(9.8, 0.2, 3), 0, 0.1, 0, M("#e8dcc2"));
+      const ps = [[box(9.8, 1.15, 0.12), "#e9704f", 0, 0.6, 0]];
+      for (const x of [-3.3, 0, 3.3]) {
+        ps.push(...desk(x, 0.8, "#d9b184"), ...desk(x, -0.8, "#d9b184", 1));
+        if (x < 3) ps.push([box(0.12, 1.15, 3), "#e9704f", x + 1.65, 0.6, 0]);
+      }
+      put(g, fuse(ps));
+      win(g, -8, "#9fdcff");
+      win(g, 4, "#9fdcff");
+      sign(g, -4.6, 1.75, 2.7, 0.8, "ΟΧΙ ΤΡΕΞΙΜΟ", "#fff", "#e02d3c");
+      sign(g, 7.4, 1.75, 2.6, 0.8, "ΥΠΟΜΟΝΗ", "#16181f", "#ffd23f");
+    }
+    {
+      const g = room2("kit", { bg: "#ffd9a8", gr: "#e0a86c", h: ["#fff", "#c99a6a", 0.62], l: ["#fff0cf", 0.58] }, "#ffe9c4", "#d8582f");
+      deck(g, (c, w, h, k) => {
+        for (let y = 0; y < 24; y++) for (let x = 0; x < 40; x++) {
+          c.fillStyle = (x + y) % 2 ? "#fff6e2" : "#f0b45c";
+          c.fillRect(x * k / 2, y * k / 2, k / 2, k / 2);
+        }
+      }, "rgba(216,60,40,.6)");
+      put(g, box(9.8, 1, 2.8), 0, 0.5, 0, M("#d8582f"));
+      put(g, box(10, 0.12, 3), 0, 1.05, 0, M("#fff3e0", { roughness: 0.3 }));
+      const ps = [];
+      for (let i = 0; i < 5; i++) {
+        const x = -4 + i * 2;
+        ps.push([cyl(0.14, 0.11, 0.24, 14), ["#fff", "#5fd0ff", "#ff7e6b"][i % 3], x, 1.23, 0.8], [cyl(0.12, 0.12, 0.03, 14), "#5a3218", x, 1.35, 0.8]);
+      }
+      ps.push([box(1.1, 1.1, 0.9), "#30353f", -2.6, 1.65, -0.4], [box(0.8, 0.3, 0.1), "#e02d3c", -2.6, 1.95, 0.06], [cyl(0.2, 0.17, 0.35, 16), "#5a3218", -2.6, 1.35, 0.2], [cyl(0.75, 0.65, 0.12, 26), "#fff", 2.4, 1.17, -0.2], ...[0, 1, 2, 3, 4].map((i) => [tor(0.2, 0.09, 16), ["#ff9ed0", "#8a4a26", "#ffd23f"][i % 3], 2.4 + Math.cos(i * 1.26) * 0.42, 1.29, -0.2 + Math.sin(i * 1.26) * 0.42, { r: [1.57, 0, 0] }]));
+      put(g, fuse(ps));
+      put(g, fuse([[box(2.6, 1.3, 1.4), "#dfe6ec", 0, 0.65, 4.7], [box(0.06, 1, 0.06), "#8a93a0", -0.1, 0.7, 3.96], [box(0.06, 1, 0.06), "#8a93a0", 0.1, 0.7, 3.96], [box(0.4, 0.3, 0.02), "#ffd23f", 0.7, 0.8, 3.98], [box(0.3, 0.3, 0.02), "#ff7e6b", -0.7, 0.6, 3.98]]));
+      sign(g, -5, 1.75, 3, 0.8, "ΠΟΙΟΣ ΜΟΥ ΕΦΑΓΕ ΤΟ ΤΑΠΕΡ;", "#fff", "#2a6fc0");
+      sign(g, 6.4, 1.75, 2.8, 0.8, "ΠΛΥΝΕ ΤΗΝ ΚΟΥΠΑ", "#fff", "#2f8f55");
+    }
+    {
+      const g = room2("sto", { bg: "#aeb9cc", gr: "#77829a", h: ["#fff", "#7a86a0", 0.6], l: ["#fff", 0.56] }, "#c4ccd8", "#ff9a2a");
+      deck(g, (c, w, h) => {
+        c.fillStyle = "#8791a6";
+        c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 5e3; i++) {
+          c.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.07)";
+          c.fillRect(Math.random() * w, Math.random() * h, 4, 3);
+        }
+        c.strokeStyle = "#ffd23f";
+        c.lineWidth = 10;
+        c.strokeRect(36, 36, w - 72, h - 72);
+      }, "rgba(255,210,63,.75)");
+      const ps = [];
+      for (let i = 0; i < 6; i++) for (const z of [-0.65, 0.65]) {
+        const x = -3.8 + i * 1.52, n = 1 + (i * 3 + (z > 0 ? 1 : 0)) % 2;
+        ps.push([box(1.4, 0.14, 1.1), "#a8743f", x, 0.07, z]);
+        for (let j = 0; j < n; j++) ps.push([box(1.2 - j * 0.2, 0.62, 1 - j * 0.15), ["#d9a86a", "#c99355", "#e2b67c"][(i + j) % 3], x, 0.45 + j * 0.62, z], [box(0.16, 0.63, 1.01 - j * 0.15), "#f1e2c0", x, 0.45 + j * 0.62, z]);
+      }
+      put(g, fuse(ps));
+      for (const s of [-1, 1]) put(g, fuse([[box(1.5, 1, 1.7), "#3f6fd0", 0, 0.5], [box(1.52, 0.2, 1.72), "#fff", 0, 0.7]]), s * 9.1, 0, 0);
+      for (let i = 0; i < 4; i++) {
+        const x = [-8.2, -4.4, 4.4, 8.2][i];
+        put(g, fuse([[box(2.6, 0.1, 0.6), "#ff9a2a", 0, 1.05], [box(2.6, 0.1, 0.6), "#ff9a2a", 0, 1.95], ...[-0.8, 0, 0.8].flatMap((q) => [[box(0.62, 0.55, 0.5), "#d9a86a", q, 1.38], [box(0.55, 0.45, 0.5), "#e2b67c", q + 0.05, 2.23]])]), x, 0, -5.1);
+      }
+      const F = WL.sto.fk = new X.Group();
+      g.add(F);
+      put(F, fuse([[box(1.15, 0.62, 1.5), "#ffc21f", 0, 0.62, -0.1], [box(1.1, 0.5, 0.5), "#22262f", 0, 0.75, -0.8], [box(0.08, 1.5, 0.08), "#22262f", 0.5, 1.5, 0.45], [box(0.08, 1.5, 0.08), "#22262f", -0.5, 1.5, 0.45], [box(0.08, 1.5, 0.08), "#22262f", 0.5, 1.5, -0.7], [box(0.08, 1.5, 0.08), "#22262f", -0.5, 1.5, -0.7], [box(1.15, 0.08, 1.3), "#ffc21f", 0, 2.25, -0.12], [box(0.1, 1.7, 0.1), "#59616e", 0.35, 1, 0.72], [box(0.1, 1.7, 0.1), "#59616e", -0.35, 1, 0.72], [box(0.14, 0.07, 0.95), "#c9d1db", 0.3, 0.18, 1.2], [box(0.14, 0.07, 0.95), "#c9d1db", -0.3, 0.18, 1.2], [box(0.9, 0.7, 0.7), "#d9a86a", 0, 0.58, 1.3], ...[-1, 1].flatMap((s) => [-0.6, 0.45].map((z) => [cyl(0.27, 0.27, 0.22, 18), "#16181f", s * 0.56, 0.27, z, { r: [0, 0, 1.57] }])), [sph(0.24, 14, 10), "#ffe3c4", 0, 1.5, -0.15], [sph(0.26, 14, 8), "#ff5a3a", 0, 1.6, -0.15, { s: [1, 0.7, 1] }], [box(0.5, 0.5, 0.35), "#ff7a2a", 0, 1.12, -0.2]]));
+      F.bl = put(F, sph(0.12, 10, 8), 0, 2.38, -0.12, B("#ff5a1f"), false);
+    }
+    {
+      const g = room2("bos", { bg: "#3a1f3a", gr: "#2a142c", h: ["#ffe9d0", "#7a3a55", 0.64], l: ["#ffdca0", 0.6] }, "#7a2f45", "#d9a441");
+      deck(g, (c, w, h, k) => {
+        for (let y = 0; y < 23; y++) for (let x = 0; x < 21; x++) {
+          c.fillStyle = ["#8a4f2c", "#97592f", "#7d4627"][(x * 5 + y * 3) % 3];
+          c.fillRect(x * k - (y % 2 ? 35 : 0), y * 35, k - 2, 33);
+        }
+        c.fillStyle = "#a81f3c";
+        c.fillRect(70, 60, w - 140, h - 130);
+        c.strokeStyle = "#e8b64c";
+        c.lineWidth = 9;
+        c.strokeRect(92, 82, w - 184, h - 174);
+      }, "rgba(255,214,120,.62)");
+      const ps = [[box(8.8, 0.16, 2.8), "#5a2d18", 0, 1.02], [box(8.4, 0.95, 2.4), "#73391f", 0, 0.5], [box(8.5, 0.08, 2.5), "#d9a441", 0, 0.8], [cyl(0.62, 0.72, 1.5, 24), "#e8dcc2", -4.85, 0.75], [cyl(0.62, 0.72, 1.5, 24), "#e8dcc2", 4.85, 0.75], [cyl(0.75, 0.75, 0.14, 24), "#d9a441", -4.85, 1.52], [cyl(0.75, 0.75, 0.14, 24), "#d9a441", 4.85, 1.52], [sph(0.42, 16, 12), "#d9a441", -4.85, 1.9], [sph(0.42, 16, 12), "#d9a441", 4.85, 1.9]];
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 3 + i % 3; j++) ps.push([box(0.7, 0.09, 0.5), ["#f3e3b8", "#ff9a7a", "#9fd0ff"][j % 3], -3.4 + i * (i > 1 ? 2.1 : 1), 1.15 + j * 0.1, 0.5, { r: [0, (i + j) * 0.35, 0] }]);
+      put(g, fuse(ps));
+      const b = WL.bos.bs = new X.Group();
+      b.position.set(0, 1.05, -0.1);
+      g.add(b);
+      put(b, fuse([[cyl(0.42, 0.56, 0.85, 20), "#1f2a44", 0, 0.42], [box(0.13, 0.6, 0.06), "#e02d3c", 0, 0.5, 0.5], [sph(0.42, 22, 16), "#ffc9a0", 0, 1.2], [sph(0.1, 8, 6), "#fff", 0.15, 1.27, 0.36], [sph(0.1, 8, 6), "#fff", -0.15, 1.27, 0.36], [sph(0.05, 8, 6), "#111", 0.15, 1.26, 0.45], [sph(0.05, 8, 6), "#111", -0.15, 1.26, 0.45], [box(0.2, 0.06, 0.06), "#2b1a14", 0.16, 1.42, 0.38, { r: [0, 0, 0.4] }], [box(0.2, 0.06, 0.06), "#2b1a14", -0.16, 1.42, 0.38, { r: [0, 0, -0.4] }], [box(0.42, 0.13, 0.1), "#2b1a14", 0, 1.08, 0.4], [sph(0.12, 8, 6), "#2b1a14", 0.4, 1.25], [sph(0.12, 8, 6), "#2b1a14", -0.4, 1.25]]));
+      b.ar = [-1, 1].map((s) => {
+        const a = new X.Group();
+        a.position.set(s * 0.45, 0.75, 0);
+        b.add(a);
+        put(a, cyl(0.12, 0.1, 0.6, 10), 0, 0.28, 0, M("#1f2a44"));
+        put(a, sph(0.14, 10, 8), 0, 0.62, 0, M("#ffc9a0"));
+        return a;
+      });
+      sign(g, -5, 1.75, 2.4, 1, "ΕΓΩ", "#ffd23f", "#22262f");
+      sign(g, 5, 1.75, 3, 0.8, "ΟΧΙ ΑΥΞΗΣΕΙΣ", "#22262f", "#ffd23f");
+    }
+    const IG = { cop: fuse([[box(1.05, 0.85, 0.85), "#e9edf2", 0, 0.43], [box(1.1, 0.16, 0.9), "#4a5262", 0, 0.93], [box(0.4, 0.1, 0.2), "#7fffd0", 0.25, 1.04, 0.3], [box(0.5, 0.06, 0.4), "#fff", -0.62, 0.6, 0], [box(0.8, 0.04, 0.02), "#4a5262", 0, 0.35, 0.43], [box(0.8, 0.04, 0.02), "#4a5262", 0, 0.55, 0.43]]), wat: fuse([[box(0.55, 0.95, 0.55), "#f4f7fa", 0, 0.48], [cyl(0.27, 0.27, 0.6, 18), "#5fc8ff", 0, 1.3], [sph(0.27, 16, 10), "#5fc8ff", 0, 1.6], [box(0.1, 0.12, 0.1), "#e02d3c", 0.1, 0.75, 0.3], [box(0.1, 0.12, 0.1), "#2a6fc0", -0.1, 0.75, 0.3]]), pla: fuse([[cyl(0.34, 0.25, 0.5, 18), "#d8663a", 0, 0.25], [cyl(0.3, 0.3, 0.04, 18), "#4a2c1a", 0, 0.5], ...[...Array(8)].map((_, i) => [sph(0.42, 10, 6), i % 2 ? "#3fae5a" : "#2f8f4a", Math.cos(i * 0.785) * 0.26, 0.95 + i % 3 * 0.16, Math.sin(i * 0.785) * 0.26, { s: [0.4, 1.1, 0.16], r: [Math.sin(i * 0.785) * 0.5, -i * 0.785, -Math.cos(i * 0.785) * 0.5] }])]), box: fuse([[box(0.85, 0.7, 0.8), "#d9a86a", 0, 0.35], [box(0.16, 0.71, 0.81), "#f1e2c0", 0, 0.35], [box(0.6, 0.45, 0.55), "#c99355", 0.05, 0.93, 0.02, { r: [0, 0.4, 0] }]]), mic: fuse([[box(0.9, 0.75, 0.75), "#8a5a34", 0, 0.38], [box(0.8, 0.48, 0.55), "#e9edf2", 0, 1, 0.03], [box(0.5, 0.34, 0.02), "#22262f", -0.1, 1, 0.31], [box(0.12, 0.34, 0.02), "#ff9a2a", 0.29, 1, 0.31]]) };
+    const its = [...Array(13)].map(() => put(sc, IG.box)), cofG = fuse([[cyl(0.3, 0.22, 0.6, 20), "#fff", 0, 0.35], [cyl(0.31, 0.27, 0.26, 20), "#8a4a26", 0, 0.36], [cyl(0.32, 0.32, 0.07, 20), "#5a3218", 0, 0.68]]), cofs = [0, 1, 2].map(() => {
+      const q = new X.Group();
+      sc.add(q);
+      q.m = put(q, cofG);
+      q.r = put(q, new X.RingGeometry(0.55, 0.75, 30), 0, 0.04, 0, new X.MeshBasicMaterial({ color: "#ffe14d", transparent: true, opacity: 0.9 }), false);
+      q.r.rotation.x = -Math.PI / 2;
+      return q;
+    }), puds = [...Array(9)].map(() => {
+      const m = put(sc, new X.CircleGeometry(1, 30), 0, 0.025, 0, new X.MeshStandardMaterial({ color: "#6b3a1c", transparent: true, opacity: 0.82, roughness: 0.08 }), false);
+      m.rotation.x = -Math.PI / 2;
+      return m;
+    }), marks = [...Array(5)].map(() => {
+      const m = put(sc, new X.CircleGeometry(1, 32), 0, 0.05, 0, new X.MeshBasicMaterial({ color: "#12040c", transparent: true, opacity: 0.4, depthWrite: false }), false);
+      m.rotation.x = -Math.PI / 2;
+      m.f = put(sc, fuse([[box(1, 0.22, 0.75), "#f3e3b8"], [box(0.3, 0.23, 0.12), "#ff9a7a", 0.25, 0, -0.42]]));
+      return m;
+    });
+    const blk = B("#10131f"), wh = M("#fff", { roughness: 0.3 }), fur = M("#9c8f8a"), fur2 = M("#efe4da"), dark = M("#4a4247"), met = M("#59616e", { metalness: 0.5, roughness: 0.4 });
+    const arS = new X.Shape();
+    [[-0.17, 0], [-0.17, 0.7], [-0.42, 0.7], [0, 1], [0.42, 0.7], [0.17, 0.7], [0.17, 0]].forEach(([x, y], i) => i ? arS.lineTo(x, y) : arS.moveTo(x, y));
+    const arG = new X.ShapeGeometry(arS);
+    arG.rotateX(Math.PI / 2);
+    const legG = fuse([[cyl(0.05, 0.05, 0.3, 8), "#59616e", 0, 0.28], ...[0, 1, 2, 3, 4].flatMap((i) => {
+      const a = i * TAU / 5;
+      return [[box(0.4, 0.05, 0.07), "#59616e", Math.cos(a) * 0.2, 0.13, Math.sin(a) * 0.2, { r: [0, -a, 0] }], [sph(0.075, 10, 8), "#16181f", Math.cos(a) * 0.4, 0.075, Math.sin(a) * 0.4]];
+    })]);
+    function man(p) {
+      const g = new X.Group(), b = new X.Group();
+      sc.add(g);
+      g.add(b);
+      const c = M(p.c, { roughness: 0.5 }), o = { g, b, c };
+      o.wl = put(b, legG);
+      const ch = o.ch = new X.Group();
+      b.add(ch);
+      put(ch, box(0.78, 0.13, 0.74), 0, 0.47, 0, c);
+      put(ch, box(0.76, 0.72, 0.12), 0, 0.92, -0.36, c);
+      put(ch, box(0.1, 0.3, 0.1), 0, 0.6, -0.36, met);
+      for (const s of [-1, 1]) put(ch, box(0.08, 0.07, 0.45), s * 0.42, 0.74, -0.02, dark);
+      const d = o.dk = new X.Group();
+      d.position.set(0, 0.52, 0);
+      ch.add(d);
+      put(d, sph(0.32, 20, 16), 0, 0.28, -0.03, c).scale.set(1, 1.1, 0.9);
+      put(d, box(0.11, 0.36, 0.05), 0, 0.3, 0.27, wh);
+      put(d, cyl(0.17, 0.2, 0.3, 14), 0, 0.62, 0.02, fur);
+      o.hd = new X.Group();
+      o.hd.position.set(0, 0.86, 0.06);
+      d.add(o.hd);
+      put(o.hd, sph(0.29, 20, 16), 0, 0, 0, fur).scale.set(0.92, 1, 1);
+      const mz = put(o.hd, sph(0.21, 18, 14), 0, -0.12, 0.3, fur2);
+      mz.scale.set(1.05, 0.85, 1.1);
+      for (const s of [-1, 1]) put(o.hd, sph(0.035, 8, 6), s * 0.08, -0.07, 0.52, blk, false);
+      o.jw = put(o.hd, box(0.26, 0.05, 0.14), 0, -0.26, 0.38, dark, false);
+      o.th = put(o.hd, box(0.18, 0.09, 0.05), 0, -0.2, 0.5, wh, false);
+      o.ea = [-1, 1].map((s) => {
+        const e2 = new X.Group();
+        e2.position.set(s * 0.16, 0.22, -0.04);
+        o.hd.add(e2);
+        put(e2, sph(0.12, 12, 10), 0, 0.27, 0, fur).scale.set(0.75, 2.5, 0.55);
+        put(e2, sph(0.08, 10, 8), 0, 0.27, 0.045, M("#e8a6a0"), false).scale.set(0.7, 2.6, 0.4);
+        return e2;
+      });
+      put(o.hd, box(0.1, 0.2, 0.34), 0, 0.28, -0.08, dark);
+      o.ey = [-1, 1].map((s) => {
+        const e2 = new X.Group();
+        e2.position.set(s * 0.12, 0.1, 0.22);
+        o.hd.add(e2);
+        put(e2, sph(0.085, 12, 10), 0, 0, 0, wh, false);
+        put(e2, sph(0.045, 10, 8), 0, 0, 0.06, blk, false);
+        return e2;
+      });
+      o.ar = [-1, 1].map((s) => {
+        const a = new X.Group();
+        a.position.set(s * 0.3, 0.46, 0);
+        d.add(a);
+        put(a, cyl(0.085, 0.075, 0.42, 10), 0, -0.2, 0, c);
+        put(a, sph(0.095, 10, 8), 0, -0.44, 0, dark);
+        return a;
+      });
+      o.lg = [-1, 1].map((s) => {
+        const a = new X.Group();
+        a.position.set(s * 0.16, 0.04, 0.22);
+        d.add(a);
+        put(a, cyl(0.095, 0.085, 0.42, 10), 0, -0.02, 0.2, M("#3a4a66")).rotation.x = 1.45;
+        put(a, box(0.16, 0.13, 0.2), 0, -0.06, 0.46, dark);
+        return a;
+      });
+      o.ri = put(g, new X.RingGeometry(0.56, 0.7, 34), 0, 0.035, 0, new X.MeshBasicMaterial({ color: p.p === "me" ? "#fff" : p.c, transparent: true, opacity: 0.95 }), false);
+      o.ri.rotation.x = -Math.PI / 2;
+      o.aw = new X.Mesh(arG, new X.MeshBasicMaterial({ color: p.c, transparent: true, opacity: 0.92, side: X.DoubleSide, depthWrite: false }));
+      sc.add(o.aw);
+      o.st = [0, 1, 2].map(() => put(g, sph(0.08, 8, 6), 0, 1.9, 0, B("#ffe14d"), false));
+      const e = document.createElement("div");
+      e.textContent = p.n;
+      $("tags").append(e);
+      o.tag = e;
+      return o;
+    }
+    let men = [], key = "", wk = "", parts = [];
+    const PM = 300, pi = new X.InstancedMesh(sph(1, 8, 6), new X.MeshLambertMaterial({ color: "#fff" }), PM);
+    pi.frustumCulled = false;
+    pi.setColorAt(0, tc);
+    sc.add(pi);
+    const m4 = new X.Matrix4(), qt = new X.Quaternion(), v3 = new X.Vector3(), s3 = new X.Vector3();
+    const spray = (x, y, z, n, cc, v, u, s = 0.1) => {
+      if (calm) n = Math.min(n, 8);
+      for (let i = 0; i < n; i++) {
+        const a = rnd(TAU), k = rnd(v, v * 0.2);
+        parts.push({ x, y, z, vx: Math.cos(a) * k, vz: Math.sin(a) * k, vy: rnd(u, u * 0.4), c: cc[i % cc.length], s: rnd(s, s * 0.5), l: rnd(1.1, 0.6) });
+      }
+      if (parts.length > PM) parts.splice(0, parts.length - PM);
+    };
+    let W0 = 0, H0 = 0, ratio = Math.min(devicePixelRatio || 1, small ? 1.7 : 2), slow = 0, last = performance.now(), roll = 0, gt = 0, bt = 0;
+    const gu = new X.Vector3();
+    const cp = new X.Vector3(0, 15, 14), ct = new X.Vector3(), wp = new X.Vector3(), wt = new X.Vector3();
+    let rings = [];
+    const rgm = [...Array(8)].map(() => {
+      const m = put(sc, new X.RingGeometry(0.7, 0.95, 36), 0, 0, 0, new X.MeshBasicMaterial({ color: "#fff", transparent: true }), false);
+      m.rotation.x = -Math.PI / 2;
+      return m;
+    });
+    return { draw(dt) {
+      const w = innerWidth, h = innerHeight, now = performance.now(), ms = now - last;
+      last = now;
+      if (ms < 400) {
+        slow = slow * 0.95 + ms * 0.05;
+        if (slow > 36 && ratio > 0.75) {
+          ratio *= 0.85;
+          slow = 18;
+          W0 = 0;
+        }
+      }
+      const as = w / h, wide = as >= 1.2;
+      if (w !== W0 || h !== H0) {
+        W0 = w;
+        H0 = h;
+        R.setPixelRatio(ratio);
+        R.setSize(w, h, false);
+        cam.aspect = as;
+        cam.fov = wide ? 34 : 46;
+        cam.updateProjectionMatrix();
+      }
+      const Q = WL[G.w];
+      if (G.w !== wk) {
+        wk = G.w;
+        for (const k2 in WL) WL[k2].g.visible = k2 === wk;
+        bg.set(Q.bg);
+        sc.fog.color.set(Q.bg);
+        hemi.color.set(Q.h[0]);
+        hemi.groundColor.set(Q.h[1]);
+        hemi.intensity = Q.h[2];
+        sun.color.set(Q.l[0]);
+        sun.intensity = Q.l[1];
+      }
+      const k = G.pl.map((p) => p.p + p.c + p.n).join();
+      if (k !== key) {
+        key = k;
+        men.forEach((o) => {
+          sc.remove(o.g);
+          sc.remove(o.aw);
+          o.tag.remove();
+        });
+        men = G.pl.map(man);
+      }
+      const me = G.pl.find((p) => p.p === "me");
+      let e = 4;
+      if (mode === "home") {
+        const a = calm ? 0.1 : Math.sin(T * 0.2) * 0.3;
+        wp.set(Math.sin(a) * 13, wide ? 7 : 11, wide ? 12 : 15);
+        wt.set(0, wide ? 0.2 : -1.6, -0.6);
+        e = 1.6;
+      } else if (wide) {
+        const d = Math.max(10.9 / (Math.tan(17 * Math.PI / 180) * as), 7.75 / Math.tan(17 * Math.PI / 180) * 0.86);
+        wp.set(0, d * 0.8, d * 0.62);
+        wt.set(0, 0, -0.5);
+      } else {
+        const f = me || G.pl[0], q = way(f.ph + 0.3), x = clamp(f.x * 0.72 + q[0] * 0.28, -6.2, 6.2), z = clamp(f.z * 0.72 + q[1] * 0.28, -3, 3), d = 5.1 / (Math.tan(23 * Math.PI / 180) * as);
+        wp.set(x, d * 0.8, z + d * 0.6);
+        wt.set(x, 0, z);
+        e = 3.4;
+      }
+      const kk = 1 - Math.exp(-e * dt);
+      cp.lerp(wp, kk);
+      ct.lerp(wt, kk);
+      cam.position.copy(cp);
+      if (G.shake > 0) {
+        cam.position.x += rnd(G.shake, -G.shake) * 0.5;
+        cam.position.y += rnd(G.shake, -G.shake) * 0.5;
+      }
+      cam.lookAt(ct);
+      Q.up();
+      if (wk === "sto") {
+        const f = Q.fk;
+        f.position.set(G.fx || 0, 0, G.fz || 0);
+        f.rotation.y += (mod((G.fa || 0) - f.rotation.y + Math.PI, TAU) - Math.PI) * Math.min(1, dt * 7);
+        f.bl.material.color.set(Math.sin(T * 12) > 0 ? "#ff5a1f" : "#ffe14d");
+      }
+      if (wk === "bos") {
+        const h2 = G.hz[G.hz.length - 1], b = Q.bs;
+        b.rotation.y += ((h2 ? Math.atan2(h2.x, h2.z) : Math.sin(T) * 0.6) - b.rotation.y) * Math.min(1, dt * 6);
+        b.position.y = 1.05 + Math.abs(Math.sin(T * 6)) * 0.07;
+        b.ar.forEach((a, i) => {
+          a.rotation.z = (i ? -1 : 1) * 0.4;
+          a.rotation.x = h2 && h2.t < 0.4 ? 1.3 : Math.sin(T * 9 + i * 2) * 0.4;
+        });
+      }
+      its.forEach((m, i) => {
+        const q = G.it[i];
+        m.visible = !!q && !!q.s;
+        if (q) {
+          if (m.geometry !== IG[q.k]) m.geometry = IG[q.k];
+          m.position.set(q.x, 0, q.z);
+          m.scale.setScalar(1.12 * (1 - Math.max(0, q.t) * 1.6));
+          m.rotation.y = q.x > 8 ? -Math.PI / 2 : q.x < -8 ? Math.PI / 2 : q.z > 3 ? Math.PI * 0.96 : 0;
+        }
+      });
+      cofs.forEach((q, i) => {
+        const c2 = G.cof[i];
+        q.visible = !!c2;
+        if (c2) {
+          q.position.set(c2.x, 0, c2.z);
+          q.m.position.y = 0.25 + Math.sin(T * 5 + i) * 0.12;
+          q.m.rotation.y = T * 2.5;
+          q.m.scale.setScalar(1.25);
+          q.r.scale.setScalar(1 + Math.sin(T * 7) * 0.12);
+        }
+      });
+      puds.forEach((m, i) => {
+        const q = G.pud[i];
+        m.visible = !!q;
+        if (q) {
+          m.position.set(q.x, 0.025 + i * 1e-3, q.z);
+          m.scale.set(q.r, q.r * 0.82, 1);
+          m.material.color.set(q.w ? "#5fc8ff" : "#6b3a1c");
+          m.material.opacity = Math.min(0.82, q.t);
+        }
+      });
+      marks.forEach((m, i) => {
+        const q = G.hz[i];
+        m.visible = m.f.visible = !!q;
+        if (q) {
+          const u = q.t / q.d;
+          m.position.set(q.x, 0.05, q.z);
+          m.scale.setScalar(q.r * (0.5 + u * 0.5));
+          m.material.opacity = 0.25 + u * 0.4;
+          const y = u < 0.5 ? u * 2 : 1;
+          m.f.position.set(q.x * Math.min(1, u * 1.2), 1.8 + Math.sin(u * Math.PI) * 4.5 - u * 1.6, q.z * Math.min(1, u * 1.2));
+          m.f.rotation.set(T * 7, T * 5, 0);
+        }
+      });
+      G.pl.forEach((p, i) => {
+        const o = men[i];
+        if (!o) return;
+        const v = Math.hypot(p.vx, p.vz), win2 = G.ph === "end" && (G.win || []).includes(p.p), am = !p.done && on() ? Math.min(1, Math.hypot(p.ax, p.ay)) : 0, aim = !p.bot && am > 0.14, aa = Math.atan2(p.ax, p.ay), j = p.jig;
+        o.g.visible = !(p.done && p.ft > 1.6 && G.open < 0.4);
+        o.g.position.set(p.x - (aim ? Math.sin(aa) * am * 0.28 : 0), win2 ? Math.abs(Math.sin(T * 8 + i)) * 0.4 : 0, p.z - (aim ? Math.cos(aa) * am * 0.28 : 0));
+        const S = 1.12;
+        o.g.scale.set(S * (1 + j * 0.35), S * (1 - j * 0.45), S * (1 + j * 0.35));
+        o.b.rotation.y = win2 ? 0 : aim && v < 3 && p.dz <= 0 ? aa : p.a;
+        o.wl.rotation.y = -o.b.rotation.y * 0.7;
+        o.ch.rotation.x = aim ? -0.22 * am : -Math.min(0.2, v * 0.014);
+        o.ch.rotation.z = Math.sin(T * 23 + i) * Math.min(0.06, v * 6e-3);
+        const w_ = p.dz > 0 || p.slip && v > 3 || p.tur > 0 || win2;
+        o.hd.rotation.x = w_ ? -0.35 : Math.sin(T * 3 + i) * 0.06 + (aim ? 0.15 : 0);
+        o.hd.rotation.z = p.dz > 0 ? Math.sin(T * 18) * 0.3 : 0;
+        o.ea.forEach((q, k2) => {
+          const s = k2 ? -1 : 1;
+          q.rotation.x = -Math.min(1.1, v * 0.09) + Math.sin(T * 14 + k2) * Math.min(0.2, v * 0.03);
+          q.rotation.z = s * (aim ? 0.75 : 0.22);
+        });
+        o.jw.position.y = -0.26 - (w_ || v > 8 ? 0.09 + Math.abs(Math.sin(T * 16)) * 0.06 : 0);
+        o.ey.forEach((q) => q.scale.setScalar(w_ ? 1.45 : 1));
+        o.ar.forEach((a, k2) => {
+          const s = k2 ? -1 : 1;
+          a.rotation.x = w_ ? -2.6 + Math.sin(T * 19 + k2 * 2) * 0.4 : v > 6 ? -1.9 : -0.75;
+          a.rotation.z = w_ ? s * 0.5 : -s * 0.12;
+        });
+        o.lg.forEach((l, k2) => l.rotation.x = v > 2 || w_ ? Math.sin(T * 17 + k2 * 2.6) * 0.35 - 0.2 : 0.35);
+        o.c.emissive.set(p.tur > 0 && Math.sin(T * 40) > 0 ? "#fff" : "#000");
+        o.c.emissiveIntensity = 0.4;
+        o.ri.visible = !p.done;
+        o.st.forEach((q, k2) => {
+          q.visible = p.dz > 0;
+          const a = T * 7 + k2 * 2.1;
+          q.position.set(Math.cos(a) * 0.5, 2.05, Math.sin(a) * 0.5);
+        });
+        o.aw.visible = aim && p.dz <= 0;
+        if (o.aw.visible) {
+          o.aw.position.set(p.x + Math.sin(aa) * 0.6, 0.05, p.z + Math.cos(aa) * 0.6);
+          o.aw.rotation.y = aa;
+          o.aw.scale.set(0.7 + am * 0.5, 1, 0.8 + am * 3.4);
+          o.aw.material.opacity = p.cool > 0 ? 0.45 : 0.92;
+        }
+        if (v > 7 && Math.random() < dt * 22) parts.push({ x: p.x, y: 0.1, z: p.z, vx: rnd(0.6, -0.6), vz: rnd(0.6, -0.6), vy: rnd(1.4, 0.5), c: p.tur > 0 ? "#ffe14d" : "#fff", s: rnd(0.13, 0.06), l: 0.45, up: 1 });
+        v3.set(p.x, 2.35, p.z).project(cam);
+        const vs = !p.done && mode !== "home" && (mode === "tv" || p.p === "me") && ["ready", "play", "done"].includes(G.ph);
+        o.tag.style.display = vs ? "" : "none";
+        if (vs) o.tag.style.transform = `translate(-50%,-50%) translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h}px)`;
+      });
+      for (const [t, x, z, f] of G.ev.splice(0)) {
+        if (t === "cop") {
+          spray(x, 0.9, z, 34, ["#fff", "#f3f6fa", "#fff", "#4a5262"], 4.2, 8.5, 0.17);
+        } else if (t === "wat") spray(x, 1, z, 28, ["#5fc8ff", "#c8eeff", "#fff"], 4, 6.5, 0.12);
+        else if (t === "pla") spray(x, 0.6, z, 22, ["#3fae5a", "#2f8f4a", "#d8663a", "#4a2c1a"], 4, 6, 0.13);
+        else if (t === "mic") spray(x, 0.9, z, 26, ["#ff9a2a", "#22262f", "#e9edf2", "#ffd23f"], 4.4, 7, 0.13);
+        else if (t === "box") spray(x, 0.6, z, 22, ["#d9a86a", "#f1e2c0", "#c99355"], 4, 6, 0.15);
+        else if (t === "file") spray(x, 0.3, z, 24, ["#fff", "#f3e3b8", "#ff9a7a"], 3.6, 6, 0.15);
+        else if (t === "done") spray(0, 1.6, z, 46, COL, 5, 7, 0.12);
+        else if (t === "go") spray(x, 0.12, z, 5, ["#fff"], 1.8, 1.4, 0.09);
+        else spray(x, 0.8, z, 5 + f * 12, ["#fff", "#ffe27a"], 2.4 + f * 3, 3 + f * 2, 0.09);
+      }
+      let c = 0;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.l -= dt;
+        if (p.l <= 0) {
+          parts.splice(i, 1);
+          continue;
+        }
+        p.vy -= (p.up ? 0.5 : 15) * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        if (p.y < 0.05) {
+          p.y = 0.05;
+          p.vy = 0;
+          p.vx *= 0.8;
+          p.vz *= 0.8;
+        }
+        const q = p.s * Math.min(1, p.l * 3);
+        m4.compose(v3.set(p.x, p.y, p.z), qt.identity(), s3.set(q, q, q));
+        pi.setMatrixAt(c, m4);
+        pi.setColorAt(c++, tc.set(p.c).convertSRGBToLinear());
+      }
+      pi.count = c;
+      pi.visible = c > 0;
+      pi.instanceMatrix.needsUpdate = true;
+      pi.instanceColor.needsUpdate = true;
+      for (let i = G.pop.length - 1; i >= 0; i--) {
+        const p = G.pop[i];
+        if (!p.e) {
+          p.m = p.l;
+          p.e = document.createElement("div");
+          p.e.className = "big";
+          p.e.textContent = p.t;
+          p.e.style.cssText = `position:absolute;color:${p.c};font-size:clamp(28px,5.6vmin,66px);-webkit-text-stroke:.16em #16323a;paint-order:stroke fill;white-space:nowrap`;
+          $("pops").append(p.e);
+        }
+        p.l -= dt;
+        if (p.l <= 0 || mode === "home") {
+          p.e.remove();
+          G.pop.splice(i, 1);
+          continue;
+        }
+        v3.set(p.x, 2.7 + (p.m - p.l) * 1.5, p.z).project(cam);
+        p.e.style.transform = `translate(-50%,-50%) translate(${clamp((v3.x + 1) / 2 * w, 70, w - 70)}px,${(1 - v3.y) / 2 * h}px) scale(${Math.min(1, (p.m - p.l) * 10)})`;
+      }
+      R.render(sc, cam);
+    } };
+  }, loop2 = function(t) {
+    const dt = Math.min(0.05, (t - prev) / 1e3 || 0);
+    prev = t;
+    requestAnimationFrame(loop2);
+    if (mode === "phone") return;
+    T += dt;
+    step2(dt);
+    V && V.draw(dt);
+  }, sling2 = function(el, nub, band, R, cb, rel, on2) {
+    let id = null, cx = 0, cy = 0, x = 0, y = 0;
+    const end = () => {
+      id = null;
+      nub.hidden = band.hidden = true;
+      x = y = 0;
+      cb(0, 0);
+    };
+    el.addEventListener("pointerdown", (e) => {
+      if (!on2() || id !== null) return;
+      id = e.pointerId;
+      try {
+        el.setPointerCapture(id);
+      } catch (_) {
+      }
+      cx = e.clientX;
+      cy = e.clientY;
+      x = y = 0;
+      const b = el.getBoundingClientRect();
+      nub.style.left = band.style.left = cx - b.left + "px";
+      nub.style.top = band.style.top = cy - b.top + "px";
+      nub.firstElementChild.style.transform = "";
+      band.style.width = 0;
+      nub.hidden = band.hidden = false;
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id) return;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const m = Math.hypot(dx, dy) || 1, k = Math.min(1, m / R);
+      nub.firstElementChild.style.transform = `translate(${dx / m * k * R}px,${dy / m * k * R}px)`;
+      band.style.width = k * R + "px";
+      band.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+      x = -dx / m * k;
+      y = -dy / m * k;
+      if (k < 0.14) x = y = 0;
+      cb(x, y);
+    });
+    const up = (e) => {
+      if (e.pointerId !== id) return;
+      if (e.type === "pointerup" && (x || y)) rel(x, y);
+      end();
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    return end;
+  }, goTv2 = function() {
+    mode = "tv";
+    G.ph = "lobby";
+    G.pl = [];
+    const u = URL_ + "#kinito", q = $("qr");
+    try {
+      const z = qrcode(0, "M");
+      z.addData(u);
+      z.make();
+      q.innerHTML = z.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (e) {
+      q.textContent = u;
+    }
+    ui2();
+    inbox2();
+    if (!room && !$("conn").textContent) txt("conn", "Σύνδεση με τα κινητά…");
+  }, goPhone2 = function() {
+    mode = "phone";
+    show("game", false);
+    show("phone", true);
+    phone2();
+  }, phone2 = function() {
+    if (mode !== "phone") return;
+    const h = host(), s = h ? h.presence : {}, me = (Array.isArray(s.pl) ? s.pl : []).find((p) => p && p.p === myId()), pl = me && ["ready", "play", "done"].includes(s.ph), v = !P.n ? "pJoin" : pl ? "pPlay" : "pWait";
+    if (v !== "pPlay" && !$("pPlay").hidden) letGo();
+    ["pJoin", "pWait", "pPlay"].forEach((i) => show(i, i === v));
+    const F = $("phone"), dz = !!(pl && me.x && s.ph === "play");
+    F.style.setProperty("--c", me ? COL[clamp(num(me.c, 0), 0, 7)] : "#bfe3e0");
+    F.classList.toggle("bust", dz);
+    if (dz !== P.dz) {
+      if (dz) buzz([120, 40, 160]);
+      P.dz = dz;
+    }
+    if (v === "pWait") {
+      const won = Array.isArray(s.w) && s.w.includes(myId()), t = !h ? ["Ψάχνω την τηλεόραση", "Άνοιξε το ίδιο παιχνίδι στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»."] : s.ph === "end" ? [won ? "Πήρες προαγωγή!" : "Τέλος", me ? num(me.sc, 0) + " πόντοι." : ""] : s.ph === "tally" && me ? [num(me.sc, 0) + " πόντοι", "Κοίτα τη βαθμολογία."] : s.ph === "lobby" ? ["Είσαι μέσα", "Κοίτα την τηλεόραση και ξεκινήστε όταν μπουν όλοι."] : ["Παίζουν ήδη", "Μπαίνεις στην επόμενη κούρσα."];
+      txt("wt", t[0]);
+      txt("wp", t[1]);
+      show("pGo", !!h && (s.ph === "lobby" || s.ph === "end"));
+      txt("pGo", s.ph === "end" ? "Ρεβάνς" : "Πάμε");
+    }
+    if (v === "pPlay") {
+      const l = num(me.l, 1), k = num(me.k, 1), d = num(me.d, 0);
+      txt("pn1", P.n);
+      txt("pn2", num(me.sc, 0) + num(me.g, 0) + " πόντοι");
+      const [a, b] = s.ph === "ready" ? ["Έτοιμος;", "Σύρε προς τα πίσω σαν σφεντόνα και άφησε"] : d ? ["Μπήκες!", d + "η θέση, είσαι στο ασανσέρ"] : s.ph === "done" ? ["Από τις σκάλες", "Το ασανσέρ έφυγε"] : dz ? ["Γκααα!", "Ζαλίστηκες, ένα δευτερόλεπτο"] : s.f ? ["Τρέξε!", "Κλείνει το ασανσέρ"] : [k + "η θέση", "Γύρος " + l + " από " + num(s.n, 4) + ". Τράβα πίσω και άφησε"];
+      txt("pb", a);
+      txt("ps", b);
+    }
+  };
+  var snd = snd2, roster = roster2, roster0 = roster02, setup = setup2, begin = begin2, ready = ready2, bray = bray2, launch = launch2, smash = smash2, ai = ai2, wall = wall2, knock = knock2, tick = tick2, board = board2, tally = tally2, step = step2, hud = hud2, ui = ui2, inbox = inbox2, pub = pub2, scene = scene2, loop = loop2, sling = sling2, goTv = goTv2, goPhone = goPhone2, phone = phone2;
+  const URL_ = "";
+  const $ = (i) => document.getElementById(i), show = (e, v) => {
+    if ($(e).hidden === !!v) $(e).hidden = !v;
+  }, txt = (e, t) => {
+    t = String(t);
+    if ($(e).textContent !== t) $(e).textContent = t;
+  }, TAU = Math.PI * 2, rnd = (a = 1, b = 0) => b + Math.random() * (a - b), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, d) => typeof v === "number" && isFinite(v) ? v : d, mod = (a, n) => (a % n + n) % n;
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, COL = ["#ffc62e", "#ff6f61", "#8fe04f", "#c08cff", "#4cc9ff", "#ff9a3d", "#ff9ed0", "#f4f7fa"];
+  let mode = "home", room = null, peers = [], T = 0, touch = matchMedia("(pointer:coarse)").matches;
+  let ac, mute = false, beat = 0, nextT = 0;
+  const wake = () => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+    } catch (e) {
+    }
+  };
+  addEventListener("pointerdown", wake);
+  addEventListener("keydown", wake);
+  const live = () => !mute && ac && ac.state === "running";
+  const hz = (n) => 110 * Math.pow(2, n / 12), BAS = [0, 7, 5, 7, 0, 7, 5, 3], MEL = [12, 0, 12, 15, 17, 0, 15, 12, 10, 0, 10, 12, 15, 0, 19, 17];
+  setInterval(() => {
+    if (!live() || G.ph !== "play" || mode !== "tv" && mode !== "solo") {
+      nextT = 0;
+      return;
+    }
+    const st = 60 / (G.fin ? 176 : [138, 144, 150, 158][G.rd]) / 2;
+    if (!nextT || nextT < ac.currentTime) nextT = ac.currentTime + 0.05;
+    while (nextT < ac.currentTime + 0.25) {
+      const b = beat++;
+      if (b % 2 == 0) snd2(hz(BAS[(b >> 2) % 8]), 0.12, "triangle", 0.12, nextT);
+      else snd2(4800, 0.02, "square", 0.01, nextT);
+      const m = MEL[b % 16];
+      if (m) snd2(hz(m + 12), 0.08, "square", 0.016, nextT);
+      nextT += st;
+    }
+  }, 80);
+  const RD = [
+    { w: "acc", n: "Λογιστήριο", t: "Τράβα πίσω, άφησε και φύγε. Μετά από 4 γύρους μπαίνεις στο ασανσέρ." },
+    { w: "kit", n: "Κουζίνα", t: "Χύθηκαν οι καφέδες. Όπου είναι καφέ, γλιστράς και στριφογυρίζεις." },
+    { w: "sto", n: "Αποθήκη", t: "Τρεις γύροι. Ένα κλαρκ έρχεται ανάποδα, μη βρεθείς μπροστά του." },
+    { w: "bos", n: "Γραφείο διευθυντή", t: "Διπλοί πόντοι. Πετάει φακέλους, φύγε από τις σκιές." }
+  ];
+  const LAP = () => G.w === "sto" ? 3 : 4, CAP = 80, PR = 0.5, WX = 9.7, WZ = 5.2, MX = 7.3, MZ = 3.4, PTS = [50, 35, 25, 18, 13, 9, 6, 4];
+  const OB = { acc: [[-4.9, 4.9, -1.5, 1.5]], kit: [[-4.9, 4.9, -1.4, 1.4], [-1.3, 1.3, 3.95, 5.4]], sto: [[-4.6, 4.6, -1.3, 1.3], [8.3, 9.9, -0.9, 0.9], [-9.9, -8.3, -0.9, 0.9]], bos: [[-4.4, 4.4, -1.4, 1.4], [-5.3, -4.4, -0.7, 0.7], [4.4, 5.3, -0.7, 0.7]] };
+  const IT = {
+    acc: [["cop", -8.8, -4.2], ["cop", 8.8, 4.1], ["cop", 2.8, 4.5], ["wat", 8.9, -4.3], ["pla", -8.9, 4.3], ["pla", -3.2, 4.6], ["box", 5.6, -3], ["box", -6.4, 2.4], ["box", -8.9, 0.2], ["pla", 5, -4.6], ["wat", -4.6, -4.5]],
+    kit: [["wat", -8.9, -4.2], ["wat", 8.9, -4.2], ["mic", 8.8, 4.2], ["mic", -8.9, 4.2], ["mic", 4.2, -4.6], ["pla", -3.6, -4.6], ["box", 5.6, 3.2], ["box", -6, 2.6], ["wat", -9, 0.2], ["pla", 9, 0.4]],
+    sto: [["box", -8.8, -4.2], ["box", -7.8, -4.4], ["box", 8.8, -4.2], ["box", 8.9, -3.2], ["box", 4.4, -4.5], ["box", 3.4, 4.5], ["box", 2.5, 4.5], ["box", -3.4, 4.5], ["box", -8.8, 4.2], ["cop", 8.7, 4.1], ["box", -4.4, -4.5], ["box", 6.5, 2.2]],
+    bos: [["pla", -8.9, -4.3], ["pla", 8.9, -4.3], ["pla", 8.9, 4.3], ["pla", -8.9, 4.3], ["cop", 4.6, -4.4], ["wat", -4.6, -4.4], ["mic", 4, 4.5], ["box", 0, 4.5], ["box", -4, 4.5], ["wat", 9, 0], ["cop", -8.9, 0.1]]
+  };
+  const RI = { cop: 0.62, wat: 0.42, pla: 0.42, box: 0.5, mic: 0.5 }, VI = { cop: 8, wat: 4, pla: 3, box: 3, mic: 6 };
+  const G = { ph: "attract", rd: 0, w: "acc", time: CAP, pl: [], it: [], pud: [], cof: [], hz: [], ev: [], pop: [], cd: 0, shake: 0, stop: 0, fin: false, open: 0, cn: 4, hn: 5, fk: 2, dn: 0, hits: 0 };
+  const BN = ["Λογιστής", "Στάθης", "Μπάμπης", "Κίτσος", "Ντάνυ"], inp = { x: 0, y: 0 };
+  let msgT = 0;
+  const say = (a, b, s = 1.2) => {
+    const m = $("msg");
+    m.textContent = a;
+    if (b) {
+      const k = document.createElement("small");
+      k.textContent = b;
+      m.append(k);
+    }
+    msgT = s;
+    m.classList.remove("pop");
+    void m.offsetWidth;
+    m.classList.add("pop");
+  };
+  const pop = (p, t, c) => G.pop.push({ x: p.x, z: p.z, t, c: c || p.c, l: 1.1 }), X2 = () => G.rd === 3 ? 2 : 1, on = () => G.ph === "play";
+  const mk = (p, n, bot, i) => ({ p, n, bot, c: COL[i % 8], sc: 0, g: 0, x: 0, z: 0, vx: 0, vz: 0, a: 0, sp: 0, pr: 0, ph: 0, rk: 1, done: 0, ft: 0, ax: 0, ay: 0, cool: 0, dz: 0, tur: 0, by: null, byT: 0, slip: 0, brk: 0, trk: 0, win1: 0, wait: 0, stk: 0, lp: 0, jig: 0, jv: 0, want: null });
+  const nameOf = (q) => String(q.presence.n || "Γάιδαρος").slice(0, 12), humans = () => peers.filter((q) => q.presence.r === "p" && q.presence.n).slice(0, 8);
+  const phi = (x, z) => mod(Math.atan2(x / MX, -z / MZ), TAU), way = (f, k = 1) => {
+    const s = Math.sin(f), c = -Math.cos(f), m = Math.max(Math.abs(s), Math.abs(c));
+    return [s / m * MX * k, c / m * MZ * k];
+  };
+  const clear = (x0, z0, x1, z1, r) => {
+    for (let i = 1; i <= 9; i++) {
+      const x = x0 + (x1 - x0) * i / 9, z = z0 + (z1 - z0) * i / 9;
+      for (const [a, b, c, d] of OB[G.w]) if (x > a - r && x < b + r && z > c - r && z < d + r) return false;
+    }
+    return true;
+  };
+  const vel = (k) => 4.6 + 8.6 * k, FR = 1.5;
+  let hk = "";
+  const seen = {}, t0 = Date.now();
+  let lastPub = "";
+  setInterval(pub2, 100);
+  let V = null;
+  let prev = 0;
+  const meTap = (x, y) => {
+    const m = G.pl.find((p) => p.p === "me");
+    if (m && (x || y)) {
+      m.want = [x, y];
+      m.wt = 0.45;
+    }
+  }, playing = () => mode === "solo" && (G.ph === "ready" || G.ph === "play");
+  $("cv").addEventListener("pointerdown", (e) => {
+    touch = e.pointerType !== "mouse";
+  });
+  sling2($("cv"), $("stick"), $("band0"), 105, (x, y) => {
+    inp.x = x;
+    inp.y = y;
+  }, meTap, playing);
+  const keys = {}, KM = { ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r", ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d" }, kset = () => {
+    const x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), y = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), m = Math.hypot(x, y) || 1;
+    inp.x = x / m * 0.85;
+    inp.y = y / m * 0.85;
+  };
+  addEventListener("keydown", (e) => {
+    if (!playing()) return;
+    if (KM[e.code]) {
+      keys[KM[e.code]] = 1;
+      kset();
+      e.preventDefault();
+    }
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (!e.repeat) meTap(inp.x, inp.y);
+    }
+  });
+  addEventListener("keyup", (e) => {
+    if (KM[e.code]) {
+      keys[KM[e.code]] = 0;
+      kset();
+    }
+  });
+  addEventListener("blur", () => {
+    for (const k in keys) keys[k] = 0;
+    kset();
+  });
+  addEventListener("contextmenu", (e) => e.preventDefault());
+  $("mSolo").onclick = (e) => {
+    mode = "solo";
+    e.currentTarget.blur();
+    begin2();
+  };
+  $("mTv").onclick = () => goTv2();
+  $("mPh").onclick = () => goPhone2();
+  $("start").onclick = begin2;
+  $("again").onclick = (e) => {
+    e.currentTarget.blur();
+    begin2();
+  };
+  $("mute").onclick = (e) => {
+    mute = !mute;
+    txt("mute", "Ήχος: " + (mute ? "όχι" : "ναι"));
+    e.currentTarget.blur();
+  };
+  $("full").onclick = () => {
+    const r = document.documentElement;
+    (r.requestFullscreen ? r.requestFullscreen() : Promise.reject()).catch(() => {
+      $("full").hidden = true;
+    });
+  };
+  const P = { n: "", g: 0, b: 0, st: "" }, send = (o) => room && room.presence(o).catch(() => {
+  }), buzz = (p) => {
+    try {
+      navigator.vibrate && navigator.vibrate(p);
+    } catch (e) {
+    }
+  };
+  try {
+    $("nm").value = localStorage.getItem("gaidaros-name") || "";
+  } catch (e) {
+  }
+  const host = () => peers.filter((q) => q.presence.r === "tv").sort((a, b) => num(a.presence.t0, 0) - num(b.presence.t0, 0))[0], myId = () => (peers.find((q) => q.sameTab) || {}).peer;
+  $("join").onclick = () => {
+    const n = $("nm").value.trim();
+    if (!n) return txt("pErr", "Γράψε ένα όνομα.");
+    if (!room) return txt("pErr", "Δεν υπάρχει σύνδεση ακόμα. Δοκίμασε σε λίγο.");
+    P.n = n;
+    $("nm").blur();
+    try {
+      localStorage.setItem("gaidaros-name", n);
+    } catch (e) {
+    }
+    send({ r: "p", n, x: 0, y: 0, b: 0, g: 0, ax: 0, ay: 0 });
+    phone2();
+  };
+  $("pGo").onclick = () => send({ g: ++P.g });
+  let sT = 0;
+  const letGo = sling2($("phone"), $("nub"), $("band"), 115, (x, y) => {
+    if (mode === "phone" && P.n) {
+      const n = performance.now();
+      if ((x || y) && n - sT < 45) return;
+      sT = n;
+      send({ x: +x.toFixed(2), y: +y.toFixed(2) });
+    }
+  }, (x, y) => {
+    buzz(30);
+    send({ b: ++P.b, ax: +x.toFixed(2), ay: +y.toFixed(2) });
+  }, () => !$("pPlay").hidden);
+  (async () => {
+    try {
+      room = await HUB.use("room");
+    } catch (e) {
+    }
+    if (!room) {
+      txt("conn", "Τα κινητά δεν συνδέονται σε αυτή την προβολή. Μπορείς να παίξεις μόνος από την αρχική.");
+      txt("pErr", "Δεν υπάρχει σύνδεση εδώ.");
+      return;
+    }
+    txt("conn", "");
+    const gone = () => {
+      room = null;
+      txt("conn", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+      txt("pErr", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+    };
+    room.onPeers((c) => {
+      peers = c.peers;
+      if (mode === "tv") inbox2();
+      else phone2();
+    }, gone);
+    pub2();
+  })();
+  G.pl = [0, 1, 2, 3, 4].map((i) => mk("x" + i, BN[i], true, i));
+  setup2(0);
+  try {
+    V = scene2();
+  } catch (e) {
+    console.warn(e);
+  }
+  if (!V) txt("msg", "Χρειάζεται browser με 3D");
+  requestAnimationFrame(loop2);
+  HUB.boot(goTv2, goPhone2);
+}
+</script></body></html>

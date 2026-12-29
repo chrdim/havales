@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Χαλασμένο τηλέφωνο</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;900&display=swap">
+<script>if(self.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};if(![].flat)Array.prototype.flat=function(){return[].concat(...this)};if(!Object.fromEntries)Object.fromEntries=e=>{const o={};for(const[k,v]of e)o[k]=v;return o};if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...a){this.textContent='';this.append(...a)};</script>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#ffd02e;
+  --ink:#221247;
+  --vio:#6b3df2;
+  --pop:#ff4f7b;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    500 17px/1.4 Commissioner,
+    system-ui,
+    sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+.big {
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -.035em;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button {
+  font:
+    900 18px/1.2 Commissioner,
+    system-ui,
+    sans-serif;
+  min-height: 54px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.main {
+  background: var(--vio);
+  color: #fff;
+}
+button:disabled {
+  opacity: .45;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 4px solid var(--vio);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style></head><body>
+
+<style>
+#game {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+#cv {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) 5vw max(22px, env(safe-area-inset-bottom));
+}
+#menu h1 {
+  font-size: min(15.5vw, 21vh);
+  line-height: .86;
+}
+#go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  background: #fff;
+  padding: 20px;
+  border-radius: 28px;
+  width: min(100%, 940px);
+}
+#go p {
+  flex: 1 1 300px;
+  font-weight: 700;
+}
+#go button {
+  flex: 1 1 200px;
+}
+#go button:not(.main) {
+  background: #ffe88f;
+}
+#work {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3.4vh;
+  text-align: center;
+  padding: 0 4vw;
+  pointer-events: none;
+}
+#work h2 {
+  font-size: clamp(44px, 13vh, 150px);
+}
+#work p {
+  font-weight: 700;
+  font-size: clamp(17px, 3.4vh, 34px);
+  margin-top: .3em;
+}
+#clk {
+  display: inline-block;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 18px;
+  padding: .1em .45em;
+  font-size: clamp(30px, 7vh, 76px);
+  margin-top: .25em;
+  font-variant-numeric: tabular-nums;
+}
+#clk.hot {
+  background: var(--pop);
+}
+</style>
+<main id="game"><canvas id="cv" aria-hidden="true"></canvas>
+ <section id="menu"><h1>Χαλασμένο<br>τηλέφωνο</h1><div id="go"><p>Γράφεις μια φράση, ο επόμενος τη ζωγραφίζει, ο άλλος μαντεύει. Από 3 έως 8 άτομα.</p><button id="mTv" class="main">Είμαι η τηλεόραση</button><button id="mPh">Είμαι το κινητό</button></div></section>
+ <div id="work" hidden><h2 id="wh"></h2><p id="wd"></p><div id="clk" class="big"></div></div>
+
+<style>
+#lobby,
+#end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding: 4vmin 4vw;
+}
+#qr {
+  background: #fff;
+  padding: 16px;
+  border-radius: 22px;
+  width: min(36vw, 52vh);
+  overflow-wrap: anywhere;
+}
+#qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sheet {
+  background: #fff;
+  border-radius: 28px;
+  padding: clamp(18px, 3vw, 40px);
+  max-height: 100%;
+  overflow: auto;
+  flex: 0 1 620px;
+}
+.sheet h2 {
+  font-size: clamp(36px, 7.4vmin, 84px);
+  margin-bottom: .2em;
+}
+.sheet button:not(.main) {
+  background: #ffe88f;
+}
+#who {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+}
+#who li,
+.chip {
+  background: var(--c);
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-weight: 900;
+  font-size: clamp(16px, 2.6vmin, 28px);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#show {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 1.6vh;
+  padding: 2.4vh 3vw;
+}
+#lab {
+  display: flex;
+  gap: .5em;
+  align-items: center;
+  font-weight: 900;
+  font-size: clamp(20px, 4.4vh, 48px);
+  letter-spacing: -.02em;
+}
+#lab .chip {
+  font-size: inherit;
+  padding: .05em .45em;
+}
+#pap {
+  height: 100%;
+  aspect-ratio: 1.5;
+  max-width: 94vw;
+  background: #fff;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+#pap.sq {
+  aspect-ratio: 1;
+}
+#pap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#say {
+  font-size: clamp(34px, 8.6vh, 100px);
+  text-align: center;
+  padding: .4em .6em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#pap.in {
+  animation: in .35s cubic-bezier(.2, 1.7, .4, 1);
+}
+@keyframes in {
+  from {
+    transform: scale(.6) rotate(-4deg);
+  }
+}
+#chain {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 15vh;
+  max-width: 100%;
+}
+#chain > * {
+  height: 100%;
+  background: #fff;
+  border-radius: 14px;
+  flex: 0 1 auto;
+}
+#chain canvas {
+  aspect-ratio: 1;
+  height: 100%;
+}
+#chain div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 14px;
+  font-weight: 700;
+  font-size: clamp(12px, 2.1vh, 20px);
+  line-height: 1.15;
+  max-width: 22vw;
+  overflow: hidden;
+}
+#ha {
+  position: absolute;
+  right: 3vw;
+  top: 2.4vh;
+  background: var(--pop);
+  color: #fff;
+  border-radius: 16px;
+  padding: .1em .5em;
+  font-size: clamp(24px, 5vh, 54px);
+}
+#fx {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#fx b {
+  position: absolute;
+  font-weight: 900;
+  font-size: clamp(28px, 7vh, 80px);
+  color: var(--c);
+  -webkit-text-stroke: .16em var(--ink);
+  paint-order: stroke fill;
+  animation: up 1.5s forwards ease-out;
+}
+@keyframes up {
+  from {
+    transform: translateY(0) scale(.4) rotate(var(--r));
+  }
+  25% {
+    transform: translateY(-6vh) scale(1.1) rotate(var(--r));
+  }
+  to {
+    transform: translateY(-34vh) rotate(var(--r));
+    opacity: 0;
+  }
+}
+#two {
+  display: flex;
+  align-items: stretch;
+  gap: 3vw;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+#two > div {
+  flex: 1 1 0;
+  max-width: 46vw;
+  background: #fff;
+  border-radius: 26px;
+  padding: 2.4vh 2vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6vh;
+  text-align: center;
+}
+#two p {
+  font-weight: 700;
+  font-size: clamp(16px, 3vh, 30px);
+}
+#two .big {
+  font-size: clamp(28px, 6.4vh, 74px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#pap #two canvas {
+  height: min(48vh, 34vw);
+  width: auto;
+  aspect-ratio: 1;
+}
+#best {
+  height: min(64vh, 40vw);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 26px;
+}
+#tb {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+#tb div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  font-weight: 900;
+  font-size: clamp(16px, 2.6vmin, 28px);
+  background: var(--c);
+  border-radius: 12px;
+  padding: 6px 14px;
+}
+#mute {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+#skip {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+</style>
+ <section id="lobby" hidden><div id="qr"></div><div class="sheet"><h2>Μπείτε στη γραμμή</h2><p id="lp">Σκανάρετε με το κινητό. Χρειάζεστε τουλάχιστον 3.</p><ul id="who"></ul><div class="row"><button id="start" class="main">Πάμε</button><button id="full">Πλήρης οθόνη</button></div><p id="conn"></p></div></section>
+ <section id="show" hidden><div id="lab"></div><div id="pap"></div><div id="chain"></div><div id="ha" class="big" hidden></div></section>
+ <section id="end" hidden><canvas id="best" width="900" height="900"></canvas><div class="sheet"><h2 id="et"></h2><p id="es"></p><div id="tb"></div><button id="again" class="main">Ρεβάνς</button></div></section>
+ <div id="fx"></div><button id="skip" hidden>Επόμενο</button><button id="mute" hidden>Ήχος: ναι</button>
+</main>
+
+<style>
+#phone {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--c,#ffd02e);
+  overflow: auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+}
+#phone section {
+  min-height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#pJoin,
+#pWait,
+#pHa {
+  justify-content: center;
+}
+#phone h2 {
+  font-size: clamp(34px, 10vw, 48px);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#phone input,
+#phone textarea {
+  font: 700 23px/1.25 Commissioner, sans-serif;
+  border: 0;
+  border-radius: 18px;
+  padding: 16px 18px;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#tm {
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(34, 18, 71, .2);
+  overflow: hidden;
+}
+#tm i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 1s linear;
+}
+#tm.hot i {
+  background: #d8113f;
+}
+#see {
+  width: min(100%, 46vh);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 20px;
+  align-self: center;
+}
+#dt {
+  font-weight: 700;
+}
+#dq {
+  font-size: clamp(25px, 7vw, 36px) !important;
+}
+#pad {
+  width: min(100%, calc(100dvh - 330px));
+  min-width: min(100%, 250px);
+  aspect-ratio: 1;
+  background: #fff;
+  border-radius: 20px;
+  touch-action: none;
+  align-self: center;
+  display: block;
+}
+#pal {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+}
+#pal button {
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 11px;
+  background: var(--k);
+  border: 2px solid var(--ink);
+}
+#pal button[aria-pressed=true] {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+#tl {
+  display: grid;
+  grid-template-columns: repeat(3, 48px) 1fr 1fr;
+  gap: 7px;
+}
+#tl button {
+  min-height: 46px;
+  padding: 4px;
+  font-size: 15px;
+}
+#tl button[aria-pressed=true] {
+  background: var(--ink);
+  color: #fff;
+}
+#tl i {
+  display: block;
+  border-radius: 50%;
+  background: currentColor;
+  margin: auto;
+}
+#ink {
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+}
+#hb {
+  flex: 1;
+  max-height: 62vh;
+  border-radius: 44px;
+  background: var(--pop);
+  color: #fff;
+  font-size: min(27vw, 130px);
+  letter-spacing: -.05em;
+}
+#hb:active {
+  transform: scale(.95);
+}
+</style>
+<div id="phone" hidden>
+ <section id="pJoin"><h2>Πώς σε λένε;</h2><input id="nm" maxlength="12" autocomplete="off" aria-label="Το όνομά σου"><button id="join" class="main">Μπαίνω</button><p id="pErr"></p></section>
+ <section id="pWait" hidden><h2 id="wt"></h2><p id="wp"></p><button id="pGo" class="main">Πάμε</button></section>
+ <section id="pWork" hidden><div id="tm"><i></i></div>
+  <div id="xW" style="display:contents"><h2 id="xt"></h2><canvas id="see" width="800" height="800"></canvas><textarea id="tx" rows="2" maxlength="60" aria-label="Η απάντησή σου"></textarea><button id="idea">Δώσε μου ιδέα</button></div>
+  <div id="xD" style="display:contents"><p id="dt">Ζωγράφισε, χωρίς γράμματα</p><h2 id="dq"></h2><canvas id="pad" width="800" height="800"></canvas><div id="pal"></div><div id="tl"><button data-s="0" aria-label="Λεπτό"><i style="width:6px;height:6px"></i></button><button data-s="1" aria-label="Μεσαίο"><i style="width:13px;height:13px"></i></button><button data-s="2" aria-label="Χοντρό"><i style="width:24px;height:24px"></i></button><button id="undo">Πίσω</button><button id="clr">Σβήσ’ τα</button></div><p id="ink"></p></div>
+  <button id="done" class="main">Έτοιμο</button></section>
+ <section id="pHa" hidden><h2 id="ht"></h2><button id="hb">ΧΑΧΑ</button><p id="hp"></p></section>
+</div>
+
+<script src="../lib/qrcode.js"></script>
+<style>
+#menu,
+#home,
+#qr,
+#full {
+  display: none !important;
+}
+#pJoin {
+  visibility: hidden;
+}
+</style>
+<script>
+const HUB = (() => {
+  let cfg = null, last = [], cb = null, me = {}, go;
+  const ready = new Promise((r) => go = r), up = (m) => parent.postMessage({ hub: 1, ...m }, "*"), $ = (i) => document.getElementById(i);
+  addEventListener("message", (e) => {
+    const d = e.data;
+    if (e.source !== parent || !d || d.hub !== 1) return;
+    if (d.t === "init" && !cfg) {
+      cfg = d;
+      go(d);
+    } else if (d.t === "peers") {
+      last = d.peers;
+      cfg && (cfg.count = d.count);
+      cb && cb({ peers: last });
+    }
+  });
+  const room = { presence(p) {
+    Object.assign(me, p);
+    up({ t: "p", s: me });
+    return Promise.resolve();
+  }, onPeers(f) {
+    cb = f;
+    f({ peers: last });
+  } };
+  const ci = (q, d = 0) => q && q.presence && q.presence.ci >= 0 && q.presence.ci < 8 ? q.presence.ci : d;
+  up({ t: "hello" });
+  return {
+    use: async (n) => {
+      const c = await ready;
+      return n === "room" && c.mode !== "solo" ? room : null;
+    },
+    ci,
+    /* κάθε παίκτης κρατάει το χρώμα του, τα ρομπότ παίρνουν ό,τι περισσεύει */
+    fix(pl, COL, peers, mode) {
+      pl.forEach((p) => {
+        if (!p.bot) p.c = COL[mode === "solo" ? cfg.ci : ci(peers.find((q) => q.peer === p.p), COL.indexOf(p.c))];
+      });
+      pl.forEach((b) => {
+        if (b.bot && pl.some((p) => p !== b && p.c === b.c && (!p.bot || pl.indexOf(p) < pl.indexOf(b)))) b.c = COL.find((c) => !pl.some((p) => p !== b && p.c === c)) || b.c;
+      });
+    },
+    mine(p, peers, COL) {
+      return COL[p.p === "me" ? cfg.ci : ci(peers.find((q) => q.peer === p.p))];
+    },
+    my: () => cfg ? cfg.ci : 0,
+    boot(tv, ph) {
+      ready.then((c) => {
+        setTimeout(() => dispatchEvent(new Event("pointerdown")), 50);
+        if (c.mode === "solo") {
+          $("mSolo").click();
+          up({ t: "on" });
+        } else if (c.mode === "tv") {
+          tv();
+          if (c.lobby) {
+            up({ t: "on" });
+            return;
+          }
+          const t0 = Date.now(), k = setInterval(() => {
+            const n = last.filter((q) => q.presence.r === "p" && q.presence.n).length, s = $("start");
+            if (n && !s.disabled && (n >= cfg.count || Date.now() - t0 > 8e3)) {
+              clearInterval(k);
+              s.click();
+              up({ t: "on" });
+            }
+          }, 150);
+        } else {
+          ph();
+          const k = setInterval(() => {
+            if ($("pJoin").hidden) {
+              clearInterval(k);
+              up({ t: "on" });
+              return;
+            }
+            $("nm").value = c.n;
+            $("join").click();
+          }, 120);
+        }
+      });
+    }
+  };
+})();
+</script>
+<script>
+{
+  let snd2 = function(f, d = 0.1, type = "triangle", v = 0.1, at = 0, to = 0) {
+    if (mute || mode !== "tv" || !ac || ac.state !== "running") return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + d + 0.02);
+  }, simp2 = function(p, e) {
+    if (p.length < 3) return p;
+    const k = new Uint8Array(p.length);
+    k[0] = k[p.length - 1] = 1;
+    const st = [[0, p.length - 1]];
+    while (st.length) {
+      const [a, b] = st.pop();
+      let m = 0, j = 0;
+      const [x, y] = p[a], dx = p[b][0] - x, dy = p[b][1] - y, L = Math.hypot(dx, dy);
+      for (let i = a + 1; i < b; i++) {
+        const d = L ? Math.abs(dy * (p[i][0] - x) - dx * (p[i][1] - y)) / L : Math.hypot(p[i][0] - x, p[i][1] - y);
+        if (d > m) {
+          m = d;
+          j = i;
+        }
+      }
+      if (m > e) {
+        k[j] = 1;
+        st.push([a, j], [j, b]);
+      }
+    }
+    return p.filter((q, i) => k[i]);
+  }, enc2 = function(s) {
+    const q = simp2(s.p, 1.3).map(([x2, y2]) => [Math.round(x2), Math.round(y2)]);
+    let [x, y] = q[0], o = AB[s.c] + AB[s.s] + AB[Math.floor(x / 80)] + AB[x % 80] + AB[Math.floor(y / 80)] + AB[y % 80];
+    for (let i = 1; i < q.length; i++) {
+      const dx = q[i][0] - x, dy = q[i][1] - y, n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 44));
+      for (let j = 1; j <= n; j++) {
+        const nx = q[i][0] - Math.round(dx * (n - j) / n), ny = q[i][1] - Math.round(dy * (n - j) / n);
+        if (nx === x && ny === y) continue;
+        o += AB[nx - x + 45 > 89 ? 89 : nx - x + 45] + AB[ny - y + 45 > 89 ? 89 : ny - y + 45];
+        x = nx;
+        y = ny;
+      }
+    }
+    return o;
+  }, dec2 = function(v) {
+    const out = [];
+    for (const s of String(v || "").slice(0, CAP + 50).split("|")) {
+      if (s.length < 6) continue;
+      const n = [...s].map((c) => AI[c]);
+      if (n.some((q) => q === void 0)) continue;
+      let x = n[2] * 80 + n[3], y = n[4] * 80 + n[5];
+      const p = [[x, y]];
+      for (let i = 6; i + 1 < n.length; i += 2) p.push([x += n[i] - 45, y += n[i + 1] - 45]);
+      out.push({ c: n[0] % INK.length, s: n[1] % 3, p });
+    }
+    return out;
+  }, stroke2 = function(g, s, k, upto = 1e9) {
+    const p = s.p.slice(0, Math.max(1, upto));
+    g.strokeStyle = g.fillStyle = INK[s.c];
+    g.lineWidth = SZ[s.s] * k;
+    g.lineCap = g.lineJoin = "round";
+    g.beginPath();
+    if (p.length < 2) {
+      g.arc(p[0][0] * k, p[0][1] * k, SZ[s.s] * k / 2, 0, 7);
+      g.fill();
+      return;
+    }
+    g.moveTo(p[0][0] * k, p[0][1] * k);
+    for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(p[i][0] * k, p[i][1] * k, (p[i][0] + p[i + 1][0]) / 2 * k, (p[i][1] + p[i + 1][1]) / 2 * k);
+    const l = p[p.length - 1];
+    g.lineTo(l[0] * k, l[1] * k);
+    g.stroke();
+  }, paint2 = function(cv, st, f = 1) {
+    const g = cv.getContext("2d"), k = cv.width / GR;
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, cv.width, cv.height);
+    let n = f >= 1 ? 1e9 : Math.floor(st.reduce((a, s) => a + s.p.length + 3, 0) * f);
+    for (const s of st) {
+      if (n <= 0) break;
+      stroke2(g, s, k, n);
+      n -= s.p.length + 3;
+    }
+  }, begin2 = function() {
+    const h = humans();
+    if (h.length < 3) return;
+    G.gid = 1 + Math.floor(Math.random() * 9e5);
+    G.pl = h.map((q, i) => ({ p: q.peer, n: nameOf(q), c: COL[HUB.ci(q, i)], l: 0, h: num(q.presence.h), hc: {}, ok: false })).sort(() => Math.random() - 0.5);
+    G.bk = G.pl.map(() => []);
+    G.S = Math.min(MAXS, G.pl.length);
+    G.st = 0;
+    G.win = null;
+    G.sh = null;
+    work2();
+  }, work2 = function() {
+    G.ph = "work";
+    G.f = null;
+    fed.clear();
+    G.pl.forEach((p, i) => {
+      p.ok = false;
+      p.k = kind(i);
+    });
+    G.e = Math.max(...G.pl.map((p) => T[p.k]));
+    G.beep = 9;
+    snd2(523, 0.12);
+    snd2(784, 0.2, "triangle", 0.1, 0.1);
+    ui2();
+  }, collect2 = function() {
+    G.pl.forEach((p, i) => {
+      if (p.ok) return;
+      const q = peers.find((q2) => q2.peer === p.p), o = q && q.presence.o;
+      if (o && o.g === G.gid && o.s === G.st && typeof o.v === "string") {
+        p.ok = true;
+        p.o = o.v;
+        snd2(880, 0.09, "triangle", 0.09);
+        snd2(1175, 0.12, "triangle", 0.08, 0.06);
+      }
+    });
+  }, close_2 = function() {
+    G.pl.forEach((p, i) => {
+      const b = bookOf(i), k = p.k;
+      let v = p.ok ? p.o : "";
+      p.o = "";
+      if (k === "d") {
+        v = v.slice(0, CAP + 50);
+        if (dec2(v).length) b.push({ t: "d", v, a: i, s: G.st, l: 0 });
+      } else {
+        v = v.replace(/\s+/g, " ").trim().slice(0, 60);
+        if (!v && k === "p") v = IDEAS[Math.floor(rnd(IDEAS.length))];
+        if (v) b.push({ t: "w", v, a: i, s: G.st, l: 0 });
+      }
+    });
+    G.st++;
+    if (G.st >= G.S) reveal2();
+    else work2();
+  }, help2 = function() {
+    const w = G.pl.map((p, i) => ({ p, i, q: peers.find((q) => q.peer === p.p) })).filter((o2) => o2.q && !o2.p.ok && o2.q.presence.nd === G.gid + "-" + G.st);
+    if (!w.length) {
+      G.f = null;
+      return;
+    }
+    if (G.f && Date.now() - G.f.at < 700) return;
+    w.sort((a, b) => (fed.get(a.p.p) || 0) - (fed.get(b.p.p) || 0));
+    const o = w[0], l = last(bookOf(o.i));
+    if (!l) return;
+    fed.set(o.p.p, (fed.get(o.p.p) || 0) + 1);
+    G.f = { p: o.p.p, s: G.st, v: l.v, at: Date.now() };
+  }, reveal2 = function() {
+    G.ph = "show";
+    G.sh = { b: 0, i: -1, t: 0, d: 1.6, end: false };
+    G.pl.forEach((p) => {
+      const q = peers.find((q2) => q2.peer === p.p);
+      p.h = q ? num(q.presence.h) : 0;
+    });
+    card2();
+    ui2();
+  }, next2 = function() {
+    const s = G.sh;
+    if (!s) return;
+    const b = G.bk[s.b];
+    if (s.end) {
+      s.b++;
+      s.i = -1;
+      s.end = false;
+      if (s.b >= G.bk.length) return finish2();
+    } else if (s.i < b.length - 1) s.i++;
+    else s.end = true;
+    s.t = 0;
+    s.x = 0;
+    const it = b[s.i];
+    s.d = s.i < 0 ? 1.8 : s.end ? 5 : it.t === "d" ? 6 : 3.4;
+    if (s.end && b.length < 2) return next2();
+    card2();
+  }, card2 = function() {
+    const s = G.sh, b = G.bk[s.b], L = $("lab"), P2 = $("pap"), C = $("chain");
+    L.textContent = "";
+    P2.textContent = "";
+    P2.className = "";
+    void P2.offsetWidth;
+    P2.classList.add("in");
+    const chip = (p2) => {
+      const c = el("span", "chip", p2.n);
+      c.style.setProperty("--c", p2.c === "#f4f7fa" ? "#d8dfe8" : p2.c);
+      return c;
+    };
+    $("ha").hidden = true;
+    if (s.i < 0) {
+      C.textContent = "";
+      L.append("Ιστορία " + (s.b + 1) + " από " + G.bk.length);
+      P2.append(el("div", "big", ""));
+      P2.firstChild.id = "say";
+      P2.firstChild.append("Ξεκινάει από: " + (b[0] ? G.pl[b[0].a].n : ""));
+      snd2(330, 0.5, "sawtooth", 0.05, 0, 660);
+      return;
+    }
+    if (s.end) {
+      L.append("Από εκεί, εδώ");
+      const w = el("div");
+      w.id = "two";
+      P2.style.cssText = "width:94vw;aspect-ratio:auto;background:none";
+      [["Ξεκίνησε", b[0]], ["Κατέληξε", last(b)]].forEach(([h, q]) => {
+        const d = el("div");
+        d.append(el("p", "", h));
+        d.append(q.t === "d" ? pic(q.v, 700) : el("div", "big", q.v));
+        w.append(d);
+      });
+      P2.append(w);
+      C.textContent = "";
+      [523, 440, 349, 262].forEach((f, i) => snd2(f, 0.22, "square", 0.06, i * 0.13));
+      return;
+    }
+    P2.style.cssText = "";
+    const it = b[s.i], p = G.pl[it.a];
+    L.append(chip(p), it.s === 0 ? "έγραψε" : it.t === "d" ? "ζωγράφισε" : "κατάλαβε");
+    if (it.t === "d") {
+      P2.classList.add("sq");
+      const c = el("canvas");
+      c.width = c.height = 1e3;
+      P2.append(c);
+      s.cv = c;
+      s.dr = dec2(it.v);
+      paint2(c, s.dr, 0);
+    } else {
+      const d = el("div", "big", it.v);
+      d.id = "say";
+      P2.append(d);
+      snd2(620, 0.1, "square", 0.05);
+      snd2(930, 0.16, "square", 0.05, 0.09);
+    }
+    C.textContent = "";
+    b.slice(0, s.i).forEach((q) => C.append(q.t === "d" ? pic(q.v, 240) : el("div", "", q.v)));
+  }, laughs2 = function() {
+    const s = G.sh, it = s && s.i >= 0 && !s.end ? G.bk[s.b][s.i] : null;
+    G.pl.forEach((p, i) => {
+      const q = peers.find((q2) => q2.peer === p.p);
+      if (!q) return;
+      const h = num(q.presence.h), d = Math.min(6, h - p.h);
+      p.h = h;
+      if (d <= 0 || !it || it.a === i) return;
+      const k = i;
+      it.by = it.by || {};
+      const a = Math.min(d, 15 - (it.by[k] || 0));
+      if (a <= 0) return;
+      it.by[k] = (it.by[k] || 0) + a;
+      it.l += a;
+      G.pl[it.a].l += a;
+      s.x = Math.min(3, (s.x || 0) + a * 0.12);
+      $("ha").hidden = false;
+      txt("ha", it.l + " χα");
+      for (let j = 0; j < Math.min(3, a); j++) {
+        const b = el("b", "", ["χα", "χαχα", "χιχι", "χοχο"][Math.floor(rnd(4))]);
+        b.style.cssText = `--c:${p.c};--r:${rnd(22, -22)}deg;left:${rnd(88, 4)}%;top:${rnd(86, 58)}%`;
+        $("fx").append(b);
+        setTimeout(() => b.remove(), 1500);
+      }
+      snd2(rnd(760, 420), 0.09, "square", 0.05, 0, rnd(1100, 500));
+    });
+  }, finish2 = function() {
+    G.ph = "end";
+    G.sh = null;
+    const s = G.pl.slice().sort((a, b) => b.l - a.l), w = s.filter((p) => p.l === s[0].l && p.l > 0);
+    G.win = w.map((p) => p.p);
+    txt("et", !w.length ? "Κανείς δεν γέλασε" : w.length > 1 ? "Ισοπαλία στα γέλια!" : "Τα πιο πολλά γέλια: " + w[0].n);
+    const dr = G.bk.flat().filter((q) => q.t === "d").sort((a, b) => b.l - a.l)[0];
+    $("best").hidden = !dr;
+    if (dr) {
+      paint2($("best"), dec2(dr.v));
+      txt("es", dr.l ? "Η ζωγραφιά της βραδιάς: " + G.pl[dr.a].n + ", " + dr.l + " χα." : "");
+    } else txt("es", "");
+    const e = $("tb");
+    e.textContent = "";
+    s.forEach((p) => {
+      const d = el("div");
+      d.style.setProperty("--c", p.c === "#f4f7fa" ? "#d8dfe8" : p.c);
+      d.append(el("span", "", p.n), el("span", "", p.l + " χα"));
+      e.append(d);
+    });
+    [523, 659, 784, 1047, 1319].forEach((f, i) => snd2(f, 0.3, "triangle", 0.14, i * 0.11));
+    ui2();
+  }, tick2 = function(dt) {
+    if (mode !== "tv") return;
+    if (G.ph === "work") {
+      collect2();
+      help2();
+      G.e -= dt;
+      const c = Math.ceil(G.e);
+      if (c <= 5 && c > 0 && c !== G.beep) {
+        G.beep = c;
+        snd2(700, 0.08, "square", 0.06);
+      }
+      const here = G.pl.every((p) => p.ok || !peers.some((q) => q.peer === p.p));
+      if (here && G.pl.some((p) => p.ok) || G.e < -2.5) close_2();
+    } else if (G.ph === "show") {
+      laughs2();
+      const s = G.sh;
+      if (s) {
+        s.t += dt;
+        if (s.dr && s.i >= 0 && !s.end && G.bk[s.b][s.i].t === "d") {
+          const f = s.t / 2.6;
+          if (!s.full) {
+            paint2(s.cv, s.dr, Math.min(1, f));
+            if (f >= 1) s.full = true;
+            else if (Math.random() < 0.3) snd2(rnd(2600, 1900), 0.03, "square", 8e-3);
+          }
+        } else s.full = false;
+        if (s.t > s.d + (s.x || 0)) {
+          s.full = false;
+          next2();
+        }
+      }
+    }
+    if (G.ph === "work" || G.ph === "show") G.pl.forEach((p) => {
+      if (peers.some((q2) => q2.peer === p.p)) return;
+      const q = humans().find((q2) => nameOf(q2) === p.n && !G.pl.some((o) => o.p === q2.peer));
+      if (q) {
+        p.p = q.peer;
+        p.h = num(q.presence.h);
+      }
+    });
+    if (G.ph === "work") {
+      const k = G.pl[0] && new Set(G.pl.map((p) => p.k)), a = k.has("p") ? ["Γράψτε μια φράση", "Όσο πιο παλαβή, τόσο το καλύτερο"] : k.size > 1 ? ["Ζωγραφίστε ή μαντέψτε", "Κοίτα το κινητό σου"] : k.has("d") ? ["Ζωγραφίστε!", "Χωρίς γράμματα και χωρίς να δείχνετε"] : ["Τι βλέπετε;", "Γράψε τι νομίζεις ότι είναι η ζωγραφιά"];
+      txt("wh", a[0]);
+      txt("wd", a[1]);
+      txt("clk", Math.max(0, Math.ceil(G.e)));
+      $("clk").className = "big" + (G.e < 10 ? " hot" : "");
+    }
+    pub2();
+  }, pub2 = function() {
+    if (!room || mode !== "tv") return;
+    const s = G.sh, it = s && s.i >= 0 && !s.end ? G.bk[s.b][s.i] : null, o = { r: "tv", t0, ph: G.ph, g: G.gid, s: G.st, e: G.ph === "work" ? Math.max(0, Math.ceil(G.e)) : 0, m: G.ph === "work" ? Math.max(...G.pl.map((p) => T[p.k])) : 0, nh: humans().length, pl: G.pl.map((p, i) => {
+      const l = G.ph === "work" ? last(bookOf(i)) : null;
+      return { p: p.p, c: COL.indexOf(p.c), k: p.k, ok: p.ok ? 1 : 0, l: p.l, a: l ? G.pl[l.a].p : "", z: l ? l.s : 0 };
+    }), it: it ? { a: G.pl[it.a].p, t: it.t } : null, w: G.ph === "end" ? G.win : null, f: G.f ? { p: G.f.p, s: G.f.s, v: G.f.v } : null }, j = JSON.stringify(o);
+    if (j !== lastPub) {
+      lastPub = j;
+      room.presence(o).catch(() => {
+      });
+    }
+  }, inbox2 = function() {
+    if (mode !== "tv") return;
+    peers.forEach((q) => {
+      const s = q.presence;
+      if (s.r !== "p") return;
+      const o = seen[q.peer], g = num(s.go);
+      seen[q.peer] = g;
+      if (o !== void 0 && g > o && (G.ph === "lobby" || G.ph === "end")) begin2();
+    });
+    if (G.ph === "lobby") {
+      const e = $("who");
+      e.textContent = "";
+      humans().forEach((q, i) => {
+        const l = el("li", "", nameOf(q));
+        l.style.setProperty("--c", COL[i]);
+        e.append(l);
+      });
+      $("start").disabled = humans().length < 3;
+    }
+    pub2();
+  }, ui2 = function() {
+    const g = mode === "tv";
+    show("menu", mode === "home");
+    show("lobby", g && G.ph === "lobby");
+    show("work", g && G.ph === "work");
+    show("show", g && G.ph === "show");
+    show("end", g && G.ph === "end");
+    show("mute", g);
+    show("skip", g && G.ph === "show");
+    pub2();
+  }, scene2 = function() {
+    const c = $("cv"), w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
+      c.width = Math.round(w * d);
+      c.height = Math.round(h * d);
+    }
+    const g = c.getContext("2d");
+    g.setTransform(d, 0, 0, d, 0, 0);
+    g.fillStyle = "#ffd02e";
+    g.fillRect(0, 0, w, h);
+    if (G.ph === "show" || G.ph === "end" && mode === "tv") return;
+    const home = mode === "home", tall = w < h, L = home || G.ph === "lobby" ? tall ? 3 : 5 : 0, ps = L ? COL.slice(0, L).map((c2, i) => ({ c: COL[[4, 1, 2, 3, 6][i]], n: "", ok: false })) : G.pl, n = ps.length;
+    if (!n) return;
+    const lb = !home && G.ph === "lobby", by = home ? h * (tall ? 0.56 : 0.63) : h * (lb ? 0.93 : 0.78), R = Math.min(w / n * 0.29, h * (home ? 0.15 : lb ? 0.075 : 0.13)), X = (i) => w * (i + 0.5) / n;
+    g.fillStyle = "#ffbf00";
+    g.beginPath();
+    g.ellipse(w / 2, by + R * 1.05, w * 0.62, R * 0.62, 0, 0, 7);
+    g.fill();
+    const can = (x, y, a) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
+      g.fillStyle = "#b8c4d6";
+      g.strokeStyle = "#221247";
+      g.lineWidth = R * 0.07;
+      g.beginPath();
+      g.roundRect(-R * 0.24, -R * 0.3, R * 0.48, R * 0.6, R * 0.08);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#ff4f7b";
+      g.fillRect(-R * 0.21, -R * 0.12, R * 0.42, R * 0.24);
+      g.restore();
+    };
+    const bob = (i) => calm ? 0 : Math.sin(Tm * 3 + i * 1.4) * R * 0.05;
+    for (let i = 0; i < n - 1; i++) {
+      const x0 = X(i) + R * 1.02, x1 = X(i + 1) - R * 1.02, y0 = by - R * 0.1 + bob(i), y1 = by - R * 0.1 + bob(i + 1), u = mod(Tm * 0.7 + i * 0.37, 1);
+      g.strokeStyle = "#221247";
+      g.lineWidth = Math.max(2, R * 0.055);
+      g.beginPath();
+      for (let k = 0; k <= 24; k++) {
+        const q = k / 24, x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q + Math.sin(q * Math.PI) * R * 0.22 + (calm ? 0 : Math.sin(q * 26 - Tm * 14) * R * 0.13 * Math.exp(-Math.pow((q - u) * 5, 2)));
+        k ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.stroke();
+    }
+    ps.forEach((p, i) => {
+      const x = X(i), y = by + bob(i), t = p.ok && !calm ? Math.abs(Math.sin(Tm * 7 + i)) * R * 0.12 : 0;
+      g.save();
+      g.translate(x, y - t);
+      g.fillStyle = p.c;
+      g.strokeStyle = "#221247";
+      g.lineWidth = R * 0.075;
+      g.beginPath();
+      g.moveTo(-R * 0.8, R);
+      g.bezierCurveTo(-R * 1.02, -R * 0.4, -R * 0.6, -R * 1.05, 0, -R * 1.05);
+      g.bezierCurveTo(R * 0.6, -R * 1.05, R * 1.02, -R * 0.4, R * 0.8, R);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      const bl = mod(Tm + i * 1.7, 4) < 0.12 ? 0.12 : 1;
+      for (const s of [-1, 1]) {
+        g.fillStyle = "#fff";
+        g.beginPath();
+        g.ellipse(s * R * 0.27, -R * 0.38, R * 0.21, R * 0.24 * bl, 0, 0, 7);
+        g.fill();
+        g.stroke();
+        g.fillStyle = "#221247";
+        g.beginPath();
+        g.ellipse(s * R * 0.27 + Math.sin(Tm * 0.9 + i) * R * 0.07, -R * 0.36, R * 0.09, R * 0.11 * bl, 0, 0, 7);
+        g.fill();
+      }
+      g.beginPath();
+      if (p.ok) {
+        g.arc(0, R * 0.02, R * 0.24, 0.1, Math.PI - 0.1);
+        g.stroke();
+      } else {
+        g.ellipse(0, R * 0.1, R * 0.12, R * (0.07 + Math.abs(Math.sin(Tm * 8 + i * 2)) * 0.09), 0, 0, 7);
+        g.fill();
+      }
+      g.restore();
+      if (i < n - 1) can(x + R * 0.86, y - R * 0.1, 0.12);
+      if (i > 0) can(x - R * 0.86, y - R * 0.1, -0.12);
+      if (p.n) {
+        g.font = `900 ${Math.max(15, R * 0.36)}px Commissioner,sans-serif`;
+        g.textAlign = "center";
+        g.fillStyle = "#221247";
+        g.fillText(p.n, x, y + R * 1.5);
+        if (p.ok) {
+          g.fillStyle = "#6b3df2";
+          const q = g.measureText("έτοιμο").width;
+          g.beginPath();
+          g.roundRect(x - q / 2 - R * 0.16, y - R * 1.72, q + R * 0.32, R * 0.5, R * 0.16);
+          g.fill();
+          g.fillStyle = "#fff";
+          g.fillText("έτοιμο", x, y - R * 1.35);
+        }
+      }
+    });
+  }, loop2 = function(t) {
+    const dt = Math.min(0.25, (t - prev) / 1e3 || 0);
+    prev = t;
+    requestAnimationFrame(loop2);
+    if (mode === "phone") return;
+    Tm += dt;
+    tick2(dt);
+    scene2();
+  }, goTv2 = function() {
+    mode = "tv";
+    G.ph = "lobby";
+    const u = URL_ + "#kinito", q = $("qr");
+    try {
+      const z = qrcode(0, "M");
+      z.addData(u);
+      z.make();
+      q.innerHTML = z.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (e) {
+      q.textContent = u;
+    }
+    ui2();
+    inbox2();
+    if (!room && !$("conn").textContent) txt("conn", "Σύνδεση με τα κινητά…");
+  }, goPhone2 = function() {
+    mode = "phone";
+    show("game", false);
+    show("phone", true);
+    phone2();
+  }, submit2 = function(auto) {
+    const h = host();
+    if (!h || P.sent === P.key || !P.key) return;
+    const s = h.presence, k = P.k;
+    let v = k === "d" ? code() : $("tx").value.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (!auto && !v) {
+      if (k !== "d") $("tx").focus();
+      return;
+    }
+    if (auto && k === "w" && !v) v = "Δεν έχω ιδέα τι είναι αυτό";
+    P.sent = P.key;
+    $("tx").blur();
+    buzz(30);
+    send({ o: { g: s.g, s: s.s, v }, nd: "" });
+    phone2();
+  }, phone2 = function() {
+    if (mode !== "phone") return;
+    const h = host(), s = h ? h.presence : {}, pl = Array.isArray(s.pl) ? s.pl : [], me = pl.find((p) => p && p.p === myId());
+    let v = !P.n ? "pJoin" : "pWait";
+    $("phone").style.setProperty("--c", me && num(me.c, -1) >= 0 && s.ph !== "lobby" ? COL[num(me.c) % 8] : "#ffd02e");
+    if (P.n && me && s.ph === "work") {
+      const key = s.g + "-" + s.s;
+      if (key !== P.key) {
+        P.key = key;
+        P.k = me.k;
+        P.src = me.k === "p" ? "" : null;
+        P.at = Date.now();
+        P.st = [];
+        P.c = 0;
+        P.s = 1;
+        $("tx").value = "";
+        paint2($("pad"), []);
+        tools();
+        buzz(40);
+      }
+      if (P.src === null) {
+        const a = peers.find((q) => q.peer === me.a), o = a && a.presence.o;
+        if (o && o.g === s.g && o.s === me.z && typeof o.v === "string") P.src = o.v;
+        else if (s.f && s.f.p === me.p && s.f.s === s.s) P.src = String(s.f.v);
+        else if (Date.now() - P.at > 1800 && P.nd !== key) {
+          P.nd = key;
+          send({ nd: key });
+        }
+        if (P.src !== null) {
+          if (P.k === "w") paint2($("see"), dec2(P.src));
+          if (P.nd === key) send({ nd: "" });
+        }
+      }
+      if (P.sent !== key && !me.ok) {
+        v = "pWork";
+        const w = P.k !== "d";
+        $("xW").style.display = w ? "contents" : "none";
+        $("xD").style.display = w ? "none" : "contents";
+        txt("xt", P.k === "p" ? "Γράψε μια φράση" : P.src === null ? "Έρχεται η ζωγραφιά…" : "Τι βλέπεις;");
+        show("see", P.k === "w");
+        show("idea", P.k === "p");
+        $("tx").placeholder = P.k === "p" ? "π.χ. Κότα οδηγεί ταξί" : "Γράψε τι νομίζεις ότι είναι";
+        txt("dq", P.src === null ? "Έρχεται η φράση…" : P.src.slice(0, 60));
+        $("done").disabled = P.src === null;
+        $("tm").firstChild.style.width = num(s.e) / Math.max(1, num(s.m, 60)) * 100 + "%";
+        $("tm").className = num(s.e) <= 10 ? "hot" : "";
+        if (num(s.e) <= 0) submit2(true);
+      }
+    } else if (P.n && me && s.ph === "show") {
+      v = "pHa";
+      const own = s.it && s.it.a === myId();
+      txt("ht", !s.it ? "Κοίτα την τηλεόραση" : own ? "Αυτό είναι δικό σου" : "Γέλασες; Πάτα!");
+      $("hb").disabled = !s.it || own;
+      txt("hp", num(me.l) + " χα έχεις μαζέψει");
+    }
+    ["pJoin", "pWait", "pWork", "pHa"].forEach((i) => show(i, i === v));
+    if (v === "pWait") {
+      const left = pl.filter((p) => !p.ok).length, n = num(s.nh), t = !h ? ["Ψάχνω την τηλεόραση", "Άνοιξε το ίδιο παιχνίδι στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»."] : s.ph === "end" ? [Array.isArray(s.w) && s.w.includes(myId()) ? "Τους έλιωσες!" : "Τέλος", me ? num(me.l) + " χα μάζεψες." : ""] : s.ph === "lobby" ? ["Είσαι στη γραμμή", n < 3 ? "Χρειάζεστε τουλάχιστον 3. Τώρα είστε " + n + "." : "Ξεκινήστε όταν μπουν όλοι."] : me && s.ph === "work" ? ["Το ’στειλες!", left ? "Περιμένουμε ακόμα " + left + "." : "Πάμε παρακάτω."] : ["Παίζουν ήδη", "Μπαίνεις στο επόμενο παιχνίδι."];
+      txt("wt", t[0]);
+      txt("wp", t[1]);
+      show("pGo", !!h && (s.ph === "lobby" || s.ph === "end") && n >= 3);
+      txt("pGo", s.ph === "end" ? "Ρεβάνς" : "Πάμε");
+    }
+  };
+  var snd = snd2, simp = simp2, enc = enc2, dec = dec2, stroke = stroke2, paint = paint2, begin = begin2, work = work2, collect = collect2, close_ = close_2, help = help2, reveal = reveal2, next = next2, card = card2, laughs = laughs2, finish = finish2, tick = tick2, pub = pub2, inbox = inbox2, ui = ui2, scene = scene2, loop = loop2, goTv = goTv2, goPhone = goPhone2, submit = submit2, phone = phone2;
+  const URL_ = "";
+  const COL = ["#ffc62e", "#ff6f61", "#8fe04f", "#c08cff", "#4cc9ff", "#ff9a3d", "#ff9ed0", "#f4f7fa"];
+  const IDEAS = ["Γάτα που πληρώνει ΔΕΗ", "Παπάς σε πατίνι", "Πιγκουίνος στη Μύκονο", "Η γιαγιά μου σηκώνει βάρη", "Κατσαρίδα με γραβάτα", "Ψαράς που έπιασε ψυγείο", "Χταπόδι που παίζει μπουζούκι", "Δεινόσαυρος σε σούπερ μάρκετ", "Σουβλάκι που το κυνηγάει σκύλος", "Μπάρμαν σε υποβρύχιο", "Ο Δίας περιμένει το λεωφορείο", "Κότα οδηγεί ταξί", "Γαμπρός που το σκάει", "Αγελάδα στο φεγγάρι", "Βρικόλακας στον οδοντίατρο", "Αστροναύτης που απλώνει μπουγάδα", "Τουρίστας με αχινό στο πόδι", "Καρχαρίας σε παιδική πισίνα", "Χιονάνθρωπος στην παραλία", "Κλέφτης που κόλλησε στην καμινάδα", "Πειρατής με λάπτοπ", "Σαλιγκάρι σε αγώνα ταχύτητας", "Ελέφαντας σε ασανσέρ", "Μωρό που κάνει τατουάζ", "Καμήλα στο χιονοδρομικό", "Γοργόνα που τρώει ψαρόσουπα", "Παππούς που κάνει skate", "Αρκούδα στο κομμωτήριο", "Πρόβατο που μετράει ανθρώπους", "Μάγειρας μαλώνει με αστακό", "Φάντασμα που φοβάται το σκοτάδι", "Κροκόδειλος κάνει γιόγκα", "Νύφη πάνω σε τρακτέρ", "Μέλισσα αλλεργική στα λουλούδια", "Ρομπότ που κλαίει σε ταινία", "Περιστέρι με γυαλιά ηλίου", "Ζέβρα σε διάβαση", "Ο Άγιος Βασίλης σε δίαιτα"];
+  const T = { p: 60, d: 85, w: 50 }, CAP = 2800, MAXS = 7;
+  const $ = (i) => document.getElementById(i), show = (i, v) => {
+    if ($(i).hidden === !!v) $(i).hidden = !v;
+  }, txt = (i, t) => {
+    t = String(t);
+    if ($(i).textContent !== t) $(i).textContent = t;
+  }, num = (v, d = 0) => typeof v === "number" && isFinite(v) ? v : d, rnd = (a = 1, b = 0) => b + Math.random() * (a - b), mod = (a, n) => (a % n + n) % n, el = (t, c, s) => {
+    const e = document.createElement(t);
+    if (c) e.className = c;
+    if (s !== void 0) e.textContent = s;
+    return e;
+  };
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let mode = "home", room = null, peers = [], Tm = 0;
+  let ac, mute = false;
+  const wake = () => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+    } catch (e) {
+    }
+  };
+  addEventListener("pointerdown", wake);
+  addEventListener("keydown", wake);
+  const INK = ["#1c1330", "#ffffff", "#e5283f", "#ff8a1f", "#ffd21f", "#2fae4e", "#2f7cf0", "#8d43e0", "#8a5228", "#ff8fc0"], SZ = [5, 12, 30], GR = 400;
+  const AB = (() => {
+    let s = "";
+    for (let c = 35; c < 127; c++) if (c !== 92 && c !== 124) s += String.fromCharCode(c);
+    return s;
+  })(), AI = Object.fromEntries([...AB].map((c, i) => [c, i]));
+  const pic = (v, w = 500) => {
+    const c = el("canvas");
+    c.width = c.height = w;
+    paint2(c, dec2(v));
+    return c;
+  };
+  const t0 = Date.now(), G = { ph: "lobby", gid: 0, st: 0, S: 0, e: 0, pl: [], bk: [], sh: null, win: null, f: null };
+  const humans = () => peers.filter((q) => q.presence.r === "p" && q.presence.n).slice(0, 8), nameOf = (q) => String(q.presence.n || "Κάποιος").slice(0, 12);
+  const last = (b) => b[b.length - 1], bookOf = (i) => G.bk[mod(i - G.st, G.pl.length)], kind = (i) => {
+    const l = last(bookOf(i));
+    return !l ? "p" : l.t === "w" ? "d" : "w";
+  };
+  const fed = /* @__PURE__ */ new Map();
+  let lastPub = "";
+  const seen = {};
+  let prev = 0;
+  $("mTv").onclick = () => goTv2();
+  $("mPh").onclick = () => goPhone2();
+  $("start").onclick = begin2;
+  $("again").onclick = begin2;
+  $("skip").onclick = (e) => {
+    e.currentTarget.blur();
+    if (G.ph === "show") next2();
+  };
+  $("mute").onclick = (e) => {
+    mute = !mute;
+    txt("mute", "Ήχος: " + (mute ? "όχι" : "ναι"));
+    e.currentTarget.blur();
+  };
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space" && G.ph === "show" && mode === "tv") {
+      e.preventDefault();
+      next2();
+    }
+  });
+  $("full").onclick = () => {
+    const r = document.documentElement;
+    (r.requestFullscreen ? r.requestFullscreen() : Promise.reject()).catch(() => {
+      $("full").hidden = true;
+    });
+  };
+  const P = { n: "", go: 0, h: 0, key: "", sent: "", src: null, st: [], use: 0, c: 0, s: 1, dt: 0 }, send = (o) => room && room.presence(o).catch(() => {
+  }), buzz = (p) => {
+    try {
+      navigator.vibrate && navigator.vibrate(p);
+    } catch (e) {
+    }
+  };
+  try {
+    $("nm").value = localStorage.getItem("tilefono-name") || "";
+  } catch (e) {
+  }
+  const host = () => peers.filter((q) => q.presence.r === "tv").sort((a, b) => num(a.presence.t0) - num(b.presence.t0))[0], myId = () => (peers.find((q) => q.sameTab) || {}).peer;
+  $("join").onclick = () => {
+    const n = $("nm").value.trim();
+    if (!n) return txt("pErr", "Γράψε ένα όνομα.");
+    if (!room) return txt("pErr", "Δεν υπάρχει σύνδεση ακόμα. Δοκίμασε σε λίγο.");
+    P.n = n;
+    $("nm").blur();
+    try {
+      localStorage.setItem("tilefono-name", n);
+    } catch (e) {
+    }
+    send({ r: "p", n, go: 0, h: 0, o: null, nd: "" });
+    phone2();
+  };
+  $("pGo").onclick = () => send({ go: ++P.go });
+  INK.forEach((c, i) => {
+    const b = el("button");
+    b.style.setProperty("--k", c);
+    b.setAttribute("aria-label", i === 1 ? "Άσπρο, σβήνει" : "Χρώμα " + (i + 1));
+    b.onclick = () => {
+      P.c = i;
+      tools();
+    };
+    $("pal").append(b);
+  });
+  const tools = () => {
+    [...$("pal").children].forEach((b, i) => b.setAttribute("aria-pressed", i === P.c));
+    document.querySelectorAll("#tl [data-s]").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.s === P.s));
+    const f = 1 - code().length / CAP;
+    txt("ink", f > 0.35 ? "" : f > 0.03 ? "Μελάνι: " + Math.round(f * 100) + "%" : "Τελείωσε το μελάνι");
+    $("undo").disabled = $("clr").disabled = !P.st.length;
+  };
+  const code = () => P.st.map((s) => s.v || "").join("|");
+  document.querySelectorAll("#tl [data-s]").forEach((b) => b.onclick = () => {
+    P.s = +b.dataset.s;
+    tools();
+  });
+  $("undo").onclick = () => {
+    P.st.pop();
+    paint2($("pad"), P.st);
+    tools();
+  };
+  $("clr").onclick = () => {
+    P.st = [];
+    paint2($("pad"), P.st);
+    tools();
+  };
+  {
+    const c = $("pad");
+    let id = null, s = null;
+    const at = (e) => {
+      const b = c.getBoundingClientRect();
+      return [Math.max(0, Math.min(GR, (e.clientX - b.left) / b.width * GR)), Math.max(0, Math.min(GR, (e.clientY - b.top) / b.height * GR))];
+    };
+    c.addEventListener("pointerdown", (e) => {
+      if (id !== null || code().length > CAP - 12) return;
+      e.preventDefault();
+      id = e.pointerId;
+      try {
+        c.setPointerCapture(id);
+      } catch (_) {
+      }
+      s = { c: P.c, s: P.s, p: [at(e)] };
+      P.st.push(s);
+      stroke2(c.getContext("2d"), s, c.width / GR);
+    });
+    c.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id) return;
+      const l = e.getCoalescedEvents ? e.getCoalescedEvents() : [e], g = c.getContext("2d"), k = c.width / GR;
+      for (const q of l.length ? l : [e]) {
+        const p = at(q), o = s.p[s.p.length - 1];
+        if (Math.hypot(p[0] - o[0], p[1] - o[1]) < 1.5) continue;
+        s.p.push(p);
+        g.strokeStyle = INK[s.c];
+        g.lineWidth = SZ[s.s] * k;
+        g.lineCap = "round";
+        g.beginPath();
+        g.moveTo(o[0] * k, o[1] * k);
+        g.lineTo(p[0] * k, p[1] * k);
+        g.stroke();
+      }
+    });
+    const up = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      s.v = enc2(s);
+      if (code().length > CAP) {
+        P.st.pop();
+        const left = CAP - code().length - 1;
+        s.v = left > 8 ? s.v.slice(0, 6 + Math.floor((left - 6) / 2) * 2) : "";
+        if (s.v) P.st.push({ ...dec2(s.v)[0], v: s.v });
+      } else s.p = dec2(s.v)[0].p;
+      paint2(c, P.st);
+      tools();
+    };
+    c.addEventListener("pointerup", up);
+    c.addEventListener("pointercancel", up);
+  }
+  $("idea").onclick = () => {
+    $("tx").value = IDEAS[Math.floor(rnd(IDEAS.length))];
+  };
+  $("done").onclick = () => submit2(false);
+  $("hb").onpointerdown = (e) => {
+    e.preventDefault();
+    P.h++;
+    buzz(15);
+    send({ h: P.h });
+  };
+  setInterval(phone2, 500);
+  tools();
+  addEventListener("contextmenu", (e) => e.preventDefault());
+  (async () => {
+    try {
+      room = await HUB.use("room");
+    } catch (e) {
+    }
+    if (!room) {
+      txt("conn", "Τα κινητά δεν συνδέονται σε αυτή την προβολή.");
+      txt("pErr", "Δεν υπάρχει σύνδεση εδώ.");
+      return;
+    }
+    txt("conn", "");
+    const gone = () => {
+      room = null;
+      txt("conn", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+      txt("pErr", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+    };
+    room.onPeers((c) => {
+      peers = c.peers;
+      if (mode === "tv") inbox2();
+      else phone2();
+    }, gone);
+    pub2();
+  })();
+  requestAnimationFrame(loop2);
+  HUB.boot(goTv2, goPhone2);
+}
+</script></body></html>

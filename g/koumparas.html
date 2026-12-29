@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Κουμπαράς</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;900&display=swap">
+<script>if(self.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};if(![].flat)Array.prototype.flat=function(){return[].concat(...this)};if(!Object.fromEntries)Object.fromEntries=e=>{const o={};for(const[k,v]of e)o[k]=v;return o};if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...a){this.textContent='';this.append(...a)};</script>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#3b0f2e;
+  --pink:#ff7fa8;
+  --sun:#ffd45e;
+  --milk:#fff6e4;
+  --mint:#0c8f78;
+  --red:#e3203c;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  background: var(--sun);
+  color: var(--ink);
+  font:
+    500 17px/1.45 Commissioner,
+    system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+h1,
+h2,
+.big {
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -.035em;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button {
+  font:
+    700 18px/1.2 Commissioner,
+    system-ui,
+    sans-serif;
+  min-height: 54px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.main {
+  background: var(--mint);
+  color: #fff;
+}
+button:disabled {
+  opacity: .5;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style></head><body>
+
+<style>
+#game {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+#cv {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#tags {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#tags div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: .15em .6em;
+  border-radius: 99px;
+  background: var(--c);
+  color: #24081c;
+  font-weight: 900;
+  font-size: clamp(13px, 2.1vmin, 24px);
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.25;
+}
+#tags div.x {
+  background: #24081c;
+  color: #fff;
+}
+#mist {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(#fff 45%, #f6e9f2);
+  opacity: 0;
+  transition: opacity .8s;
+  pointer-events: none;
+}
+#mist.on {
+  opacity: .93;
+  animation: mist 5.5s ease-in-out infinite;
+}
+@keyframes mist {
+  0%, 100% {
+    opacity: .96;
+  }
+  45% {
+    opacity: .97;
+  }
+  60% {
+    opacity: .7;
+  }
+  72% {
+    opacity: .95;
+  }
+}
+#vig {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 42%,
+      rgba(200, 0, 24, .85) 115%);
+}
+#val {
+  --k:1;
+  transform: scale(var(--k));
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(12px, env(safe-area-inset-top));
+  text-align: center;
+  color: #fff;
+  font-size: clamp(84px, 21vmin, 230px);
+  -webkit-text-stroke: .1em var(--ink);
+  paint-order: stroke fill;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-aspect-ratio: 5/4) {
+  #val {
+    right: auto;
+    left: 5vw;
+    top: 50%;
+    transform: translateY(-50%) scale(var(--k));
+    transform-origin: left center;
+    font-size: min(12.5vw, 32vh);
+  }
+}
+#msg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  text-align: center;
+  font-size: clamp(42px, 11vmin, 130px);
+  color: #fff;
+  -webkit-text-stroke: .13em var(--ink);
+  paint-order: stroke fill;
+  pointer-events: none;
+  padding: 0 16px;
+  text-wrap: balance;
+}
+#msg small {
+  display: block;
+  font-size: .4em;
+  letter-spacing: -.01em;
+  margin-top: .3em;
+}
+#msg.pop {
+  animation: pop .32s cubic-bezier(.2, 1.9, .4, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(.3);
+  }
+}
+#card {
+  position: absolute;
+  left: 50%;
+  top: max(16px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  width: min(92vw, 760px);
+  background: var(--milk);
+  border-radius: 28px;
+  padding: clamp(16px, 2.6vmin, 32px);
+  text-align: center;
+  font-size: clamp(16px, 2.5vmin, 28px);
+  pointer-events: none;
+}
+#card h2 {
+  font-size: clamp(38px, 8vmin, 92px);
+  margin: .05em 0 .15em;
+}
+#flash {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+#menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) 5vw max(22px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+#menu h1 {
+  font-size: min(14.6vw, 24vh);
+  color: var(--ink);
+}
+#go {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  background: var(--milk);
+  padding: 20px;
+  border-radius: 30px;
+  width: min(100%, 940px);
+}
+#go p {
+  flex: 1 1 300px;
+}
+#go button {
+  flex: 1 1 200px;
+}
+</style>
+<main id="game"><canvas id="cv" aria-label="Το γουρούνι και οι παίκτες"></canvas><div id="mist"></div><div id="vig"></div><div id="tags"></div>
+ <div id="val" class="big" hidden></div><div id="card" hidden><p id="k1"></p><h2 id="k2"></h2><p id="k3"></p></div><div id="msg" class="big" role="status"></div><div id="flash"></div>
+ <section id="menu"><h1>Κουμπαράς</h1><div id="go"><p>Κράτα πατημένο και τα κέρματα ανεβαίνουν. Άφησε πριν σκάσει, αλλιώς τα χάνεις.</p><button id="mSolo" class="main">Παίξε τώρα</button><button id="mTv">Είμαι η τηλεόραση</button><button id="mPh">Είμαι το κινητό</button></div></section>
+
+<style>
+#lobby,
+#end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding: 4vmin 4vw;
+}
+#lobby {
+  background: rgba(59, 15, 46, .3);
+}
+#qr {
+  background: #fff;
+  padding: 16px;
+  border-radius: 26px;
+  width: min(36vw, 52vh);
+  overflow-wrap: anywhere;
+}
+#qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sheet {
+  background: var(--milk);
+  border-radius: 30px;
+  padding: clamp(20px, 3vw, 42px);
+  max-height: 100%;
+  overflow: auto;
+  flex: 0 1 640px;
+}
+.sheet h2 {
+  font-size: clamp(40px, 8vmin, 92px);
+  margin-bottom: .2em;
+}
+#who {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+}
+#who li {
+  background: var(--c);
+  color: #24081c;
+  border-radius: 99px;
+  padding: 6px 16px;
+  font-weight: 900;
+  font-size: clamp(16px, 2.4vmin, 26px);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#end {
+  align-items: flex-start;
+  pointer-events: none;
+}
+#end .sheet {
+  pointer-events: auto;
+  text-align: center;
+}
+#end .row {
+  justify-content: center;
+  margin-top: 16px;
+}
+#mute {
+  position: absolute;
+  right: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+</style>
+ <section id="lobby" hidden><div id="qr"></div><div class="sheet"><h2>Πιάστε σχοινί</h2><p>Σκανάρετε με το κινητό. Αν είστε λίγοι, συμπληρώνουν ρομπότ.</p><ul id="who"></ul><div class="row"><button id="start" class="main">Πάμε</button><button id="full">Πλήρης οθόνη</button></div><p id="conn"></p></div></section>
+ <section id="end" hidden><div class="sheet"><h2 id="et"></h2><p id="es"></p><div class="row"><button id="again" class="main">Ρεβάνς</button></div></div></section>
+ <button id="mute" hidden>Ήχος: ναι</button>
+</main>
+
+<style>
+#phone {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--c,var(--sun));
+  color: #24081c;
+  display: flex;
+  flex-direction: column;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  touch-action: none;
+}
+#phone section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+#phone h2 {
+  font-size: 52px;
+}
+#phone input {
+  font: 700 24px Commissioner, sans-serif;
+  min-height: 64px;
+  border: 0;
+  border-radius: 20px;
+  padding: 10px 18px;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#pPlay {
+  text-align: center;
+  position: relative;
+}
+#pn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+#pb {
+  font-size: clamp(56px, 19vw, 110px);
+  text-wrap: balance;
+}
+#ps {
+  font-size: 21px;
+  font-weight: 700;
+}
+#pb.beat {
+  animation: beat var(--b,1s) infinite;
+}
+@keyframes beat {
+  0%, 60%, 100% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.14);
+  }
+  28% {
+    transform: scale(1.02);
+  }
+  38% {
+    transform: scale(1.09);
+  }
+}
+#phone.on {
+  background: #24081c;
+  color: var(--c);
+}
+#phone.bust {
+  background: var(--red);
+  color: #fff;
+}
+</style>
+<div id="phone" hidden>
+ <section id="pJoin"><h2>Πώς σε λένε;</h2><input id="nm" maxlength="12" autocomplete="off" aria-label="Το όνομά σου"><button id="join" class="main">Μπαίνω</button><p id="pErr"></p></section>
+ <section id="pWait" hidden><h2 id="wt"></h2><p id="wp"></p><button id="pGo" class="main">Πάμε</button></section>
+ <section id="pPlay" hidden><div id="pn"><span id="pn1"></span><span id="pn2"></span></div><div id="pb" class="big"></div><p id="ps"></p></section>
+</div>
+
+<script src="../lib/three.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<style>
+#menu,
+#home,
+#qr,
+#full {
+  display: none !important;
+}
+#pJoin {
+  visibility: hidden;
+}
+</style>
+<script>
+const HUB = (() => {
+  let cfg = null, last = [], cb = null, me = {}, go;
+  const ready = new Promise((r) => go = r), up = (m) => parent.postMessage({ hub: 1, ...m }, "*"), $ = (i) => document.getElementById(i);
+  addEventListener("message", (e) => {
+    const d = e.data;
+    if (e.source !== parent || !d || d.hub !== 1) return;
+    if (d.t === "init" && !cfg) {
+      cfg = d;
+      go(d);
+    } else if (d.t === "peers") {
+      last = d.peers;
+      cfg && (cfg.count = d.count);
+      cb && cb({ peers: last });
+    }
+  });
+  const room = { presence(p) {
+    Object.assign(me, p);
+    up({ t: "p", s: me });
+    return Promise.resolve();
+  }, onPeers(f) {
+    cb = f;
+    f({ peers: last });
+  } };
+  const ci = (q, d = 0) => q && q.presence && q.presence.ci >= 0 && q.presence.ci < 8 ? q.presence.ci : d;
+  up({ t: "hello" });
+  return {
+    use: async (n) => {
+      const c = await ready;
+      return n === "room" && c.mode !== "solo" ? room : null;
+    },
+    ci,
+    /* κάθε παίκτης κρατάει το χρώμα του, τα ρομπότ παίρνουν ό,τι περισσεύει */
+    fix(pl, COL, peers, mode) {
+      pl.forEach((p) => {
+        if (!p.bot) p.c = COL[mode === "solo" ? cfg.ci : ci(peers.find((q) => q.peer === p.p), COL.indexOf(p.c))];
+      });
+      pl.forEach((b) => {
+        if (b.bot && pl.some((p) => p !== b && p.c === b.c && (!p.bot || pl.indexOf(p) < pl.indexOf(b)))) b.c = COL.find((c) => !pl.some((p) => p !== b && p.c === c)) || b.c;
+      });
+    },
+    mine(p, peers, COL) {
+      return COL[p.p === "me" ? cfg.ci : ci(peers.find((q) => q.peer === p.p))];
+    },
+    my: () => cfg ? cfg.ci : 0,
+    boot(tv, ph) {
+      ready.then((c) => {
+        setTimeout(() => dispatchEvent(new Event("pointerdown")), 50);
+        if (c.mode === "solo") {
+          $("mSolo").click();
+          up({ t: "on" });
+        } else if (c.mode === "tv") {
+          tv();
+          if (c.lobby) {
+            up({ t: "on" });
+            return;
+          }
+          const t0 = Date.now(), k = setInterval(() => {
+            const n = last.filter((q) => q.presence.r === "p" && q.presence.n).length, s = $("start");
+            if (n && !s.disabled && (n >= cfg.count || Date.now() - t0 > 8e3)) {
+              clearInterval(k);
+              s.click();
+              up({ t: "on" });
+            }
+          }, 150);
+        } else {
+          ph();
+          const k = setInterval(() => {
+            if ($("pJoin").hidden) {
+              clearInterval(k);
+              up({ t: "on" });
+              return;
+            }
+            $("nm").value = c.n;
+            $("join").click();
+          }, 120);
+        }
+      });
+    }
+  };
+})();
+</script>
+<script>
+{
+  let snd2 = function(f, d = 0.1, type = "square", v = 0.08, at = 0, to = 0) {
+    if (!live()) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + d + 0.02);
+  }, noise2 = function(d, v, f) {
+    if (!live()) return;
+    const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0);
+    for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain();
+    q.type = "lowpass";
+    q.frequency.value = f;
+    g.gain.value = v;
+    s.buffer = b;
+    s.connect(q).connect(g).connect(ac.destination);
+    s.start();
+  }, humSet2 = function(f, v) {
+    if (!live()) {
+      if (hum) hum.g.gain.value = 0;
+      return;
+    }
+    if (!hum) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "triangle";
+      g.gain.value = 0;
+      o.connect(g).connect(ac.destination);
+      o.start();
+      hum = { o, g };
+    }
+    hum.o.frequency.setTargetAtTime(f, ac.currentTime, 0.05);
+    hum.g.gain.setTargetAtTime(v, ac.currentTime, 0.05);
+  }, roster2 = function(fresh) {
+    roster02(fresh);
+    HUB.fix(G.pl, COL, peers, mode);
+  }, roster02 = function(fresh) {
+    if (fresh) G.pl = [];
+    if (mode === "solo") {
+      if (fresh) G.pl = [mk("me", "Εσύ", false, 0), ...BN.slice().sort(() => Math.random() - 0.5).slice(0, 3).map((n, i) => mk("b" + i, n, true, i + 1))];
+      return;
+    }
+    const hs = humans();
+    hs.forEach((q) => {
+      if (!G.pl.some((p) => p.p === q.peer)) {
+        const b = G.pl.findIndex((p) => p.bot);
+        if (b >= 0 && G.pl.length >= 4) G.pl.splice(b, 1);
+        if (G.pl.length < 8) {
+          const used = G.pl.map((p) => p.c), i = COL.findIndex((c) => !used.includes(c));
+          G.pl.push(mk(q.peer, nameOf(q), false, i < 0 ? 0 : i));
+        }
+      }
+    });
+    if (!fresh) G.pl = G.pl.filter((p) => p.bot || hs.some((q) => q.peer === p.p));
+    let k = 0;
+    while (G.pl.length < 4) {
+      const nm = BN.find((n) => !G.pl.some((p) => p.n === n)), used = G.pl.map((p) => p.c), i = COL.findIndex((c) => !used.includes(c));
+      G.pl.push(mk("b" + Date.now() + k++, nm, true, i));
+    }
+  }, begin2 = function() {
+    roster2(true);
+    G.rd = 0;
+    const m = ["fog", "jet", "last", "first"].sort(() => Math.random() - 0.5);
+    G.seq = ["n", m[0], m[1], "n", m[2], m[3], "fin"];
+    ready2();
+  }, ready2 = function() {
+    if (G.rd) roster2(false);
+    G.md = G.seq[G.rd];
+    G.w = G.md === "n" ? G.rd ? "sea" : "vil" : G.md;
+    G.bt = 0;
+    G.pulse = 0;
+    theme();
+    G.ph = "ready";
+    G.t = 0;
+    G.cd = mode === "solo" ? 9 : 8;
+    G.c3 = 0;
+    G.last = 9;
+    G.order = 0;
+    G.trem = 0;
+    G.res = null;
+    G.pl.forEach((p) => {
+      p.st = "wait";
+      p.g = 0;
+      p.nerve = clamp(p.nerve + rnd(1.5, -1.5), 4, 14);
+      p.plan = p.nerve * rnd(1.3, 0.7);
+    });
+    const E = -Math.log(1 - Math.random());
+    G.burst = clamp((-0.02 + Math.sqrt(4e-4 + 0.022 * E)) / 0.011, 1.6, 24);
+    G.next = rnd(3, 1.5);
+    G.tell = Math.random() < 0.5;
+    ui2();
+  }, launch2 = function() {
+    G.ph = "fly";
+    G.t = 0;
+    G.pl.forEach((p) => {
+      p.st = isHold(p) ? "up" : "miss";
+      p.u = uOf(p);
+    });
+    say("Πάνω!", null, 0.9);
+    snd2(300, 0.4, "triangle", 0.15, 0, 900);
+    ui2();
+    if (!G.pl.some((p) => p.st === "up")) {
+      G.ph = "pop";
+      G.cd = 2;
+      say("Κανείς δεν κράτησε", null, 2);
+      ui2();
+    }
+  }, letgo2 = function(p) {
+    if (p.st !== "up" || G.ph !== "fly") return;
+    p.st = "out";
+    p.ord = G.order++;
+    p.g = val(G.t) * mult();
+    p.vy = 3;
+    if (G.md === "first" && p.ord === 0 && G.pl.filter((q) => q.st === "up").length) p.g = 0, p.cow = true;
+    else p.cow = false;
+    snd2(900, 0.18, "triangle", 0.12, 0, 1500);
+    const up = G.pl.filter((q) => q.st === "up");
+    if (!up.length) {
+      const c = G.order > 1;
+      if (c) p.g = Math.round(p.g * (G.md === "last" ? 3 : 1.5));
+      G.ph = "pop";
+      G.cd = 3.6;
+      const d = (G.burst - G.t) / spd(), s = d.toFixed(1).replace(".", ",");
+      say(d < 1 ? "Στο τσακ!" : "Σωθήκατε", `Θα έσκαγε σε ${s} δευτ.`, 3.4);
+      [523, 659, 784].forEach((f, i) => snd2(f, 0.25, "triangle", 0.14, i * 0.1));
+      ui2();
+    } else if (up.length === 1 && G.md !== "fog") say(up[0].p === "me" ? "Έμεινες μόνος!" : up[0].n + " μόνος!", "Αν αφήσει τώρα, παίρνει το μπόνους", 1.5);
+  }, boom2 = function() {
+    G.pl.forEach((p) => {
+      if (p.st === "up") {
+        p.st = "bust";
+        p.g = 0;
+        p.vy = rnd(10, 6);
+      }
+    });
+    G.ph = "pop";
+    G.cd = 3.4;
+    G.shake = calm ? 0 : 1.1;
+    G.popped = true;
+    G.out = G.pl.filter((p) => p.st === "bust").length;
+    const f = $("flash");
+    f.style.background = "#fff";
+    if (!calm) {
+      f.style.transition = "none";
+      f.style.opacity = 0.9;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        f.style.transition = "opacity .5s";
+        f.style.opacity = 0;
+      }));
+    }
+    noise2(0.9, 0.7, 1800);
+    snd2(120, 0.7, "sawtooth", 0.25, 0, 30);
+    for (let i = 0; i < 14; i++) snd2(rnd(3200, 1800), 0.12, "triangle", 0.05, 0.25 + i * 0.06);
+    say("ΜΠΑΜ!", G.out === 1 ? "Έχασε: " + G.pl.find((p) => p.st === "bust").n : "Έχασαν " + G.out, 3);
+    V && V.boom();
+    ui2();
+  }, tally2 = function() {
+    G.ph = "tally";
+    G.cd = 4.2;
+    G.popped = false;
+    G.pl.forEach((p) => p.sc += p.g);
+    if (G.pl.some((p) => p.g)) for (let i = 0; i < 8; i++) snd2(700 + i * 90, 0.07, "triangle", 0.09, 0.5 + i * 0.09);
+    ui2();
+  }, finish2 = function() {
+    G.ph = "end";
+    const s = G.pl.slice().sort((a, b) => b.sc - a.sc), t = s.filter((p) => p.sc === s[0].sc);
+    G.win = t.map((p) => p.p);
+    txt("et", t.length > 1 ? "Ισοπαλία!" : t[0].p === "me" ? "Κέρδισες!" : "Νικητής: " + t[0].n);
+    txt("es", s.map((p, i) => i + 1 + ". " + p.n + " " + p.sc).join(",  "));
+    [523, 659, 784, 1047, 1319].forEach((f, i) => snd2(f, 0.35, "triangle", 0.15, i * 0.12));
+    V && V.confetti();
+    ui2();
+  }, ui2 = function() {
+    const g = mode === "tv" || mode === "solo";
+    show("menu", mode === "home");
+    show("lobby", mode === "tv" && G.ph === "lobby");
+    show("end", g && G.ph === "end");
+    show("mute", g);
+    show("card", g && (G.ph === "ready" || G.ph === "tally"));
+    show("val", g && (G.ph === "fly" || G.ph === "pop" && !G.popped));
+    $("mist").classList.toggle("on", g && G.ph === "fly" && G.md === "fog");
+    if (G.ph === "ready") {
+      txt("k1", "Γύρος " + (G.rd + 1) + " από " + N + (V ? ", " + V.WD[G.w].n : ""));
+      txt("k2", MOD[G.md][0]);
+      txt("k3", MOD[G.md][1]);
+    }
+    if (G.ph === "tally") {
+      const s = G.pl.slice().sort((a, b) => b.sc - a.sc);
+      txt("k1", G.rd + 1 < N ? "Μετά τον γύρο " + (G.rd + 1) : "Τελικό σκορ");
+      txt("k2", s[0].sc ? s[0].p === "me" ? "Προηγείσαι!" : "Προηγείται: " + s[0].n : "Όλοι άφραγκοι");
+      const c = G.pl.find((p) => p.cow && p.st === "out" && G.md === "first");
+      txt("k3", c ? c.p === "me" ? "Άφησες πρώτος και δεν πήρες τίποτα." : "Πρώτος άφησε και δεν πήρε τίποτα: " + c.n : s[1] && s[0].sc ? "Διαφορά από τον δεύτερο: " + (s[0].sc - s[1].sc) : "");
+    }
+    pub2();
+  }, step2 = function(dt) {
+    G.pulse = Math.max(0, (G.pulse || 0) - dt * 2.6);
+    {
+      const f = G.ph === "fly" ? clamp(G.t / 18, 0, 1) : 0;
+      $("vig").style.opacity = (f * (0.3 + 0.7 * G.pulse)).toFixed(2);
+      const v = $("val").style;
+      v.setProperty("--k", (1 + (calm ? 0 : G.pulse * 0.09 * f + f * 0.12)).toFixed(3));
+      v.color = G.ph === "fly" && f > 0.35 ? `rgb(255,${255 - 150 * f | 0},${255 - 190 * f | 0})` : "#fff";
+    }
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 1.6);
+    if (msgT > 0) {
+      msgT -= dt;
+      if (msgT <= 0) $("msg").textContent = "";
+    }
+    if (G.ph === "ready") {
+      G.cd -= dt;
+      const hs = G.pl.filter((p) => !p.bot), all = hs.length && hs.every(isHold);
+      if (mode === "solo" ? all : all || G.cd < 0) {
+        G.c3 += dt;
+        const c = 3 - Math.floor(G.c3 / 0.8);
+        if (c !== G.last && c > 0) {
+          G.last = c;
+          say(String(c), null, 0.7);
+          snd2(440, 0.14, "square", 0.09);
+        }
+        if (G.c3 >= 2.4) launch2();
+      } else {
+        G.c3 = 0;
+        G.last = 9;
+        if (G.cd < (mode === "solo" ? 8.4 : 6) && msgT <= 0) {
+          $("msg").textContent = mode === "solo" && !touch ? "Κράτα πατημένο το κενό" : "Κρατήστε πατημένο!";
+          if (mode === "solo" && touch) $("msg").textContent = "Κράτα πατημένο!";
+        } else if (G.cd >= 6) $("msg").textContent = "";
+      }
+    } else if (G.ph === "fly") {
+      G.t += dt * spd();
+      G.next -= dt * spd();
+      G.trem = Math.max(0, G.trem - dt * 1.6);
+      const left = G.burst - G.t;
+      if (G.tell && left < 0.75) {
+        G.tell = false;
+        creak();
+        G.trem = 1;
+      } else if (G.next <= 0) {
+        G.next = rnd(4, 1.8);
+        creak();
+        G.trem = 1;
+        G.pl.forEach((p) => {
+          if (p.bot && p.st === "up" && G.t > p.plan * 0.6 && Math.random() < 0.25) p.plan = G.t + rnd(0.7, 0.25) * spd();
+        });
+      }
+      if (G.t >= G.burst) boom2();
+      else for (const p of G.pl) {
+        if (p.st !== "up") continue;
+        if (p.bot ? G.t > p.plan + (G.pl.filter((q) => q.st === "up").length === 1 ? -9 : 0) + (G.md === "first" && !G.order ? 2.5 : 0) : !isHold(p) || uOf(p) > p.u) letgo2(p);
+        if (G.ph !== "fly") break;
+      }
+      G.bt -= dt;
+      if (G.bt <= 0) {
+        const k = Math.min(G.t, 20), iv = 0.95 - 0.031 * k, ro = 55 * Math.pow(2, (V ? V.WD[G.w].r : 0) / 12);
+        G.bt = iv;
+        G.pulse = 1;
+        G.nb = (G.nb || 0) + 1;
+        snd2(62, 0.13, "sine", 0.4, 0, 40);
+        snd2(54, 0.16, "sine", 0.3, iv * 0.24, 36);
+        snd2(ro * 2 * [1, 1.06, 1, 1.5][G.nb % 4], iv * 0.5, "sawtooth", 0.02 + k * 16e-4);
+        if (k > 6) snd2(2100, 0.02, "square", 0.02, iv / 2);
+      }
+      humSet2(90 * Math.exp(0.055 * G.t), G.ph === "fly" ? 0.05 + 4e-3 * G.t : 0);
+    } else if (G.ph === "pop") {
+      G.t += G.popped ? 0 : dt * 0.6;
+      G.cd -= dt;
+      humSet2(80, 0);
+      if (G.cd <= 0) tally2();
+    } else if (G.ph === "tally") {
+      G.cd -= dt;
+      G.pl.forEach((p) => p.shown += (p.sc - p.shown) * Math.min(1, dt * 3));
+      if (G.cd <= 0) {
+        G.rd++;
+        if (G.rd >= N) finish2();
+        else ready2();
+      }
+    } else if (G.ph === "end") G.pl.forEach((p) => p.shown = p.sc);
+    if (G.ph === "fly" || G.ph === "pop") txt("val", G.md === "fog" && G.ph === "fly" ? "?" : val(Math.min(G.t, G.burst)) * mult());
+  }, inbox2 = function() {
+    if (mode !== "tv") return;
+    peers.forEach((q) => {
+      const s = q.presence;
+      if (s.r !== "p") return;
+      const o = seen[q.peer], g = num(s.g, 0);
+      seen[q.peer] = g;
+      if (o !== void 0 && g > o && (G.ph === "lobby" || G.ph === "end") && humans().length) begin2();
+    });
+    if (G.ph === "lobby") {
+      const e = $("who");
+      e.textContent = "";
+      humans().forEach((q, i) => {
+        const l = document.createElement("li");
+        l.textContent = nameOf(q);
+        l.style.setProperty("--c", COL[i]);
+        e.append(l);
+      });
+      $("start").disabled = !humans().length;
+    }
+    pub2();
+  }, pub2 = function() {
+    if (!room || mode !== "tv") return;
+    const o = { r: "tv", t0, k: G.ph === "fly" ? Math.min(9, Math.floor(G.t / 2)) : 0, ph: G.ph, rd: G.rd, md: G.md, v: G.ph === "fly" && G.md !== "fog" ? val(G.t) * mult() : 0, pl: G.pl.filter((p) => !p.bot).map((p) => ({ p: p.p, c: COL.indexOf(p.c), st: p.st, g: p.g, sc: p.sc })), w: G.ph === "end" ? G.win : null }, j = JSON.stringify(o);
+    if (j !== lastPub) {
+      lastPub = j;
+      room.presence(o).catch(() => {
+      });
+    }
+  }, scene2 = function() {
+    if (!window.THREE) return null;
+    const X = THREE, cn = $("cv");
+    let R;
+    try {
+      R = new X.WebGLRenderer({ canvas: cn, antialias: true, powerPreference: "high-performance" });
+    } catch (e) {
+      return null;
+    }
+    const small = Math.min(screen.width, screen.height) < 700;
+    R.outputEncoding = X.sRGBEncoding;
+    R.shadowMap.enabled = true;
+    R.shadowMap.type = X.PCFSoftShadowMap;
+    const sc = new X.Scene(), cam = new X.PerspectiveCamera(40, 1, 0.1, 260);
+    const SKY = [[0, "#ffd45e"], [22, "#ffae6e"], [48, "#f57f9d"], [80, "#8a55b8"], [112, "#2d1c63"], [150, "#0d0826"]].map(([y, c]) => [y, new X.Color(c)]), sky = new X.Color();
+    sc.background = sky;
+    sc.fog = new X.Fog(sky, 40, 130);
+    const hemi = new X.HemisphereLight("#fff7ea", "#d98a86", 0.66);
+    sc.add(hemi);
+    const sun = new X.DirectionalLight("#fff0d0", 0.72);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+    const q = sun.shadow.camera;
+    q.left = -11;
+    q.right = 11;
+    q.top = 11;
+    q.bottom = -11;
+    q.far = 50;
+    sun.shadow.bias = -8e-4;
+    sun.shadow.normalBias = 0.04;
+    sc.add(sun, sun.target);
+    const M = (color, o = {}) => new X.MeshStandardMaterial({ color, roughness: 0.8, ...o }), B = (c) => new X.MeshBasicMaterial({ color: c }), add = (g, m, x = 0, y = 0, z = 0, p = sc, s = true) => {
+      const e = new X.Mesh(g, m);
+      e.position.set(x, y, z);
+      e.castShadow = e.receiveShadow = s;
+      p.add(e);
+      return e;
+    }, sph = (r, a = 22, b = 16) => new X.SphereGeometry(r, a, b), cyl = (a, b, h, n = 24) => new X.CylinderGeometry(a, b, h, n), box = (a, b, c) => new X.BoxGeometry(a, b, c);
+    const I0 = sc.children.length, bl_ = () => B("#0b0713");
+    add(cyl(60, 60, 1, 64), M("#8fc96a"), 0, -0.52, 0, sc);
+    const pl = add(cyl(11, 11, 0.1, 56), M("#ecd2a0"), 0, 0, 0);
+    for (let i = 0; i < 3; i++) {
+      const r = add(new X.TorusGeometry(4 + i * 3, 0.06, 6, 60), M("#e0bf8c"), 0, 0.05, 0, sc, false);
+      r.rotation.x = Math.PI / 2;
+    }
+    const wall = [M("#fffaf0"), M("#ffe9d2"), M("#fff")], roof = M("#d9603b"), blue = M("#2a6fc0"), door = M("#7a3b22");
+    [[-13, -9, 1.2], [-8.5, -12.5, 1.6], [-3.2, -14, 1.1], [3.4, -14.5, 1.5], [9, -12, 1.2], [13.5, -8.5, 1.5], [-16.5, -3, 1], [17, -2.5, 1.1]].forEach(([x, z, h], i) => {
+      const g = new X.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = Math.atan2(-x, -z);
+      sc.add(g);
+      const H = 2.6 * h;
+      add(box(3.6, H, 3), wall[i % 3], 0, H / 2, 0, g);
+      if (i % 2) {
+        const r = add(cyl(0, 2.75, 1.3, 4), roof, 0, H + 0.65, 0, g);
+        r.rotation.y = Math.PI / 4;
+        r.scale.z = 0.9;
+      } else add(sph(1.3, 24, 12), blue, 0, H, 0, g);
+      add(box(0.75, 1.4, 0.1), door, 0, 0.7, 1.52, g);
+      for (const s of [-1, 1]) {
+        add(box(0.6, 0.7, 0.1), blue, s * 1.1, H * 0.62, 1.52, g);
+        add(box(0.75, 0.12, 0.25), M("#e0486e"), s * 1.1, H * 0.62 - 0.45, 1.6, g);
+      }
+    });
+    for (let i = 0; i < 26; i++) {
+      const a = i / 26 * TAU, r = 19 + i * 7 % 5 * 2.3, x = Math.cos(a) * r, z = Math.sin(a) * r - 3;
+      if (z > 9) continue;
+      add(cyl(0.18, 0.24, 1.4, 8), door, x, 0.7, z);
+      add(new X.ConeGeometry(0.9, 3.4 + i % 3, 10), M(i % 2 ? "#3f8f55" : "#2f7a4c"), x, 2.8 + i % 3 * 0.4, z);
+    }
+    for (let i = 0; i < 7; i++) {
+      const h = add(sph(12, 24, 12), M(i % 2 ? "#7db95f" : "#a4cf73"), -48 + i * 16, -4, -46 - i % 3 * 6, sc, false);
+      h.scale.y = 0.8 + i % 3 * 0.25;
+    }
+    const CN = 170, cl = new X.InstancedMesh(sph(1, 14, 10), new X.MeshLambertMaterial({ color: "#fff", emissive: "#ffffff", emissiveIntensity: 0.25 }), CN);
+    cl.frustumCulled = false;
+    sc.add(cl);
+    const m4 = new X.Matrix4(), qt = new X.Quaternion(), eu = new X.Euler(), v3 = new X.Vector3(), s3 = new X.Vector3(), col = new X.Color();
+    for (let i = 0, k = 0; k < CN; i++) {
+      const y = 13 + i * 2.45, s = i % 2 ? 1 : -1, x = s * rnd(17, 5.5), z = i % 5 === 0 ? 5 : -rnd(16, 3), b = rnd(1.9, 1);
+      for (let j = 0; j < 5 && k < CN; j++) {
+        m4.compose(v3.set(x + (j - 2) * b * 0.85, y + j % 2 * b * 0.35, z), qt.identity(), s3.set(b * (1.15 - Math.abs(j - 2) * 0.25), b * (0.85 - Math.abs(j - 2) * 0.15), b * 0.8));
+        cl.setMatrixAt(k++, m4);
+      }
+    }
+    const sg = new X.BufferGeometry(), sp = [];
+    for (let i = 0; i < 700; i++) sp.push(rnd(90, -90), rnd(230, 72), -rnd(90, 25));
+    sg.setAttribute("position", new X.Float32BufferAttribute(sp, 3));
+    const stars = new X.Points(sg, new X.PointsMaterial({ color: "#fff", size: 0.4, transparent: true, opacity: 0, fog: false }));
+    sc.add(stars);
+    const moon = add(sph(6, 32, 24), new X.MeshLambertMaterial({ color: "#fff3cf", emissive: "#a99668", fog: false }), 14, 122, -34, sc, false);
+    [[0.3, 0.4, 1.3], [-0.35, 0.1, 0.9], [0.05, -0.45, 1.1]].forEach(([a, b, r]) => add(sph(r, 14, 10), new X.MeshLambertMaterial({ color: "#dcc894", fog: false }), a * 5, b * 5, Math.sqrt(1 - a * a - b * b) * 4.9, moon, false).scale.z = 0.35);
+    const hb = new X.Group();
+    hb.position.set(-9, 30, -9);
+    sc.add(hb);
+    for (let i = 0; i < 8; i++) {
+      const m = add(new X.SphereGeometry(2, 6, 18, i / 8 * TAU, TAU / 8), M(i % 2 ? "#fff6e4" : "#0c8f78", { side: X.DoubleSide }), 0, 0, 0, hb, false);
+      m.scale.y = 1.15;
+    }
+    add(box(0.8, 0.6, 0.8), door, 0, -3.2, 0, hb, false);
+    const gulls = [0, 1, 2, 3].map((i) => {
+      const g = new X.Group();
+      g.position.set(6 + i * 1.6, 19 + i * 0.9, -5 - i);
+      sc.add(g);
+      add(sph(0.22, 10, 8), wall[2], 0, 0, 0, g, false).scale.x = 2;
+      g.w = [-1, 1].map((s) => {
+        const p = new X.Group();
+        g.add(p);
+        add(box(0.35, 0.05, 1), wall[2], 0, 0, s * 0.55, p, false);
+        return p;
+      });
+      return g;
+    });
+    const pn = new X.Group();
+    pn.position.set(20, 56, -12);
+    sc.add(pn);
+    {
+      const w = M("#fff"), b = add(cyl(0.7, 0.7, 6, 18), w, 0, 0, 0, pn, false);
+      b.rotation.z = Math.PI / 2;
+      add(sph(0.7), w, -3, 0, 0, pn, false).scale.x = 1.6;
+      add(box(1.4, 0.12, 8), w, 0, -0.1, 0, pn, false);
+      add(box(0.8, 1.6, 0.12), M("#e3203c"), 2.8, 0.9, 0, pn, false);
+      add(box(0.6, 0.1, 2.6), w, 2.8, 0.2, 0, pn, false);
+    }
+    const sat = new X.Group();
+    sat.position.set(-10, 98, -9);
+    sc.add(sat);
+    add(box(1.2, 1.6, 1.2), M("#ffd45e", { metalness: 0.4, roughness: 0.3 }), 0, 0, 0, sat, false);
+    for (const s of [-1, 1]) add(box(3, 1.2, 0.08), M("#2a4fc0", { roughness: 0.3 }), s * 2.3, 0, 0, sat, false);
+    const vil = new X.Group();
+    sc.children.slice(I0).forEach((o) => vil.add(o));
+    sc.add(vil);
+    const E = (color, k = 1) => new X.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: k, roughness: 0.6 }), G3 = () => {
+      const g = new X.Group();
+      g.visible = false;
+      sc.add(g);
+      return g;
+    }, ico = new X.IcosahedronGeometry(1, 0), mod = (a, n) => (a % n + n) % n, gl = (c, o) => new X.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: X.AdditiveBlending, depthWrite: false, side: X.DoubleSide, fog: false });
+    function stream(g, geo, mat, n, H, v, place, minY, fx) {
+      const m = new X.InstancedMesh(geo, mat, n);
+      m.frustumCulled = false;
+      g.add(m);
+      const it = [...Array(n)].map((_, i) => ({ o: H * (i + rnd(0.8)) / n, r: rnd(TAU), ...place(i) }));
+      return (cy0) => {
+        const b = cy0 - H / 2;
+        it.forEach((p, i) => {
+          let y = b + mod(p.o + T * v * (p.v || 1) - b, H), x = p.x, z = p.z, rx = p.rx || 0, ry = p.ry === void 0 ? p.r : p.ry, rz = p.rz || 0;
+          const s = p.s;
+          if (fx) {
+            const f = fx(p, y, i);
+            x += f.x || 0;
+            y += f.y || 0;
+            rx += f.rx || 0;
+            ry += f.ry || 0;
+            rz += f.rz || 0;
+          }
+          const k = y < minY ? 0 : 1;
+          eu.set(rx, ry, rz);
+          m4.compose(v3.set(x, y, z), qt.setFromEuler(eu), s3.set(s[0] * k, s[1] * k, s[2] * k));
+          m.setMatrixAt(i, m4);
+        });
+        m.instanceMatrix.needsUpdate = true;
+      };
+    }
+    const side = (i, a, b) => (i % 2 ? 1 : -1) * rnd(b, a), disc = (g, c, r = 60) => {
+      add(cyl(r, r, 1, 64), M(c), 0, -0.5, 0, g);
+    };
+    const fog = G3(), fogS = [];
+    {
+      disc(fog, "#23423c");
+      const bark = M("#1c1a24"), st = M("#6f8580");
+      for (let i = 0; i < 22; i++) {
+        const a = i / 22 * TAU, r = 13 + i * 5 % 4 * 2.4, x = Math.cos(a) * r, z = Math.sin(a) * r - 3;
+        if (z > 5) continue;
+        const t = add(cyl(0.12, 0.42, 5 + i % 4, 7), bark, x, 2.6, z, fog);
+        t.rotation.z = rnd(0.16, -0.16);
+        for (let k = 0; k < 4; k++) {
+          const b = add(cyl(0.03, 0.11, 2, 5), bark, x + (k % 2 ? 0.6 : -0.6), 3 + k * 0.75, z, fog);
+          b.rotation.z = (k % 2 ? -1 : 1) * 0.95;
+        }
+      }
+      for (let i = 0; i < 9; i++) {
+        const x = -8 + i * 2, z = -5.5 - i % 2 * 1.5, g = add(box(0.8, 1.1, 0.22), st, x, 0.5, z, fog);
+        g.rotation.z = rnd(0.2, -0.2);
+        const c = add(cyl(0.4, 0.4, 0.22, 18), st, x, 1.05, z, fog);
+        c.rotation.x = Math.PI / 2;
+      }
+      const h = new X.Group();
+      h.position.set(-7, 0, -12);
+      h.rotation.z = 0.05;
+      fog.add(h);
+      add(box(5, 6, 4), M("#2d2a3d"), 0, 3, 0, h);
+      const rf = add(cyl(0, 4.2, 4, 4), bark, 0, 8, 0, h);
+      rf.rotation.y = Math.PI / 4;
+      for (const [a, b] of [[-1.3, 2], [1.3, 2], [-1.3, 4.3], [1.3, 4.3]]) add(box(0.8, 1.1, 0.1), E("#c8ff5e", 1.1), a, b, 2.03, h, false);
+      add(sph(5, 30, 22), new X.MeshBasicMaterial({ color: "#d9ffc2", fog: false }), 11, 17, -32, fog, false);
+      fogS.push(stream(fog, cyl(0.5, 0.8, 16, 8), bark, 16, 70, 0, (i) => ({ x: side(i, 8, 11), z: -rnd(9, 2), s: [1, 1.1, 1], rz: rnd(0.12, -0.12) }), 10), stream(fog, cyl(0.06, 0.3, 6, 6), bark, 30, 66, 0, (i) => ({ x: side(i, 5.5, 8), z: -rnd(8, 2), s: [1, 1, 1], rz: (i % 2 ? 1 : -1) * 1.15, ry: 0 }), 12));
+      const wing = new X.BufferGeometry();
+      wing.setAttribute("position", new X.Float32BufferAttribute([0, 0, -0.25, 0, 0, 0.3, 1.1, 0.35, 0, 0, 0, -0.25, 0, 0, 0.3, -1.1, 0.35, 0], 3));
+      fogS.push(stream(fog, wing, new X.MeshBasicMaterial({ color: "#0a0a14", side: X.DoubleSide }), 46, 40, 2, (i) => ({ x: rnd(12, -12), z: rnd(3, -8), s: [0.7, 0.8, 0.7], ry: 0 }), 3, (p) => ({ x: Math.sin(T * 1.4 + p.r) * 3.4, rz: Math.sin(T * 2 + p.r) * 0.4, rx: Math.sin(T * 17 + p.r) * 0.7 })));
+    }
+    const jet = G3(), jetS = [];
+    {
+      disc(jet, "#5a5470");
+      const cc = M("#8b87a3"), rd = M("#ff4a2b");
+      add(cyl(6.5, 7, 0.3, 40), cc, 0, 0.05, 0, jet);
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * TAU;
+        add(sph(0.16, 10, 8), E("#ffd23f", 1.2), Math.cos(a) * 6.6, 0.28, Math.sin(a) * 6.6, jet, false);
+      }
+      for (const x of [-6.5, 6.5]) {
+        for (let y = 0; y < 8; y++) {
+          for (const a of [-0.8, 0.8]) for (const b of [-0.8, 0.8]) add(box(0.14, 2, 0.14), rd, x + a, 1 + y * 2, -6 + b, jet);
+          const d = add(box(0.1, 2.5, 0.1), rd, x, 1 + y * 2, -5.2, jet);
+          d.rotation.z = y % 2 ? 0.7 : -0.7;
+          add(box(1.8, 0.12, 1.8), rd, x, 2 + y * 2, -6, jet);
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        const x = [-13, -10, 10.5, 14][i], h = [7, 5, 6, 8][i];
+        add(cyl(0.9, 0.9, h, 22), M("#f5f2ff"), x, h / 2, -11, jet);
+        add(new X.ConeGeometry(0.9, 2, 22), rd, x, h + 1, -11, jet);
+        add(cyl(0.92, 0.92, 0.7, 22), rd, x, h * 0.35, -11, jet);
+      }
+      jetS.push(stream(jet, box(0.07, 5, 0.07), gl("#fff2b8", 0.75), 70, 46, -62, (i) => ({ x: side(i, 3.8, 15), z: rnd(5, -12), s: [1, rnd(1.8, 0.6), 1], ry: 0, v: rnd(1.4, 0.8) }), 0), stream(jet, new X.TorusGeometry(7.5, 0.16, 8, 60), E("#ff3fa0", 1.3), 8, 72, 0, (i) => ({ x: 0, z: -1.5, s: [1, 1, 1], rx: Math.PI / 2, ry: 0 }), 9, (p, y, i) => ({ rx: Math.sin(T + i) * 0.12 })), stream(jet, new X.TorusGeometry(8.4, 0.07, 8, 60), E("#39e6ff", 1.4), 8, 72, 0, (i) => ({ x: 0, z: -1.5, s: [1, 1, 1], rx: Math.PI / 2, ry: 0 }), 9));
+    }
+    const sea = G3(), seaS = [];
+    {
+      disc(sea, "#d9bf86");
+      const cs_ = ["#ff5f7e", "#ff9a3d", "#b26bff", "#ffd23f"];
+      for (let i = 0; i < 26; i++) {
+        const a = i / 26 * TAU, r = 8.5 + i * 3 % 5 * 1.6, x = Math.cos(a) * r, z = Math.sin(a) * r - 3;
+        if (z > 4) continue;
+        const c = M(cs_[i % 4]);
+        if (i % 3) {
+          for (let k = 0; k < 5; k++) {
+            const b = add(cyl(0.07, 0.16, 1.7, 8), c, x + (k - 2) * 0.22, 0.75, z, sea);
+            b.rotation.z = (2 - k) * 0.32;
+            add(sph(0.13, 8, 6), c, x + (k - 2) * 0.46, 1.5 - Math.abs(k - 2) * 0.13, z, sea);
+          }
+        } else {
+          const b = add(sph(0.9, 18, 12), c, x, 0.1, z, sea);
+          b.scale.y = 0.75;
+        }
+      }
+      const wd = M("#5a3a2a");
+      const w = new X.Group();
+      w.position.set(7.5, 0.4, -10);
+      w.rotation.set(0.1, -0.5, 0.28);
+      sea.add(w);
+      const hl = add(sph(2.4, 20, 12), wd, 0, 0.6, 0, w);
+      hl.scale.set(1.9, 0.8, 0.9);
+      add(cyl(0.12, 0.16, 6, 8), wd, 0.4, 4, 0, w);
+      add(box(2.6, 1.7, 0.06), M("#d8d0b8"), 0.4, 4.6, 0.1, w);
+      for (let i = 0; i < 4; i++) add(cyl(0.28, 0.28, 0.1, 16), E("#8ff0ff", 0.5), -2 + i * 1.3, 0.9, 2.1, w, false).rotation.x = Math.PI / 2;
+      seaS.push(stream(sea, sph(1, 10, 8), new X.MeshStandardMaterial({ color: "#dffbff", transparent: true, opacity: 0.5, roughness: 0.05 }), 90, 34, 4.5, (i) => {
+        const s = rnd(0.26, 0.05);
+        return { x: rnd(12, -12), z: rnd(5, -9), s: [s, s, s], v: rnd(1.4, 0.7) };
+      }, 0.3, (p) => ({ x: Math.sin(T * 3 + p.r) * 0.2 })));
+      const kelp = M("#1f8f63");
+      seaS.push(stream(sea, sph(1, 10, 8), kelp, 70, 64, 0, (i) => ({ x: side(i, 6.5, 11), z: -rnd(8, 2), s: [0.28, 1.5, 0.14], ry: 0 }), 2, (p, y) => ({ x: Math.sin(T * 1.3 + y * 0.35) * 0.6, rz: Math.cos(T * 1.3 + y * 0.35) * 0.3 })));
+      const fg = new X.ConeGeometry(0.22, 0.75, 8);
+      fg.rotateZ(Math.PI / 2);
+      const fish = (c, n, z, d) => seaS.push(stream(sea, fg, M(c), n, 30, 0, (i) => ({ x: 0, z: z + rnd(1.5, -1.5), s: [1, 1.2, 0.55], ry: 0, k: rnd(30) }), 2, (p) => ({ x: d * (mod(p.k + T * 3.2, 30) - 15), y: Math.sin(T * 2 + p.r) * 0.3, ry: d > 0 ? Math.PI : 0 })));
+      fish("#ffb52e", 26, -5, 1);
+      fish("#ff6f91", 22, -7.5, -1);
+      const jm = new X.MeshStandardMaterial({ color: "#ffb3f4", emissive: "#ff5fe0", emissiveIntensity: 0.7, transparent: true, opacity: 0.75, side: X.DoubleSide });
+      seaS.push(stream(sea, new X.SphereGeometry(0.9, 18, 10, 0, TAU, 0, Math.PI * 0.55), jm, 9, 52, 0.8, (i) => ({ x: side(i, 5.5, 9), z: -rnd(6, 1), s: [1, 1, 1] }), 8));
+    }
+    const shark = new X.Group();
+    sea.add(shark);
+    {
+      const c = M("#5d7f94", { roughness: 0.5 }), b = add(sph(1, 24, 16), c, 0, 0, 0, shark);
+      b.scale.set(2.5, 0.75, 0.75);
+      const u = add(sph(0.9, 20, 12), M("#e4eef0"), 0.15, -0.18, 0, shark, false);
+      u.scale.set(2.45, 0.62, 0.72);
+      const f = add(new X.ConeGeometry(0.55, 1.3, 4), c, -0.1, 1, 0, shark);
+      f.scale.z = 0.25;
+      f.rotation.z = 0.4;
+      const t = add(new X.ConeGeometry(0.6, 1.9, 4), c, -2.7, 0.4, 0, shark);
+      t.scale.z = 0.2;
+      t.rotation.z = 0.9;
+      for (const s of [-1, 1]) {
+        add(sph(0.1, 10, 8), bl_(), 1.6, 0.18, s * 0.52, shark, false);
+        const p = add(new X.ConeGeometry(0.35, 1.3, 4), c, 0.5, -0.35, s * 0.9, shark);
+        p.rotation.x = s * 1.9;
+        p.scale.x = 0.5;
+      }
+      for (let i = 0; i < 8; i++) add(new X.ConeGeometry(0.07, 0.2, 4), M("#fff"), 1.55 + (i >> 1) * 0.16, -0.3, (i % 2 ? 1 : -1) * (0.42 - (i >> 1) * 0.07), shark, false).rotation.x = Math.PI;
+    }
+    const volc = G3(), lastS = [], lavaM = new X.MeshBasicMaterial({ color: "#ff6a14", fog: false });
+    let lava;
+    {
+      disc(volc, "#2b1a20");
+      const rk = M("#3a242b", { flatShading: true });
+      for (let i = 0; i < 34; i++) {
+        const a = i / 34 * TAU, r = 10 + i * 7 % 5 * 1.7, x = Math.cos(a) * r, z = Math.sin(a) * r - 3;
+        if (z > 5) continue;
+        const s = rnd(2.2, 1), m = add(ico, rk, x, s * 0.4, z, volc);
+        m.scale.set(s, s * 1.7, s);
+        m.rotation.set(i, i * 2, 0);
+      }
+      for (let i = 0; i < 9; i++) {
+        const a = i / 9 * TAU + 0.2;
+        let x = Math.cos(a) * 3.8, z = Math.sin(a) * 3.8, d = a;
+        for (let k = 0; k < 7; k++) {
+          const m = add(box(1.2, 0.05, 0.24 - k * 0.02), lavaM, x, 0.03, z, volc, false);
+          d += rnd(0.7, -0.7);
+          m.rotation.y = -d;
+          x += Math.cos(d) * 1.05;
+          z += Math.sin(d) * 1.05;
+        }
+      }
+      const vc = add(cyl(3, 10, 11, 20, 1), rk, 0, 5, -27, volc, false);
+      add(cyl(2.9, 2.9, 0.2, 20), lavaM, 0, 10.55, -27, volc, false);
+      lastS.push(stream(volc, ico, rk, 90, 60, 0, (i) => {
+        const s = rnd(3.1, 1.7);
+        return { x: side(i, 8.2, 11.5), z: rnd(2, -9), s: [s, s * 1.2, s], rx: i };
+      }, 8), stream(volc, box(0.22, 3.4, 0.22), lavaM, 26, 60, 0, (i) => ({ x: side(i, 6.4, 7.3), z: -rnd(5, 1), s: [1, rnd(1.2, 0.4), 1], rz: rnd(0.5, -0.5) }), 8), stream(volc, box(0.1, 0.1, 0.1), gl("#ffb03a", 0.95), 130, 30, 6, (i) => ({ x: rnd(10, -10), z: rnd(6, -8), s: [1, 1, 1], v: rnd(1.6, 0.6) }), 0, (p) => ({ x: Math.sin(T * 2 + p.r) * 0.7, rx: T * 3 + p.r })));
+      const lg = new X.PlaneGeometry(60, 40, 46, 30);
+      lg.rotateX(-Math.PI / 2);
+      lava = new X.Mesh(lg, new X.MeshStandardMaterial({ color: "#ff5a0a", emissive: "#ff3c00", emissiveIntensity: 0.9, flatShading: true, roughness: 0.5, fog: false }));
+      volc.add(lava);
+    }
+    const first = G3(), firstS = [];
+    const bolt = new X.Group();
+    let seaP;
+    {
+      const lg = new X.PlaneGeometry(130, 90, 60, 40);
+      lg.rotateX(-Math.PI / 2);
+      seaP = new X.Mesh(lg, M("#26476b", { flatShading: true, roughness: 0.35 }));
+      seaP.position.y = -1.4;
+      first.add(seaP);
+      add(cyl(8, 10, 2, 14), M("#4d4a5c", { flatShading: true }), 0, -1.02, 0, first);
+      const lh = new X.Group();
+      lh.position.set(-6.5, 0, -7);
+      first.add(lh);
+      for (let i = 0; i < 6; i++) add(cyl(1.25 - i * 0.09, 1.34 - i * 0.09, 1.5, 24), M(i % 2 ? "#e3203c" : "#f3eee4"), 0, 0.75 + i * 1.5, 0, lh);
+      add(cyl(1, 1, 0.2, 24), M("#24202e"), 0, 9.1, 0, lh);
+      add(cyl(0.6, 0.6, 1, 18), E("#fff0a0", 1.4), 0, 9.7, 0, lh, false);
+      add(new X.ConeGeometry(0.95, 0.9, 20), M("#e3203c"), 0, 10.6, 0, lh);
+      const bm = gl("#fff3b0", 0.16);
+      lh.b = new X.Group();
+      lh.b.position.y = 9.7;
+      lh.add(lh.b);
+      for (const s of [-1, 1]) {
+        const c = new X.ConeGeometry(2.6, 24, 24, 1, true);
+        c.rotateZ(s * Math.PI / 2);
+        c.translate(s * 12, 0, 0);
+        lh.b.add(new X.Mesh(c, bm));
+      }
+      first.lh = lh;
+      firstS.push(stream(first, sph(1, 12, 9), M("#4c5068"), 110, 58, 0, (i) => {
+        const s = rnd(2.6, 1.2);
+        return { x: side(i, 6, 16), z: -rnd(13, 3), s: [s * 1.5, s * 0.8, s] };
+      }, 14), stream(first, box(0.03, 1.1, 0.03), new X.MeshBasicMaterial({ color: "#b9d3ef", transparent: true, opacity: 0.6 }), 220, 28, -34, (i) => ({ x: rnd(13, -13), z: rnd(7, -8), s: [1, 1, 1], rz: -0.22, ry: 0, v: rnd(1.2, 0.85) }), -1));
+      let x = 0, y = 0;
+      for (let i = 0; i < 9; i++) {
+        const nx = x + rnd(1.5, -1.5), ny = y - 1.9, L = Math.hypot(nx - x, 1.9), m = add(box(0.17, L + 0.1, 0.17), new X.MeshBasicMaterial({ color: "#fffbe0", fog: false }), (x + nx) / 2, (y + ny) / 2, 0, bolt, false);
+        m.rotation.z = Math.atan2(nx - x, 1.9);
+        x = nx;
+        y = ny;
+      }
+      first.add(bolt);
+      bolt.visible = false;
+    }
+    const fin = G3(), finS = [], hole = new X.Group();
+    {
+      disc(fin, "#8a86a6");
+      const cr = M("#6f6b8d");
+      for (let i = 0; i < 16; i++) {
+        const a = i * 2.4, r = 5 + i * 1.1, s = rnd(1.8, 0.7), t = add(new X.TorusGeometry(s, s * 0.18, 8, 26), cr, Math.cos(a) * r, 0.02, Math.sin(a) * r - 5, fin);
+        t.rotation.x = Math.PI / 2;
+      }
+      add(cyl(0.05, 0.05, 3, 8), M("#fff"), 6, 1.5, -4, fin);
+      add(box(1.7, 1, 0.05), M("#2a6fc0"), 6.9, 2.5, -4, fin);
+      add(box(1.7, 0.2, 0.06), M("#fff"), 6.9, 2.5, -4, fin);
+      const ea = add(sph(6, 36, 26), M("#2f7fe0", { fog: false }), -15, 11, -34, fin, false);
+      for (let i = 0; i < 9; i++) {
+        const u = rnd(1, -0.8), a = rnd(1.4, -1.4), r = Math.sqrt(1 - u * u), k = add(sph(rnd(2.2, 1), 12, 8), M("#58c26a", { fog: false }), Math.sin(a) * r * 5, u * 5, Math.cos(a) * r * 5, ea, false);
+        k.scale.setScalar(0.8);
+      }
+      const bh = new X.Mesh(sph(5, 40, 28), new X.MeshBasicMaterial({ color: "#000", fog: false }));
+      hole.add(bh);
+      [["#ffb347", 6.2, 0.9, 0.95], ["#ff5fa8", 7.8, 0.7, 0.7], ["#8f6bff", 9.3, 0.55, 0.5], ["#fff3cf", 5.5, 0.22, 1]].forEach(([c, r, t, o]) => {
+        const g = new X.TorusGeometry(r, t, 10, 80);
+        const m = new X.Mesh(g, gl(c, o));
+        m.scale.z = 0.12;
+        m.rotation.x = 1.25;
+        hole.add(m);
+      });
+      fin.add(hole);
+      finS.push(stream(fin, box(0.05, 1.6, 0.05), gl("#cfd8ff", 0.9), 150, 60, -16, (i) => {
+        const a = rnd(TAU), r = rnd(26, 8);
+        return { x: Math.cos(a) * r, z: -Math.abs(Math.sin(a) * r) - 2, s: [1, 1, 1], ry: 0, v: rnd(1.5, 0.5) };
+      }, 1), stream(fin, ico, M("#6d5a8f", { flatShading: true }), 34, 62, 0, (i) => {
+        const s = rnd(1.1, 0.3);
+        return { x: side(i, 5.5, 13), z: rnd(1, -9), s: [s, s, s] };
+      }, 9, (p) => ({ rx: T * 0.7 + p.r, ry: T * 0.5 })));
+    }
+    const WD = {
+      vil: { n: "Το χωριό", g: vil, s: [], sky: SKY, fog: [40, 130], h: ["#fff7ea", "#d98a86", 0.66], l: ["#fff0d0", 0.72], skin: "#ff86ad", mist: "#fff", ui: ["#fff6e4", "#3b0f2e"], r: 0 },
+      fog: { n: "Στοιχειωμένο δάσος", g: fog, s: fogS, sky: [[0, "#3f7a6a"], [40, "#24505a"], [120, "#101f38"]], fog: [16, 58], h: ["#b8ffd9", "#1b2a3a", 0.6], l: ["#cfffc4", 0.55], skin: "#b7a0e6", mist: "#a9cfc0", ui: ["#15302c", "#d9ffc2"], r: -2 },
+      jet: { n: "Εκτόξευση", g: jet, s: jetS, sky: [[0, "#ff7a45"], [30, "#c23a78"], [80, "#431a6e"], [140, "#0e0726"]], fog: [45, 120], h: ["#ffe0d0", "#4a2a70", 0.62], l: ["#ffd9a0", 0.75], skin: "#ff7ea0", mist: "#fff", ui: ["#2a0f45", "#ffe27a"], r: 3 },
+      sea: { n: "Βυθός", g: sea, s: seaS, sky: [[0, "#06466b"], [40, "#0b7fa3"], [110, "#3fd3d6"], [150, "#b8fff0"]], fog: [13, 48], h: ["#c4f6ff", "#0c4a6b", 0.72], l: ["#d8fff6", 0.6], skin: "#ff86ad", mist: "#fff", ui: ["#04304c", "#c4f6ff"], r: -4 },
+      last: { n: "Ηφαίστειο", g: volc, s: lastS, sky: [[0, "#4a1420"], [40, "#6b1a18"], [130, "#a32a10"]], fog: [22, 64], h: ["#ffb08a", "#ff3a00", 0.6], l: ["#ffd0a0", 0.5], skin: "#ff7a86", mist: "#fff", ui: ["#2b0b10", "#ffb347"], r: -5 },
+      first: { n: "Καταιγίδα", g: first, s: firstS, sky: [[0, "#4a5a7a"], [40, "#343a5c"], [130, "#1a1a38"]], fog: [26, 80], h: ["#b8c8f0", "#2a2f50", 0.6], l: ["#dfe8ff", 0.45], skin: "#ff9ab8", mist: "#fff", ui: ["#1c2140", "#dfe8ff"], r: -3 },
+      fin: { n: "Μαύρη τρύπα", g: fin, s: finS, sky: [[0, "#1a1140"], [60, "#2a0f45"], [150, "#07030f"]], fog: [50, 150], h: ["#e0d6ff", "#50308a", 0.62], l: ["#fff", 0.7], skin: "#ffc12b", mist: "#fff", ui: ["#120726", "#ffd45e"], r: -7 }
+    };
+    const skin = M("#ff86ad", { roughness: 0.28 }), dk = M("#e8588a", { roughness: 0.4 }), bl = B("#2b0a20"), wh = M("#fff", { roughness: 0.25 }), gold = M("#ffbe1f", { metalness: 0.08, roughness: 0.35, emissive: "#7a4a00", emissiveIntensity: 0.35 });
+    const pig = new X.Group();
+    sc.add(pig);
+    const body = add(sph(1.3, 48, 36), skin, 0, 0, 0, pig);
+    body.scale.set(1.05, 1, 1.08);
+    const face = new X.Group();
+    pig.add(face);
+    const sn = add(cyl(0.46, 0.5, 0.36, 32), dk, 0, -0.12, 1.42, face);
+    sn.rotation.x = Math.PI / 2;
+    for (const s of [-1, 1]) {
+      const n = add(sph(0.1, 12, 10), bl, s * 0.17, -0.1, 1.6, face, false);
+      n.scale.set(0.8, 1.3, 0.4);
+    }
+    const eyes = [-1, 1].map((s) => {
+      const e = new X.Group();
+      e.position.set(s * 0.5, 0.38, 1.15);
+      face.add(e);
+      add(sph(0.25), wh, 0, 0, 0, e, false);
+      const p = add(sph(0.13, 14, 12), bl, 0, 0, 0.17, e, false);
+      const br = add(box(0.42, 0.08, 0.08), dk, 0, 0.34, 0.1, e, false);
+      return { e, p, br, s };
+    });
+    for (const s of [-1, 1]) {
+      const e = add(new X.ConeGeometry(0.36, 0.62, 4), skin, s * 0.72, 1.02, 0.55, pig);
+      e.rotation.set(0.5, s * 0.5, -s * 0.45);
+      const ch = add(sph(0.2, 14, 10), M("#ff5e8e"), s * 0.92, -0.12, 1.02, face, false);
+      ch.scale.z = 0.4;
+    }
+    const legs = [];
+    for (const x of [-1, 1]) for (const z of [-1, 1]) {
+      const l = new X.Group();
+      l.position.set(x * 0.62, -0.95, z * 0.6);
+      pig.add(l);
+      add(cyl(0.27, 0.24, 0.55, 18), skin, 0, -0.18, 0, l);
+      add(cyl(0.25, 0.25, 0.14, 18), dk, 0, -0.46, 0, l);
+      legs.push([l, x, z]);
+    }
+    {
+      const c = new X.CatmullRomCurve3([...Array(16)].map((_, i) => new X.Vector3(Math.cos(i * 0.9) * 0.16, 0.1 + Math.sin(i * 0.9) * 0.16, -1.38 - i * 0.035)));
+      add(new X.TubeGeometry(c, 40, 0.05, 8), dk, 0, 0, 0, pig);
+    }
+    add(box(0.7, 0.05, 0.12), bl, 0, 1.29, 0, pig, false);
+    const co = add(cyl(0.34, 0.34, 0.07, 30), gold, 0, 1.5, 0, pig);
+    co.rotation.x = Math.PI / 2;
+    const gear = {};
+    for (const k of ["fog", "jet", "sea", "last", "first", "fin"]) {
+      gear[k] = new X.Group();
+      gear[k].visible = false;
+      pig.add(gear[k]);
+    }
+    {
+      let g = gear.fog;
+      const p = M("#2b1d4a");
+      add(cyl(0.95, 0.95, 0.07, 30), p, 0, 1.24, 0, g);
+      const c = add(new X.ConeGeometry(0.52, 1.3, 22), p, 0.05, 1.9, 0, g);
+      c.rotation.z = -0.12;
+      add(cyl(0.5, 0.54, 0.16, 24), M("#c8ff5e"), 0, 1.36, 0, g);
+      g = gear.jet;
+      for (const s of [-1, 1]) {
+        const b = new X.Group();
+        b.position.set(s * 1.38, -0.35, -0.1);
+        g.add(b);
+        add(cyl(0.3, 0.34, 1.3, 20), M("#f5f2ff"), 0, 0, 0, b);
+        add(new X.ConeGeometry(0.3, 0.55, 20), M("#ff4a2b"), 0, 0.92, 0, b);
+        add(cyl(0.34, 0.42, 0.2, 20), M("#4a4560"), 0, -0.74, 0, b);
+        const f = new X.Mesh(new X.ConeGeometry(0.3, 1.7, 16), gl("#ffb02e", 0.95));
+        f.position.y = -1.65;
+        f.rotation.x = Math.PI;
+        b.add(f);
+        (g.fl = g.fl || []).push(f);
+      }
+      add(new X.TorusGeometry(0.98, 0.08, 10, 40), M("#ff4a2b"), 0, 0.4, 0, g).rotation.x = Math.PI / 2;
+      g = gear.sea;
+      for (const s of [-1, 1]) {
+        const r = add(new X.TorusGeometry(0.42, 0.075, 10, 32), M("#ffd23f"), s * 0.5, 0.4, 1.3, g);
+        r.scale.y = 0.95;
+      }
+      add(box(0.25, 0.09, 0.09), M("#ffd23f"), 0, 0.42, 1.42, g);
+      const t = add(cyl(0.09, 0.09, 1.7, 14), M("#ff4a2b"), 1.28, 0.95, 0.55, g);
+      t.rotation.z = -0.12;
+      add(new X.TorusGeometry(0.2, 0.09, 10, 20, Math.PI), M("#ff4a2b"), 1.2, 1.8, 0.55, g);
+      g = gear.last;
+      add(sph(0.86, 28, 16), M("#ffd23f", { roughness: 0.3 }), 0, 0.98, 0, g).scale.y = 0.66;
+      add(cyl(1.02, 1.02, 0.07, 34), M("#ffd23f", { roughness: 0.3 }), 0, 0.95, 0.12, g);
+      add(cyl(0.17, 0.17, 0.14, 16), E("#fff6c0", 1.2), 0, 1.3, 0.78, g, false).rotation.x = Math.PI / 2;
+      g = gear.first;
+      add(sph(0.9, 28, 16), M("#ffcf1f", { roughness: 0.3 }), 0, 0.96, -0.05, g).scale.y = 0.62;
+      const w = add(cyl(1, 1.35, 0.32, 34, 1), M("#ffcf1f", { roughness: 0.3, side: X.DoubleSide }), 0, 0.92, -0.12, g);
+      w.rotation.x = -0.14;
+      g = gear.fin;
+      const gd = M("#fff0a0", { metalness: 0.2, roughness: 0.2, emissive: "#a86b00", emissiveIntensity: 0.4 });
+      add(cyl(0.62, 0.56, 0.36, 24, 1), new X.MeshStandardMaterial({ color: "#fff0a0", side: X.DoubleSide, roughness: 0.2, emissive: "#a86b00", emissiveIntensity: 0.4 }), 0, 1.4, 0, g);
+      for (let i = 0; i < 7; i++) {
+        const a = i / 7 * TAU;
+        add(new X.ConeGeometry(0.15, 0.44, 8), gd, Math.cos(a) * 0.58, 1.75, Math.sin(a) * 0.58, g);
+        add(sph(0.08, 10, 8), E(i % 2 ? "#ff3f7e" : "#39e6ff", 0.6), Math.cos(a) * 0.6, 1.42, Math.sin(a) * 0.6, g, false);
+      }
+    }
+    const crk = [...Array(11)].map((_, i) => {
+      const g = new X.Group(), m = B("#4a0d22");
+      let a = [-0.95, 0.95, -0.6, 0.7, -1.35, 1.35, 0.25, -0.3, 1.7, -1.7, 0][i], u = [-0.35, 0.15, 0.75, -0.5, 0.35, -0.15, 0.95, -0.75, 0.5, -0.4, -0.95][i];
+      const P2 = (a2, u2) => new X.Vector3(Math.sin(a2) * Math.cos(u2), Math.sin(u2), Math.cos(a2) * Math.cos(u2)).multiplyScalar(1.305);
+      const go = (a2, u2, d, n) => {
+        const p = [P2(a2, u2)];
+        for (let k = 0; k < n; k++) {
+          d += (k % 2 ? 1 : -1) * rnd(1.1, 0.5);
+          a2 += Math.cos(d) * 0.13;
+          u2 += Math.sin(d) * 0.13;
+          p.push(P2(a2, u2));
+        }
+        for (let k = 1; k < p.length; k++) {
+          const L = p[k].clone().sub(p[k - 1]), c = add(cyl(0.028 * (1 - k / (n + 2)), 0.03 * (1 - (k - 1) / (n + 2)), L.length() * 1.12, 5), m, 0, 0, 0, g, false);
+          c.position.copy(p[k]).add(p[k - 1]).multiplyScalar(0.5);
+          c.quaternion.setFromUnitVectors(new X.Vector3(0, 1, 0), L.normalize());
+        }
+      };
+      go(a, u, i, 7);
+      go(a, u, i + 2.4, 5);
+      g.visible = false;
+      body.add(g);
+      return g;
+    });
+    for (const k in WD) if (k !== "vil") WD[k].sky = WD[k].sky.map(([y, c]) => [y, new X.Color(c)]);
+    let wk = "", flashT = 0, nextB = 3;
+    function world(dt, at, air, cy2) {
+      const k = mode === "home" || !WD[G.w] ? "vil" : G.w, w = WD[k];
+      if (k !== wk) {
+        wk = k;
+        for (const j in WD) WD[j].g.visible = j === k;
+        for (const j in gear) gear[j].visible = j === k;
+        co.visible = !["fog", "last", "first", "fin"].includes(k);
+        hemi.color.set(w.h[0]);
+        hemi.groundColor.set(w.h[1]);
+        sun.color.set(w.l[0]);
+        sun.intensity = w.l[1];
+        sc.fog.near = w.fog[0];
+        sc.fog.far = w.fog[1];
+      }
+      w.s.forEach((f) => f(cy2));
+      hemi.intensity = w.h[2] - (k === "vil" ? clamp((cy2 - 60) / 200, 0, 0.25) : 0);
+      const pan = air ? clamp(at / 20, 0, 1) : 0;
+      if (k === "jet") gear.jet.fl.forEach((f) => {
+        const s = air ? rnd(1.5, 0.9) + at * 0.05 : 0.25;
+        f.scale.set(1, s, 1);
+        f.position.y = -0.85 - s * 0.8;
+      });
+      if (k === "sea") {
+        const a = T * (0.55 + pan * 0.8), r = 11 - pan * 5.2;
+        shark.visible = air;
+        shark.position.set(Math.cos(a) * r, Y - 4.2 + Math.sin(T * 0.9) * 1.2, Math.sin(a) * r * 0.55 - 2.2);
+        shark.rotation.y = -a - Math.PI / 2 + Math.sin(T * 6) * 0.1;
+      }
+      if (k === "last") {
+        const y = air ? Y - 14.5 + pan * 6 + Math.sin(T * 1.3) * 0.4 : -3;
+        lava.visible = air && at > 1;
+        lava.position.y = Math.max(-2, y);
+        const p = lava.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 0.7 + T * 2.2) * 0.4 + Math.cos(p.getZ(i) * 0.9 + T * 1.7) * 0.4);
+        p.needsUpdate = true;
+        hemi.intensity = 0.6 + pan * 0.35 + Math.sin(T * 5) * 0.04;
+      }
+      if (k === "first") {
+        first.lh.b.rotation.y = T * 0.9;
+        const p = seaP.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 0.35 + T * 2) * 0.55 + Math.cos(p.getZ(i) * 0.4 + T * 1.5) * 0.5);
+        p.needsUpdate = true;
+        nextB -= dt;
+        if (nextB <= 0) {
+          nextB = rnd(5, 2.6) - pan * 1.2;
+          flashT = 0.28;
+          bolt.position.set(side(Math.random() < 0.5 ? 1 : 0, 4.5, 9), cy2 + 9, -7);
+          noise2(1.4, 0.35, 420);
+        }
+        flashT -= dt;
+        bolt.visible = flashT > 0 && !calm;
+        if (flashT > 0 && !calm) hemi.intensity = 0.6 + flashT * 4;
+      }
+      if (k === "fin") {
+        hole.position.set(5.5 - pan * 2, air ? cy2 + 8 - pan * 2.4 : 13, -19 + pan * 5);
+        hole.children.forEach((m, i) => {
+          if (i) m.rotation.z = T * (1.7 - i * 0.25);
+        });
+        hole.scale.setScalar(air ? 0.75 + pan * 0.55 : 0.7);
+      }
+      return w;
+    }
+    function man(p, i) {
+      const g = new X.Group();
+      sc.add(g);
+      const c = M(p.c, { roughness: 0.5 }), o = { g, p: p.p };
+      add(new X.CylinderGeometry(0.33, 0.38, 0.5, 22), c, 0, 0.55, 0, g);
+      add(sph(0.33), c, 0, 0.8, 0, g);
+      add(sph(0.38), c, 0, 0.32, 0, g).scale.y = 0.6;
+      const f = add(sph(0.24), M("#fff6e4"), 0, 0.82, 0.17, g, false);
+      f.scale.set(1, 0.8, 0.62);
+      o.ey = [-1, 1].map((s) => add(sph(0.055, 10, 8), bl, s * 0.09, 0.85, 0.31, g, false));
+      o.mo = add(sph(0.05, 10, 8), bl, 0, 0.72, 0.31, g, false);
+      o.ar = [-1, 1].map((s) => {
+        const a = new X.Group();
+        a.position.set(s * 0.33, 0.68, 0);
+        g.add(a);
+        add(cyl(0.075, 0.075, 0.42, 10), c, 0, 0.21, 0, a);
+        add(sph(0.1, 10, 8), c, 0, 0.44, 0, a);
+        return a;
+      });
+      o.lg = [-1, 1].map((s) => {
+        const a = new X.Group();
+        a.position.set(s * 0.15, 0.22, 0);
+        g.add(a);
+        add(cyl(0.09, 0.09, 0.26, 10), c, 0, -0.1, 0, a);
+        return a;
+      });
+      const h = i % 8, H = M(["#7a3b22", "#fff", "#e3203c", "#2a4fc0", "#24081c", "#0c8f78", "#ffd45e", "#e3203c"][h]);
+      if (h % 4 === 0) {
+        add(cyl(0.42, 0.42, 0.05, 24), H, 0, 1.08, 0, g);
+        add(cyl(0.2, 0.24, 0.3, 20), H, 0, 1.22, 0, g);
+      } else if (h % 4 === 1) {
+        add(sph(0.26, 18, 10), H, 0, 1.12, 0, g).scale.y = 0.8;
+        add(cyl(0.27, 0.25, 0.16, 20), H, 0, 1.05, 0, g);
+      } else if (h % 4 === 2) {
+        add(new X.ConeGeometry(0.24, 0.55, 18), H, 0, 1.32, 0, g);
+        add(sph(0.09), wh, 0, 1.6, 0, g);
+      } else {
+        add(sph(0.31, 20, 12), H, 0, 0.94, 0, g).scale.y = 0.72;
+        add(box(0.42, 0.05, 0.3), H, 0, 1, 0.32, g);
+      }
+      o.pa = new X.Group();
+      o.pa.position.y = 2.5;
+      g.add(o.pa);
+      const cp = new X.Mesh(new X.SphereGeometry(1, 24, 10, 0, TAU, 0, Math.PI * 0.42), M(p.c, { side: X.DoubleSide }));
+      cp.scale.y = 0.8;
+      cp.castShadow = true;
+      o.pa.add(cp);
+      for (const s of [-1, 1]) {
+        const l = add(cyl(0.015, 0.015, 1.7, 5), wh, s * 0.46, -0.62, 0, o.pa, false);
+        l.rotation.z = s * 0.5;
+      }
+      o.sk = add(sph(0.26), M("#b98445"), 0.5, 0.35, 0.1, g);
+      add(cyl(0.05, 0.14, 0.16, 10), M("#b98445"), 0, 0.26, 0, o.sk);
+      o.ro = add(cyl(0.028, 0.028, 1, 6), M("#fff6e4"), 0, 0, 0, sc, false);
+      const e = document.createElement("div");
+      e.style.setProperty("--c", p.c);
+      $("tags").append(e);
+      o.tag = e;
+      return o;
+    }
+    let men = [], key = "";
+    const cs = new X.InstancedMesh(cyl(0.46, 0.46, 0.13, 26), gold, 260);
+    cs.castShadow = cs.receiveShadow = true;
+    cs.frustumCulled = false;
+    sc.add(cs);
+    const PM = 420, pi = new X.InstancedMesh(cyl(0.5, 0.5, 0.18, 14), M("#fff", { roughness: 0.35 }), PM);
+    pi.frustumCulled = false;
+    sc.add(pi);
+    pi.setColorAt(0, col);
+    let parts = [];
+    const spray = (x, y, z, n, cc, v, s) => {
+      for (let i = 0; i < n; i++) {
+        const a = rnd(TAU), u = rnd(1, -1), r = Math.sqrt(1 - u * u), k = rnd(v, v * 0.35);
+        parts.push({ x: x + Math.cos(a) * r, y: y + u, z: z + Math.sin(a) * r, vx: Math.cos(a) * r * k, vy: u * k + 3, vz: Math.sin(a) * r * k, c: cc[i % cc.length], s: rnd(s, s * 0.4), l: rnd(3.4, 2), r: rnd(6) });
+      }
+      if (parts.length > PM) parts.splice(0, parts.length - PM);
+    };
+    const yOf = (t) => t <= 0 ? 0 : 2.2 * t + 0.21 * t * t;
+    let cy = 3, cd = 16, cx = 0, Y = 0, W0 = 0, H0 = 0, ratio = Math.min(devicePixelRatio || 1, small ? 1.7 : 2), slow = 0, last = performance.now(), cut = "";
+    return {
+      WD,
+      boom() {
+        const s = pig.scale.x, pc = WD[wk].skin;
+        spray(0, pig.position.y, 0, calm ? 40 : 170, ["#ffc42e", "#ffc42e", pc], 15, 0.6 * s ** 0.4);
+        spray(0, pig.position.y, 0, calm ? 10 : 60, [pc, "#ffffff"], 11, 1);
+      },
+      confetti() {
+        for (let i = 0; i < 5; i++) spray(rnd(5, -5), rnd(7, 3), 0, calm ? 8 : 40, COL, 8, 0.35);
+      },
+      draw(dt) {
+        const w = innerWidth, h = innerHeight, now = performance.now(), ms = now - last;
+        last = now;
+        if (ms < 400) {
+          slow = slow * 0.95 + ms * 0.05;
+          if (slow > 36 && ratio > 0.75) {
+            ratio *= 0.85;
+            slow = 18;
+            W0 = 0;
+          }
+        }
+        if (w !== W0 || h !== H0) {
+          W0 = w;
+          H0 = h;
+          R.setPixelRatio(ratio);
+          R.setSize(w, h, false);
+          cam.aspect = w / h;
+          cam.updateProjectionMatrix();
+        }
+        const k = G.rd + "|" + G.pl.map((p) => p.p + p.c + p.n).join();
+        if (k !== key) {
+          const o = key.split("|")[1] === k.split("|")[1];
+          key = k;
+          if (!o) {
+            men.forEach((m) => {
+              sc.remove(m.g, m.ro);
+              m.tag.remove();
+            });
+            men = G.pl.map(man);
+          }
+        }
+        const air = G.ph === "fly" || G.ph === "pop" || mode === "home", at = mode === "home" ? 6 + Math.sin(T * 0.35) * 1.6 : G.t, n = G.pl.length, gap = clamp(9.6 / n, 1.12, 1.7), tl = Math.tan(20 * Math.PI / 180);
+        if (air) Y = yOf(at) + 3.4;
+        else Y = 2.7;
+        const infl = air ? 1 + Math.min(at, 24) * 0.062 : 1, tr = (G.trem * 0.05 + Math.max(0, at - 6) * 22e-4) * (calm ? 0 : 1);
+        const seg = air ? "air" : "gnd";
+        const snap = seg !== cut;
+        cut = seg;
+        const need = n * gap / 2 + (air ? 0.7 : 1.1), fit = need / (tl * cam.aspect), push = mode === "home" ? 0 : clamp(at, 0, 20) * 0.09, D = Math.max(air ? 11.5 + infl * 3.25 - push : G.ph === "ready" ? 11.5 : 14.5, fit + 1.5), topPad = w / h < 1 ? 1.5 : 0, ty = air ? Y - 0.95 + (mode === "home" ? w / h < 1 ? -1.5 : -0.9 : topPad) : (G.ph === "end" ? 3.8 : G.ph === "ready" ? 2.9 : 3.4) + topPad * 0.6;
+        const e = snap && !(G.ph === "fly") ? 1 : 1 - Math.exp(-(air ? 7 : 3) * dt);
+        cy += (ty - cy) * e;
+        cd += (D - cd) * (snap && G.ph !== "fly" ? 1 : 1 - Math.exp(-2.5 * dt));
+        cx = mode === "home" ? Math.sin(T * 0.3) * 0.35 : Math.sin(T * 0.4) * 0.05;
+        cam.position.set(Math.sin(cx) * cd, cy + (air ? -0.6 : 1.4), Math.cos(cx) * cd);
+        if (G.shake > 0) cam.position.x += rnd(G.shake, -G.shake) * 0.7, cam.position.y += rnd(G.shake, -G.shake) * 0.7;
+        cam.lookAt(0, cy, 0);
+        if (air && mode !== "home" && !calm) {
+          cam.rotation.z += Math.sin(T * 1.15) * (4e-3 * Math.min(at, 20) + (G.w === "first" ? 0.05 : 0));
+          cam.position.x += Math.sin(T * 38) * G.trem * 0.07;
+        }
+        const WW = world(dt, at, air, cy), SK = WW.sky;
+        let i = 0;
+        while (i < SK.length - 2 && cy > SK[i + 1][0]) i++;
+        sky.copy(SK[i][1]).lerp(SK[i + 1][1], clamp((cy - SK[i][0]) / (SK[i + 1][0] - SK[i][0]), 0, 1));
+        stars.material.opacity = clamp((cy - 62) / 40, 0, 1);
+        sun.position.set(-7, cy + 13, 10);
+        sun.target.position.set(0, cy - 1, 0);
+        sc.fog.color.copy(sky);
+        pig.visible = !G.popped;
+        const br = 1 + Math.sin(T * 6) * 0.012;
+        pig.position.set(rnd(tr, -tr) * 4 + (air ? Math.sin(T * 0.9) * (G.w === "first" ? 1 : 0.18) : 0), air ? Y : 1.45, air ? 0 : -3.2);
+        pig.scale.setScalar(infl * br * (air ? 1 : 1.12));
+        pig.rotation.set(Math.sin(T * 0.7) * 0.05, Math.sin(T * 0.5) * 0.28, rnd(tr, -tr) + Math.sin(T * 1.1) * 0.04);
+        body.scale.set(1.05 + at * 8e-3 * air, 1, 1.08);
+        skin.color.set(WW.skin).lerp(col.set("#ff2f3f"), air ? clamp((at - 4) / 22, 0, wk === "fin" ? 0.45 : 0.7) : 0);
+        dk.color.copy(skin.color).multiplyScalar(0.82);
+        const fear = air ? clamp(at / 16, 0, 1) : 0;
+        eyes.forEach((o) => {
+          o.e.scale.setScalar(1 + fear * 0.45 + G.trem * 0.2);
+          o.p.scale.setScalar(1 - fear * 0.42);
+          o.p.position.z = 0.17 + fear * 0.045;
+          o.br.rotation.z = o.s * (-0.1 - fear * 0.5);
+          o.br.position.y = 0.34 + fear * 0.05;
+          const bk = Math.sin(T * 0.9) > 0.985 && !air;
+          o.e.scale.y *= bk ? 0.1 : 1;
+        });
+        legs.forEach(([l, x, z]) => {
+          l.rotation.z = x * fear * 0.75;
+          l.rotation.x = -z * fear * 0.6 + (air ? Math.sin(T * 7 + x + z) * 0.12 : 0);
+        });
+        co.position.y = 1.5 + Math.abs(Math.sin(T * (3 + at * 0.25))) * 0.35;
+        let nc = 0;
+        const mx = Math.max(240, ...G.pl.map((p) => p.sc)), fog2 = G.md === "fog" && G.ph === "fly", lead = Math.max(1, ...G.pl.map((p) => p.sc));
+        G.pl.forEach((p, j) => {
+          const m = men[j];
+          if (!m) return;
+          const hx = (j - (n - 1) / 2) * gap;
+          m.ro.visible = false;
+          m.pa.visible = false;
+          m.sk.visible = false;
+          let y, z = 0, armA = 0.35, lab = p.n, dark = false;
+          if (air && (mode === "home" || p.st === "up" || p.st === "bust" && !G.popped)) {
+            const ty2 = Y - infl * 1.25 - 2.5 - j % 2 * 0.55, sw = Math.sin(T * 2 + j * 1.3) * (G.w === "first" ? 0.42 : 0.12) + (G.w === "first" ? Math.sin(T * 0.9 - 0.5) * 0.8 : 0);
+            p.x = hx + sw;
+            p.y = y = ty2;
+            armA = 0;
+            m.g.rotation.set(0, 0, sw * 0.9);
+            const a = new X.Vector3(hx * 0.22, Y - infl * 1.15, 0), b = new X.Vector3(p.x, y + 1.12, 0);
+            a.x += pig.position.x;
+            const d = a.clone().sub(b);
+            m.ro.visible = true;
+            m.ro.position.copy(b).addScaledVector(d, 0.5);
+            m.ro.scale.y = d.length();
+            m.ro.quaternion.setFromUnitVectors(new X.Vector3(0, 1, 0), d.normalize());
+          } else if (air && p.st === "out") {
+            p.vy += (-4.5 - 2.2 - at * 0.3 - p.vy) * Math.min(1, dt * 2);
+            p.y += (p.vy + (G.ph === "fly" ? 0 : 3.5)) * dt;
+            p.x += (hx >= 0 ? 1 : -1) * dt * 0.5;
+            y = p.y;
+            m.pa.visible = true;
+            m.sk.visible = !p.cow;
+            armA = 0;
+            m.g.rotation.set(0, 0, Math.sin(T * 3 + j) * 0.12);
+            lab = p.n + (fog2 ? "" : " +" + p.g);
+          } else if (air && p.st === "bust") {
+            p.vy -= 11 * dt;
+            p.y += p.vy * dt;
+            p.x += (hx || 0.3) * dt * 1.4;
+            y = p.y;
+            armA = -0.6 + Math.sin(T * 26 + j) * 0.5;
+            m.g.rotation.set(T * 5 + j, 0, T * 3);
+            lab = p.n + " 0";
+            dark = true;
+          } else if (air) {
+            y = -50;
+          } else {
+            const c2 = Math.min(30, Math.round(p.shown / mx * 28));
+            for (let i2 = 0; i2 < c2; i2++) {
+              m4.compose(v3.set(hx + Math.sin(i2 * 2.1 + j) * 0.035, 0.12 + i2 * 0.14, 0), qt.identity(), s3.set(1, 1, 1));
+              cs.setMatrixAt(nc++, m4);
+            }
+            y = 0.08 + c2 * 0.14;
+            const win = G.ph === "end" && G.win.includes(p.p), rd = G.ph === "ready", hd = rd && isHold(p);
+            y += win ? Math.abs(Math.sin(T * 7)) * 0.7 : 0;
+            p.x = hx;
+            p.y = y;
+            armA = win || hd ? 0 : 2.5;
+            m.g.rotation.set(0, G.ph === "tally" && p.st === "bust" ? 0 : Math.sin(T * 1.4 + j) * 0.12, G.ph === "tally" && p.st === "bust" ? 0.18 : 0);
+            lab = rd ? p.n + (hd ? " ✓" : "") : G.ph === "tally" && p.g ? p.n + " " + Math.round(p.shown) : p.n + " " + p.sc;
+            dark = G.ph === "tally" && p.st === "bust";
+          }
+          m.g.position.set(p.x, y, z);
+          m.ar.forEach((a, s) => a.rotation.z = (s ? -1 : 1) * armA + (armA ? 0 : s ? 0.2 : -0.2));
+          m.lg.forEach((l, s) => l.rotation.x = air ? Math.sin(T * 6 + j + s * 3) * 0.5 : 0);
+          const sc_ = air && (p.st === "bust" || at > 9);
+          m.mo.scale.setScalar(sc_ ? 1.9 : 1);
+          m.ey.forEach((o) => o.scale.setScalar(sc_ ? 1.5 : 1));
+          m.g.visible = y > -40;
+          v3.set(p.x, y - (air ? 0.35 : 0), 0);
+          if (!air) v3.y = y + 1.75 + j % 2 * 0.38;
+          if (air && p.st === "out") v3.y = y - 0.3;
+          v3.project(cam);
+          const vis = !fog2 && m.g.visible && mode !== "home" && G.ph !== "lobby" && v3.y > -1.05 && v3.y < 1.05;
+          m.tag.style.display = vis ? "" : "none";
+          if (vis) {
+            if (m.tag.textContent !== lab) m.tag.textContent = lab;
+            m.tag.className = dark ? "x" : "";
+            m.tag.style.transform = `translate(-50%,0) translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h}px)`;
+          }
+        });
+        cs.count = nc;
+        cs.visible = nc > 0;
+        cs.instanceMatrix.needsUpdate = true;
+        let c = 0;
+        for (let i2 = parts.length - 1; i2 >= 0; i2--) {
+          const p = parts[i2];
+          p.l -= dt;
+          if (p.l <= 0) {
+            parts.splice(i2, 1);
+            continue;
+          }
+          p.vy -= 13 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+          if (p.y < 0.1) {
+            p.y = 0.1;
+            p.vy *= -0.35;
+            p.vx *= 0.8;
+            p.vz *= 0.8;
+          }
+          const s = p.s * Math.min(1, p.l * 2);
+          eu.set(p.r + T * 5, p.r * 2, T * 4 + p.r);
+          m4.compose(v3.set(p.x, p.y, p.z), qt.setFromEuler(eu), s3.set(s, s, s));
+          pi.setMatrixAt(c, m4);
+          pi.setColorAt(c++, col.set(p.c));
+        }
+        pi.count = c;
+        pi.visible = c > 0;
+        pi.instanceMatrix.needsUpdate = true;
+        pi.instanceColor.needsUpdate = true;
+        gulls.forEach((g, i2) => {
+          g.position.x = (6 + i2 * 1.6 - T * 1.6 + 400) % 30 - 15;
+          g.w[0].rotation.x = Math.sin(T * 8 + i2) * 0.5;
+          g.w[1].rotation.x = -Math.sin(T * 8 + i2) * 0.5;
+        });
+        pn.position.x = 26 - T * 4 % 60;
+        sat.rotation.y = T * 0.4;
+        hb.position.y = 30 + Math.sin(T * 0.6) * 0.6;
+        R.render(sc, cam);
+      }
+    };
+  }, loop2 = function(t) {
+    const dt = Math.min(0.05, (t - prev) / 1e3 || 0);
+    prev = t;
+    requestAnimationFrame(loop2);
+    if (mode === "phone") return;
+    T += dt;
+    if (mode !== "home") step2(dt);
+    V && V.draw(dt);
+  }, goTv2 = function() {
+    mode = "tv";
+    G.ph = "lobby";
+    G.pl = [];
+    const u = URL_ + "#kinito", q = $("qr");
+    try {
+      const z = qrcode(0, "M");
+      z.addData(u);
+      z.make();
+      q.innerHTML = z.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (e) {
+      q.textContent = u;
+    }
+    ui2();
+    inbox2();
+    if (!room && !$("conn").textContent) txt("conn", "Σύνδεση με τα κινητά…");
+  }, goPhone2 = function() {
+    mode = "phone";
+    show("game", false);
+    show("phone", true);
+    phone2();
+  }, phone2 = function() {
+    if (mode !== "phone") return;
+    const h = host(), s = h ? h.presence : {}, me = (Array.isArray(s.pl) ? s.pl : []).find((p) => p && p.p === myId()), pl = me && ["ready", "fly", "pop", "tally"].includes(s.ph), v = !P.n ? "pJoin" : pl ? "pPlay" : "pWait";
+    if (v !== "pPlay" && pid !== null) lift();
+    ["pJoin", "pWait", "pPlay"].forEach((i) => show(i, i === v));
+    const F = $("phone");
+    F.style.setProperty("--c", me ? COL[clamp(num(me.c, 0), 0, 7)] : "var(--sun)");
+    const st = pl ? me.st : "";
+    F.className = v === "pPlay" ? st === "bust" && s.ph !== "ready" ? "bust" : P.h && (s.ph === "ready" || st === "up") ? "on" : "" : "";
+    if (st !== P.st) {
+      if (st === "bust") buzz([200, 60, 300]);
+      if (st === "out") buzz(40);
+      P.st = st;
+    }
+    if (v === "pWait") {
+      const w = Array.isArray(s.w) && s.w.includes(myId()), t = !h ? ["Ψάχνω την τηλεόραση", "Άνοιξε το ίδιο παιχνίδι στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»."] : s.ph === "end" ? [w ? "Κέρδισες!" : "Τέλος", me ? "Μάζεψες " + num(me.sc, 0) + " κέρματα." : ""] : s.ph === "lobby" ? ["Είσαι μέσα", "Κοίτα την τηλεόραση και ξεκινήστε όταν μπουν όλοι."] : ["Παίζουν ήδη", "Μπαίνεις στον επόμενο γύρο."];
+      txt("wt", t[0]);
+      txt("wp", t[1]);
+      show("pGo", !!h && (s.ph === "lobby" || s.ph === "end"));
+      txt("pGo", s.ph === "end" ? "Ρεβάνς" : "Πάμε");
+    }
+    if (v === "pPlay") {
+      txt("pn1", P.n);
+      txt("pn2", num(me.sc, 0) + " κέρματα");
+      let a, b;
+      if (s.ph === "ready") [a, b] = P.h ? ["Κράτα γερά", "Μην αφήσεις ακόμα"] : ["Κράτα πατημένο", "Όπου θες στην οθόνη"];
+      else if (st === "up") [a, b] = [s.md === "fog" ? "?" : num(s.v, 0), "Άφησε για να τα κρατήσεις"];
+      else if (st === "out") [a, b] = ["+" + num(me.g, 0), num(me.g, 0) ? "Τα έσωσες" : "Άφησες πρώτος"];
+      else if (st === "bust") [a, b] = ["ΜΠΑΜ!", "Τα έχασες"];
+      else [a, b] = ["Δεν πρόλαβες", "Στον επόμενο γύρο κράτα από την αρχή"];
+      txt("pb", a);
+      txt("ps", b);
+      P.k = s.ph === "fly" && st === "up" && P.h ? 1 + num(s.k, 0) : 0;
+      F.style.setProperty("--b", (1 - 0.062 * P.k).toFixed(2) + "s");
+      $("pb").classList.toggle("beat", P.k > 0);
+    } else P.k = 0;
+  };
+  var snd = snd2, noise = noise2, humSet = humSet2, roster = roster2, roster0 = roster02, begin = begin2, ready = ready2, launch = launch2, letgo = letgo2, boom = boom2, tally = tally2, finish = finish2, ui = ui2, step = step2, inbox = inbox2, pub = pub2, scene = scene2, loop = loop2, goTv = goTv2, goPhone = goPhone2, phone = phone2;
+  const URL_ = "";
+  const $ = (i) => document.getElementById(i), show = (e, v) => {
+    if ($(e).hidden === !!v) $(e).hidden = !v;
+  }, txt = (e, t) => {
+    t = String(t);
+    if ($(e).textContent !== t) $(e).textContent = t;
+  }, TAU = Math.PI * 2, rnd = (a = 1, b = 0) => b + Math.random() * (a - b), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, d) => typeof v === "number" && isFinite(v) ? v : d;
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, COL = ["#ffc62e", "#ff6f61", "#8fe04f", "#c08cff", "#4cc9ff", "#ff9a3d", "#ff9ed0", "#f4f7fa"];
+  let mode = "home", room = null, peers = [], T = 0, touch = matchMedia("(pointer:coarse)").matches;
+  let ac, mute = false, hum = null;
+  const wake = () => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+    } catch (e) {
+    }
+  };
+  addEventListener("pointerdown", wake);
+  addEventListener("keydown", wake);
+  const live = () => !mute && ac && ac.state === "running";
+  const creak = () => {
+    for (let i = 0; i < 6; i++) snd2(rnd(210, 120) + i * 14, 0.05, "sawtooth", 0.07, i * 0.055);
+  };
+  const N = 7, MOD = {
+    n: ["Κανονικός γύρος", "Ο τελευταίος που αφήνει παίρνει μισά παραπάνω. Αν δεν σκάσει."],
+    fog: ["Ομίχλη", "Δεν βλέπεις το ποσό, και με το ζόρι διακρίνεις ποιος κρατάει ακόμα."],
+    jet: ["Πύραυλος", "Όλα πάνε δύο φορές πιο γρήγορα."],
+    last: ["Ο τελευταίος τα τριπλασιάζει", "Οι υπόλοιποι παίρνουν μόνο όσα έπιασαν."],
+    first: ["Ο δειλός πληρώνει", "Ο πρώτος που αφήνει δεν παίρνει τίποτα."],
+    fin: ["Τελικός", "Όλα τα κέρματα μετράνε τριπλά."]
+  };
+  const G = { ph: "attract", rd: 0, md: "n", t: 0, burst: 9, pl: [], cd: 0, seq: [], shake: 0, order: 0, next: 0, trem: 0, Y: 0, out: 0 };
+  const BN = ["Φραγκίσκος", "Τσιγκούνης", "Πενταροδεκάρας", "Λεφτάς", "Ταληράκι"], hold = { me: false };
+  const val = (t) => Math.round(10 * Math.exp(0.15 * t)), mult = () => G.md === "fin" ? 3 : 1, spd = () => G.md === "jet" ? 2 : 1;
+  let msgT = 0;
+  const say = (a, b, s = 1.4) => {
+    const m = $("msg");
+    m.textContent = a;
+    if (b) {
+      const k = document.createElement("small");
+      k.textContent = b;
+      m.append(k);
+    }
+    msgT = s;
+    m.classList.remove("pop");
+    void m.offsetWidth;
+    m.classList.add("pop");
+  };
+  const mk = (p, n, bot, i) => ({ p, n, bot, c: COL[i % 8], sc: 0, shown: 0, st: "wait", g: 0, x: 0, y: 0, vy: 0, nerve: rnd(12, 5), plan: 9, u: 0 });
+  const nameOf = (q) => String(q.presence.n || "Κάποιος").slice(0, 12), humans = () => peers.filter((q) => q.presence.r === "p" && q.presence.n).slice(0, 8);
+  const theme = () => {
+    const w = V && V.WD[G.w];
+    if (!w) return;
+    const c = $("card").style;
+    c.background = w.ui[0];
+    c.color = w.ui[1];
+    $("mist").style.background = `radial-gradient(${w.mist} 40%,#6f9c90)`;
+    if (!calm && G.rd) {
+      const f = $("flash");
+      f.style.background = w.ui[0];
+      f.style.transition = "none";
+      f.style.opacity = 1;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        f.style.transition = "opacity .7s";
+        f.style.opacity = 0;
+      }));
+    }
+  };
+  const isHold = (p) => p.bot ? true : p.p === "me" ? hold.me : !!peers.find((q) => q.peer === p.p && q.presence.h === true);
+  const uOf = (p) => {
+    const q = peers.find((q2) => q2.peer === p.p);
+    return q ? num(q.presence.u, 0) : 0;
+  };
+  const seen = {}, t0 = Date.now();
+  let lastPub = "";
+  setInterval(pub2, 120);
+  let V = null;
+  let prev = 0;
+  const press = (v) => {
+    if (mode === "solo") hold.me = v;
+  };
+  $("cv").addEventListener("pointerdown", (e) => {
+    if (mode !== "solo") return;
+    touch = e.pointerType !== "mouse";
+    try {
+      $("cv").setPointerCapture(e.pointerId);
+    } catch (_) {
+    }
+    press(true);
+  });
+  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => press(false));
+  addEventListener("keydown", (e) => {
+    if (e.code === "Space" && mode === "solo" && G.ph !== "end") {
+      e.preventDefault();
+      press(true);
+    }
+  });
+  addEventListener("keyup", (e) => {
+    if (e.code === "Space") press(false);
+  });
+  addEventListener("blur", () => press(false));
+  addEventListener("contextmenu", (e) => e.preventDefault());
+  $("mSolo").onclick = (e) => {
+    mode = "solo";
+    e.currentTarget.blur();
+    begin2();
+  };
+  $("mTv").onclick = () => goTv2();
+  $("mPh").onclick = () => goPhone2();
+  $("start").onclick = begin2;
+  $("again").onclick = (e) => {
+    e.currentTarget.blur();
+    begin2();
+  };
+  $("mute").onclick = (e) => {
+    mute = !mute;
+    if (mute) humSet2(80, 0);
+    txt("mute", "Ήχος: " + (mute ? "όχι" : "ναι"));
+    e.currentTarget.blur();
+  };
+  $("full").onclick = () => {
+    const r = document.documentElement;
+    (r.requestFullscreen ? r.requestFullscreen() : Promise.reject()).catch(() => {
+      $("full").hidden = true;
+    });
+  };
+  const P = { n: "", g: 0, u: 0, h: false, st: "" }, send = (o) => room && room.presence(o).catch(() => {
+  }), buzz = (p) => {
+    try {
+      navigator.vibrate && navigator.vibrate(p);
+    } catch (e) {
+    }
+  };
+  try {
+    $("nm").value = localStorage.getItem("koumparas-name") || "";
+  } catch (e) {
+  }
+  const host = () => peers.filter((q) => q.presence.r === "tv").sort((a, b) => num(a.presence.t0, 0) - num(b.presence.t0, 0))[0], myId = () => (peers.find((q) => q.sameTab) || {}).peer;
+  $("join").onclick = () => {
+    const n = $("nm").value.trim();
+    if (!n) return txt("pErr", "Γράψε ένα όνομα.");
+    if (!room) return txt("pErr", "Δεν υπάρχει σύνδεση ακόμα. Δοκίμασε σε λίγο.");
+    P.n = n;
+    $("nm").blur();
+    try {
+      localStorage.setItem("koumparas-name", n);
+    } catch (e) {
+    }
+    send({ r: "p", n, h: false, u: 0, g: 0 });
+    phone2();
+  };
+  $("pGo").onclick = () => send({ g: ++P.g });
+  let pid = null;
+  $("phone").addEventListener("pointerdown", (e) => {
+    if ($("pPlay").hidden || pid !== null) return;
+    pid = e.pointerId;
+    try {
+      $("phone").setPointerCapture(pid);
+    } catch (_) {
+    }
+    P.h = true;
+    buzz(15);
+    send({ h: true });
+    phone2();
+  });
+  const lift = (e) => {
+    if (e && e.pointerId !== pid) return;
+    if (pid === null) return;
+    pid = null;
+    P.h = false;
+    send({ h: false, u: ++P.u });
+    phone2();
+  };
+  for (const n of ["pointerup", "pointercancel"]) $("phone").addEventListener(n, lift);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) lift();
+  });
+  let nb = 0;
+  setInterval(() => {
+    if (mode !== "phone" || !P.k) return;
+    const n = performance.now();
+    if (n < nb) return;
+    nb = n + 1e3 - 62 * P.k;
+    buzz([18 + P.k * 3, 90, 14 + P.k * 2]);
+  }, 60);
+  (async () => {
+    try {
+      room = await HUB.use("room");
+    } catch (e) {
+    }
+    if (!room) {
+      txt("conn", "Τα κινητά δεν συνδέονται σε αυτή την προβολή. Μπορείς να παίξεις μόνος από την αρχική.");
+      txt("pErr", "Δεν υπάρχει σύνδεση εδώ.");
+      return;
+    }
+    txt("conn", "");
+    const gone = () => {
+      room = null;
+      txt("conn", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+      txt("pErr", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+    };
+    room.onPeers((c) => {
+      peers = c.peers;
+      if (mode === "tv") inbox2();
+      else phone2();
+    }, gone);
+    pub2();
+  })();
+  try {
+    V = scene2();
+  } catch (e) {
+    console.warn(e);
+  }
+  if (!V) txt("msg", "Χρειάζεται browser με 3D");
+  G.pl = [0, 1, 2, 3].map((i) => mk("x" + i, BN[i], true, i));
+  requestAnimationFrame(loop2);
+  HUB.boot(goTv2, goPhone2);
+}
+</script></body></html>

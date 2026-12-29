@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Κοτόδρομος</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;900&display=swap">
+<script>if(self.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};if(![].flat)Array.prototype.flat=function(){return[].concat(...this)};if(!Object.fromEntries)Object.fromEntries=e=>{const o={};for(const[k,v]of e)o[k]=v;return o};if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...a){this.textContent='';this.append(...a)};</script>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#1d2a2e;
+  --milk:#fffaf0;
+  --red:#e5322d;
+  --yel:#ffcc1f;
+  --sky:#7fcf6b;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--ink);
+  font:
+    500 17px/1.45 Commissioner,
+    system-ui,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+h1,
+h2,
+.big {
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -.035em;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+button {
+  font:
+    700 18px/1.2 Commissioner,
+    system-ui,
+    sans-serif;
+  min-height: 54px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.main {
+  background: var(--red);
+  color: #fff;
+}
+button:disabled {
+  opacity: .5;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style></head><body>
+
+<style>
+#game {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+#cv {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+#tags {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#tags div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: .1em .55em;
+  border-radius: 6px;
+  background: var(--c);
+  color: #14202a;
+  font-weight: 900;
+  font-size: clamp(13px, 2.1vmin, 24px);
+  white-space: nowrap;
+  line-height: 1.3;
+}
+#tags div.x {
+  background: #14202a;
+  color: #fff;
+}
+#hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
+  display: grid;
+  grid-template-columns: 38% 62%;
+  text-align: center;
+  pointer-events: none;
+  font-weight: 900;
+  font-size: 20px;
+  color: #fff;
+}
+#hint span {
+  justify-self: center;
+  background: rgba(20, 32, 42, .6);
+  padding: 8px 16px;
+  border-radius: 10px;
+}
+#msg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  text-align: center;
+  font-size: clamp(44px, 12vmin, 140px);
+  color: #fff;
+  -webkit-text-stroke: .13em var(--ink);
+  paint-order: stroke fill;
+  pointer-events: none;
+  padding: 0 16px;
+  text-wrap: balance;
+}
+#msg small {
+  display: block;
+  font-size: .4em;
+  margin-top: .3em;
+}
+#msg.pop {
+  animation: pop .3s cubic-bezier(.2, 1.9, .4, 1);
+}
+@keyframes pop {
+  from {
+    transform: scale(.3);
+  }
+}
+#card {
+  position: absolute;
+  left: 50%;
+  top: max(14px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  width: min(92vw, 700px);
+  background: #0a5fae;
+  color: #fff;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 5px #0a5fae;
+  border-radius: 14px;
+  padding: clamp(12px, 2.2vmin, 26px);
+  text-align: center;
+  font-size: clamp(16px, 2.4vmin, 27px);
+  pointer-events: none;
+}
+#card h2 {
+  font-size: clamp(36px, 7.4vmin, 84px);
+  margin: .05em 0 .12em;
+}
+#menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(18px, env(safe-area-inset-top)) 5vw max(22px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+#menu h1 {
+  font-size: min(14.4vw, 22vh);
+  color: #fff;
+  -webkit-text-stroke: .11em var(--ink);
+  paint-order: stroke fill;
+}
+#go {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  background: var(--yel);
+  padding: 20px;
+  border-radius: 18px;
+  width: min(100%, 940px);
+}
+#go p {
+  flex: 1 1 300px;
+  font-weight: 700;
+}
+#go button {
+  flex: 1 1 200px;
+}
+</style>
+<main id="game"><canvas id="cv" aria-label="Ο αυτοκινητόδρομος"></canvas><div id="tags"></div>
+ <div id="hint" hidden><span>◀ Πίσω</span><span>Μπροστά ▶</span></div><div id="card" hidden><p id="k1"></p><h2 id="k2"></h2><p id="k3"></p></div><div id="msg" class="big" role="status"></div>
+ <section id="menu"><h1>Κοτόδρομος</h1><div id="go"><p>Είσαι κότα. Κράτα δεξιά για μπροστά, αριστερά για πίσω, άφησε για να σταματήσεις.</p><button id="mSolo" class="main">Παίξε τώρα</button><button id="mTv">Είμαι η τηλεόραση</button><button id="mPh">Είμαι το κινητό</button></div></section>
+
+<style>
+#lobby,
+#end {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4vw;
+  padding: 4vmin 4vw;
+  background: rgba(20, 32, 42, .4);
+}
+#qr {
+  background: #fff;
+  padding: 16px;
+  border-radius: 16px;
+  width: min(36vw, 52vh);
+  overflow-wrap: anywhere;
+}
+#qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sheet {
+  background: var(--milk);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 40px);
+  max-height: 100%;
+  overflow: auto;
+  flex: 0 1 640px;
+}
+.sheet h2 {
+  font-size: clamp(38px, 7.6vmin, 86px);
+  margin-bottom: .2em;
+}
+#who {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+}
+#who li {
+  background: var(--c);
+  color: #14202a;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-weight: 900;
+  font-size: clamp(16px, 2.4vmin, 26px);
+}
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#tb {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+#tb div {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 4.6em;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  font-size: clamp(15px, 2.3vmin, 25px);
+}
+#tb i {
+  display: block;
+  height: 1.5em;
+  border-radius: 6px;
+  background: var(--c);
+  transition: width .9s cubic-bezier(.3, 1.3, .5, 1);
+  min-width: 4px;
+}
+#tb span {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#tb b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mute {
+  position: absolute;
+  right: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+</style>
+ <section id="lobby" hidden><div id="qr"></div><div class="sheet"><h2>Μπείτε στο κοτέτσι</h2><p>Σκανάρετε με το κινητό. Αν είστε λίγοι, συμπληρώνουν ρομπότ.</p><ul id="who"></ul><div class="row"><button id="start" class="main">Πάμε</button><button id="full">Πλήρης οθόνη</button></div><p id="conn"></p></div></section>
+ <section id="end" hidden><div class="sheet"><h2 id="et"></h2><div id="tb"></div><button id="again" class="main">Ρεβάνς</button></div></section>
+ <button id="mute" hidden>Ήχος: ναι</button>
+</main>
+
+<style>
+#phone {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--c,var(--yel));
+  color: #14202a;
+  display: flex;
+  flex-direction: column;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  touch-action: none;
+}
+#phone section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+#phone h2 {
+  font-size: 50px;
+}
+#phone input {
+  font: 700 24px Commissioner, sans-serif;
+  min-height: 64px;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 18px;
+  background: #fff;
+  color: var(--ink);
+  width: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#pPlay {
+  text-align: center;
+  position: relative;
+}
+#pn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+#pb {
+  font-size: clamp(50px, 17vw, 100px);
+  text-wrap: balance;
+}
+#ps {
+  font-size: 21px;
+  font-weight: 700;
+}
+#zones {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 10px;
+}
+#zones span {
+  border-radius: 18px;
+  background: rgba(20, 32, 42, .1);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 26px;
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.1;
+  text-align: center;
+}
+#zones .a {
+  background: rgba(255, 255, 255, .7);
+}
+#pb,
+#ps {
+  position: relative;
+  pointer-events: none;
+  transform: translateY(-16vh);
+}
+.bust #zones {
+  visibility: hidden;
+}
+#phone.on {
+  box-shadow: inset 0 0 0 9px #14202a;
+}
+#phone.on #pb {
+  animation: run .28s infinite;
+}
+@keyframes run {
+  0%, 100% {
+    transform: translateY(-16vh);
+  }
+  50% {
+    transform: translateY(calc(-16vh - 10px)) rotate(-1.5deg);
+  }
+}
+#phone.bust {
+  background: #14202a;
+  color: #fff;
+}
+</style>
+<div id="phone" hidden>
+ <section id="pJoin"><h2>Πώς σε λένε;</h2><input id="nm" maxlength="12" autocomplete="off" aria-label="Το όνομά σου"><button id="join" class="main">Μπαίνω</button><p id="pErr"></p></section>
+ <section id="pWait" hidden><h2 id="wt"></h2><p id="wp"></p><button id="pGo" class="main">Πάμε</button></section>
+ <section id="pPlay" hidden><div id="pn"><span id="pn1"></span><span id="pn2"></span></div><div id="zones"><span id="z1">◀<br>Πίσω</span><span id="z2">Μπροστά ▶</span></div><div id="pb" class="big"></div><p id="ps"></p></section>
+</div>
+
+<script src="../lib/three.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<style>
+#menu,
+#home,
+#qr,
+#full {
+  display: none !important;
+}
+#pJoin {
+  visibility: hidden;
+}
+</style>
+<script>
+const HUB = (() => {
+  let cfg = null, last = [], cb = null, me = {}, go;
+  const ready = new Promise((r) => go = r), up = (m) => parent.postMessage({ hub: 1, ...m }, "*"), $ = (i) => document.getElementById(i);
+  addEventListener("message", (e) => {
+    const d = e.data;
+    if (e.source !== parent || !d || d.hub !== 1) return;
+    if (d.t === "init" && !cfg) {
+      cfg = d;
+      go(d);
+    } else if (d.t === "peers") {
+      last = d.peers;
+      cfg && (cfg.count = d.count);
+      cb && cb({ peers: last });
+    }
+  });
+  const room = { presence(p) {
+    Object.assign(me, p);
+    up({ t: "p", s: me });
+    return Promise.resolve();
+  }, onPeers(f) {
+    cb = f;
+    f({ peers: last });
+  } };
+  const ci = (q, d = 0) => q && q.presence && q.presence.ci >= 0 && q.presence.ci < 8 ? q.presence.ci : d;
+  up({ t: "hello" });
+  return {
+    use: async (n) => {
+      const c = await ready;
+      return n === "room" && c.mode !== "solo" ? room : null;
+    },
+    ci,
+    /* κάθε παίκτης κρατάει το χρώμα του, τα ρομπότ παίρνουν ό,τι περισσεύει */
+    fix(pl, COL, peers, mode) {
+      pl.forEach((p) => {
+        if (!p.bot) p.c = COL[mode === "solo" ? cfg.ci : ci(peers.find((q) => q.peer === p.p), COL.indexOf(p.c))];
+      });
+      pl.forEach((b) => {
+        if (b.bot && pl.some((p) => p !== b && p.c === b.c && (!p.bot || pl.indexOf(p) < pl.indexOf(b)))) b.c = COL.find((c) => !pl.some((p) => p !== b && p.c === c)) || b.c;
+      });
+    },
+    mine(p, peers, COL) {
+      return COL[p.p === "me" ? cfg.ci : ci(peers.find((q) => q.peer === p.p))];
+    },
+    my: () => cfg ? cfg.ci : 0,
+    boot(tv, ph) {
+      ready.then((c) => {
+        setTimeout(() => dispatchEvent(new Event("pointerdown")), 50);
+        if (c.mode === "solo") {
+          $("mSolo").click();
+          up({ t: "on" });
+        } else if (c.mode === "tv") {
+          tv();
+          if (c.lobby) {
+            up({ t: "on" });
+            return;
+          }
+          const t0 = Date.now(), k = setInterval(() => {
+            const n = last.filter((q) => q.presence.r === "p" && q.presence.n).length, s = $("start");
+            if (n && !s.disabled && (n >= cfg.count || Date.now() - t0 > 8e3)) {
+              clearInterval(k);
+              s.click();
+              up({ t: "on" });
+            }
+          }, 150);
+        } else {
+          ph();
+          const k = setInterval(() => {
+            if ($("pJoin").hidden) {
+              clearInterval(k);
+              up({ t: "on" });
+              return;
+            }
+            $("nm").value = c.n;
+            $("join").click();
+          }, 120);
+        }
+      });
+    }
+  };
+})();
+</script>
+<script>
+{
+  let snd2 = function(f, d = 0.1, type = "square", v = 0.08, at = 0, to = 0) {
+    if (!live()) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = at > 1 ? at : ac.currentTime + at;
+    o.type = type;
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + d + 0.02);
+  }, traffic2 = function(rd) {
+    const R = RD[rd];
+    G.w = R.w;
+    G.lanes = LX.map((x, i) => {
+      const dir = (i < 3 ? i % 2 : i < 7 ? (i + 1) % 2 : i % 2) ? 1 : -1;
+      if (R.w === "rail" && i > 2 && i < 7) {
+        const L = rnd(165, 125);
+        return { x, dir, v: 23, L, cars: [{ k: "train", z: rnd(L / 2, -L / 2), c: PAINT[i - 3] }], rail: true };
+      }
+      const v = rnd(R.v[1], R.v[0]), cars = [];
+      let z = 0;
+      while (z < 46) {
+        const k = R.k[Math.floor(Math.random() * R.k.length)], l = LEN[k];
+        z += l / 2;
+        cars.push({ k, z, c: k === "plow" ? "#ffffff" : PAINT[Math.floor(Math.random() * PAINT.length)] });
+        z += l / 2 + 3 + v * rnd(2.7, 1.15);
+      }
+      cars.forEach((c) => c.z -= z / 2);
+      return { x, dir, v, L: z, cars };
+    });
+  }, roster2 = function(fresh) {
+    roster02(fresh);
+    HUB.fix(G.pl, COL, peers, mode);
+  }, roster02 = function(fresh) {
+    if (fresh) G.pl = [];
+    if (mode === "solo") {
+      if (fresh) G.pl = [mk("me", "Εσύ", false, 0), ...BN.slice().sort(() => Math.random() - 0.5).slice(0, 4).map((n, i) => mk("b" + i, n, true, i + 1))];
+    } else {
+      const hs = humans(), free = () => COL.findIndex((c) => !G.pl.some((p) => p.c === c));
+      hs.forEach((q) => {
+        if (!G.pl.some((p) => p.p === q.peer)) {
+          const b = G.pl.findIndex((p) => p.bot);
+          if (b >= 0 && G.pl.length >= 4) G.pl.splice(b, 1);
+          if (G.pl.length < 8) G.pl.push(mk(q.peer, nameOf(q), false, Math.max(0, free())));
+        }
+      });
+      if (!fresh) G.pl = G.pl.filter((p) => p.bot || hs.some((q) => q.peer === p.p));
+      let k = 0;
+      while (G.pl.length < 4) G.pl.push(mk("b" + Date.now() + k++, BN.find((n) => !G.pl.some((p) => p.n === n)), true, free()));
+    }
+  }, place2 = function() {
+    const n = G.pl.length, gap = clamp(11.6 / n, 1.4, 2.5);
+    G.pl.forEach((p, i) => {
+      Object.assign(p, { x: START, v: 0, st: "run", t: 0, ck: 0, pos: 0, g: 0, hit: 0, nm: 0, cb: 0, far: -99, face: 1, risk: null, inv: 0, go: false, nerve: rnd(0.12, -0.05), z: (i - (n - 1) / 2) * gap + 0.6 });
+    });
+  }, begin2 = function() {
+    G.rd = 0;
+    roster2(true);
+    ready2();
+  }, ready2 = function() {
+    if (G.rd) roster2(false);
+    place2();
+    traffic2(G.rd);
+    G.ph = "ready";
+    G.cd = G.rd ? 4.2 : mode === "solo" ? 4.6 : 6;
+    G.last = 9;
+    G.time = 0;
+    G.first = 0;
+    G.done = 0;
+    G.rec = "";
+    ui2();
+  }, brain2 = function(p) {
+    const S = 0.2, N = 12, v = RUN * (p.bot ? 0.84 : 1) * (G.w === "snow" ? 0.95 : 1), m = Math.max(0, p.nerve), ok = {}, hit = (x, t) => {
+      for (const L of G.lanes) {
+        if (Math.abs(L.x - x) > 1.2) continue;
+        for (const c of L.cars) {
+          const z = mod(c.z + L.dir * L.v * t + L.L / 2, L.L) - L.L / 2;
+          if (Math.abs(z - p.z) < LEN[c.k] / 2 + 0.12 + m * L.v) return true;
+        }
+      }
+      return false;
+    };
+    const free = (n, k, g2) => {
+      for (const f of [0.25, 0.5, 0.75, 1]) if (hit(p.x + v * S * (k + (g2 ? f : 0)), S * (n + f))) return false;
+      return true;
+    };
+    const best = (n, k) => {
+      const q = n + "_" + k;
+      if (ok[q] !== void 0) return ok[q];
+      if (n === N) return ok[q] = k;
+      let b = -9;
+      if (free(n, k, 1)) b = Math.max(b, best(n + 1, k + 1));
+      if (b < N - n + k && free(n, k, 0)) b = Math.max(b, best(n + 1, k));
+      if (b < 0) b = n - 20;
+      return ok[q] = b;
+    };
+    const g = free(0, 0, 1) ? best(1, 1) : -30, w = free(0, 0, 0) ? best(1, 0) : -30;
+    return g >= w;
+  }, step2 = function(dt) {
+    if (msgT > 0) {
+      msgT -= dt;
+      if (msgT <= 0) $("msg").textContent = "";
+    }
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 2);
+    for (const l of G.lanes) for (const c of l.cars) {
+      c.z += l.dir * l.v * dt;
+      if (c.z > l.L / 2) c.z -= l.L;
+      if (c.z < -l.L / 2) c.z += l.L;
+    }
+    for (const l of G.lanes) if (l.rail) {
+      const c = l.cars[0], d = mod(-l.dir * c.z - 7.5 + l.L / 2, l.L) - l.L / 2;
+      const was = l.warn;
+      l.warn = d > -24 && d < l.v * 1.9;
+      if (l.warn && !was && G.ph === "race") for (let i = 0; i < 6; i++) snd2(i % 2 ? 760 : 980, 0.09, "triangle", 0.05, i * 0.13);
+    }
+    if (G.ph === "ready") {
+      G.cd -= dt;
+      const c = Math.ceil(G.cd);
+      if (c <= 3 && c > 0 && c !== G.last) {
+        G.last = c;
+        say(String(c), null, 0.8);
+        snd2(440, 0.14, "square", 0.09);
+      }
+      if (G.cd <= 0) {
+        G.ph = "race";
+        say("Τρέξτε!", null, 0.8);
+        snd2(880, 0.3, "square", 0.1);
+        cluck();
+        ui2();
+      }
+    }
+    const racing = G.ph === "race" || G.ph === "attract";
+    if (racing) {
+      G.time += dt;
+      if (Math.random() < dt * 0.35 && G.ph === "race") honk();
+    }
+    for (const p of G.pl) {
+      if (p.st === "dead") {
+        p.t -= dt;
+        if (p.t <= 0 && (racing || G.ph === "done")) {
+          p.st = "run";
+          p.x = p.back;
+          p.v = 0;
+          p.pop = 0.35;
+          p.inv = 1.3;
+          G.ev.push(["egg", p.x, p.z, p.c]);
+          if (G.ph === "race") cluck(1.2);
+        }
+        continue;
+      }
+      p.pop = Math.max(0, (p.pop || 0) - dt);
+      let go = 0;
+      if (p.st === "run" && racing) {
+        if (p.bot) {
+          p.think -= dt;
+          if (p.think <= 0) {
+            p.go = brain2(p);
+            if (Math.random() < (p.slop || 0)) p.go = !p.go;
+            p.think = p.go ? rnd(0.2, 0.1) : rnd(0.34, 0.12);
+            if (Math.random() < 0.02) p.nerve = rnd(0.16, -0.09);
+          }
+          go = p.go ? 1 : 0;
+        } else go = isHold(p);
+      }
+      if (p.st === "in") go = p.x < p.end ? 1 : 0;
+      if (go && !p.h && p.p === "me") cluck();
+      p.h = go;
+      p.v += (go * RUN * (go < 0 ? 0.9 : 1) * (p.bot ? 0.84 : 1) * (1 + Math.min(5, p.cb || 0) * 0.13) - p.v) * (1 - Math.exp(-(G.w === "snow" && p.st === "run" ? go ? 9 : 7.5 : 20) * dt));
+      p.x = Math.max(START - 0.6, p.x + p.v * dt);
+      p.run += Math.abs(p.v) * dt;
+      if (go) p.face = go;
+      if (p.st !== "run") continue;
+      SAFE.forEach((s, i) => {
+        if (p.x > s - 0.55 && i > p.ck) {
+          p.ck = i;
+          if (G.ph === "race" && !p.bot) snd2(900, 0.12, "triangle", 0.08, 0, 1300);
+        }
+      });
+      p.inv = Math.max(0, (p.inv || 0) - dt);
+      if (racing && !p.inv) {
+        if (p.risk) {
+          if (Math.abs(p.risk.x - p.x) > 1.2) {
+            const fw = p.x > p.risk.x && p.risk.x > p.far;
+            if (fw) p.far = p.risk.x;
+            p.risk = null;
+            if (fw) {
+              p.cb++;
+              p.nm = Math.min(5, p.nm + 1);
+              G.pop.push({ x: p.x, z: p.z, t: p.cb > 1 ? "Παρά τρίχα x" + p.cb : "Παρά τρίχα!", c: p.c, l: 0.9 });
+              if (G.ph === "race") {
+                snd2(420 + p.cb * 130, 0.16, "triangle", 0.11, 0, 1e3 + p.cb * 220);
+                if (!p.bot) snd2(1500 + p.cb * 150, 0.1, "square", 0.04, 0.08);
+              }
+            }
+          }
+        } else for (const l of G.lanes) if (p.x > l.x && p.x - l.x < 1.2) for (const c of l.cars) {
+          const g = (p.z - c.z) * l.dir - LEN[c.k] / 2 - 0.1;
+          if (g > 0 && g < l.v * 0.34) p.risk = l;
+        }
+        if (ISL.some((i) => Math.abs(i - p.x) < 0.35) && Math.abs(p.v) < 0.4) p.cb = 0;
+      }
+      if (racing && !p.inv) for (const l of G.lanes) {
+        if (Math.abs(l.x - p.x) > 1.3) continue;
+        for (const c of l.cars) if (Math.abs(p.x - l.x) < 1.16 && Math.abs(c.z - p.z) < LEN[c.k] / 2 + 0.1) {
+          p.st = "dead";
+          p.t = 2;
+          p.back = l.x - 1.2;
+          p.cb = 0;
+          p.risk = null;
+          p.hit++;
+          p.v = 0;
+          p.push = l.dir;
+          G.ev.push(["hit", p.x, p.z, p.c]);
+          if (G.ph === "race") {
+            squash();
+            G.shake = calm ? 0 : 0.35;
+          }
+          break;
+        }
+        if (p.st === "dead") break;
+      }
+      if (p.st === "run" && p.x >= FIN) {
+        if (G.ph === "attract") {
+          p.x = START;
+          p.ck = 0;
+          continue;
+        }
+        p.st = "in";
+        p.end = FIN + 1.1;
+        p.pos = ++G.done;
+        p.g = (PTS[p.pos - 1] + p.nm) * (G.rd === 4 ? 2 : 1);
+        p.tm = G.time;
+        if (p.p === "me") record2(p);
+        G.ev.push(["fin", p.x, p.z, p.c]);
+        snd2(660, 0.12, "triangle", 0.12);
+        snd2(990, 0.25, "triangle", 0.12, 0.1);
+        if (p.pos === 1) {
+          G.first = G.time;
+          say(p.p === "me" ? "Πέρασες πρώτος!" : "Πρώτη: " + p.n, G.rec || "Οι υπόλοιποι έχουν 10 δευτερόλεπτα", 1.8);
+        }
+      }
+    }
+    if (G.ph === "race") {
+      const left = G.first ? 10 - (G.time - G.first) : 75 - G.time;
+      if (G.first && left <= 5) {
+        const c = Math.ceil(left);
+        if (c > 0 && c !== G.last) {
+          G.last = c;
+          say(String(c), null, 0.7);
+          snd2(700, 0.1, "square", 0.08);
+        }
+      }
+      if (G.done === G.pl.length || left <= 0 || G.first && mode === "solo" && G.pl[0].st === "in" && G.time - G.first > 10) {
+        G.ph = "done";
+        G.cd = 2.2;
+        const o = G.pl.filter((p) => !p.pos).sort((a, b) => b.x - a.x);
+        if (o.length) say("Τέλος χρόνου", null, 1.6);
+        ui2();
+      }
+    } else if (G.ph === "done") {
+      G.cd -= dt;
+      if (G.cd <= 0) tally2();
+    } else if (G.ph === "tally") {
+      G.cd -= dt;
+      if (G.cd <= 0) {
+        G.rd++;
+        ready2();
+      }
+    }
+  }, record2 = function(p) {
+    const k = G.w, o = REC[k], s = (v) => v.toFixed(1).replace(".", ",");
+    if (!o || p.tm < o) {
+      REC[k] = p.tm;
+      try {
+        localStorage.setItem("kotodromos-rec", JSON.stringify(REC));
+      } catch (e) {
+      }
+      G.rec = o ? "Νέο ρεκόρ, " + s(p.tm) + " δευτ." : "Χρόνος " + s(p.tm) + " δευτ.";
+    } else G.rec = "Χρόνος " + s(p.tm) + ", ρεκόρ " + s(o);
+    if (p.pos > 1) say(p.pos + "η θέση", G.rec, 1.8);
+  }, board2 = function(old) {
+    const e = $("tb");
+    e.textContent = "";
+    const s = G.pl.slice().sort((a, b) => b.sc - a.sc), m = Math.max(10, s[0].sc);
+    s.forEach((p) => {
+      const d = document.createElement("div");
+      d.style.setProperty("--c", p.c === "#ffffff" ? "#c9d3d8" : p.c);
+      const b = document.createElement("b"), i = document.createElement("i"), t = document.createElement("span");
+      b.textContent = p.n;
+      t.textContent = p.sc + (old && p.g ? " (+" + p.g + ")" : "");
+      i.style.width = (p.sc - p.g) / m * 100 + "%";
+      d.append(b, i, t);
+      e.append(d);
+      requestAnimationFrame(() => requestAnimationFrame(() => i.style.width = p.sc / m * 100 + "%"));
+    });
+    return s;
+  }, tally2 = function() {
+    G.pl.forEach((p) => p.sc += p.g);
+    const s = board2(true);
+    if (G.rd >= RD.length - 1) {
+      G.ph = "end";
+      const w = s.filter((p) => p.sc === s[0].sc);
+      G.win = w.map((p) => p.p);
+      txt("et", w.length > 1 ? "Ισοπαλία!" : w[0].p === "me" ? "Κέρδισες!" : "Νικήτρια κότα: " + w[0].n);
+      [523, 659, 784, 1047, 1319].forEach((f, i) => snd2(f, 0.35, "triangle", 0.15, i * 0.12));
+    } else {
+      G.ph = "tally";
+      G.cd = mode === "solo" ? 2.8 : 3.8;
+      const h = G.pl.slice().sort((a, b) => b.hit - a.hit)[0];
+      txt("et", h.hit > 1 ? h.n + (h.p === "me" ? ": σε πάτησαν " : ": πατήθηκε ") + h.hit + " φορές" : "Προηγείται: " + s[0].n);
+    }
+    ui2();
+  }, ui2 = function() {
+    const g = mode === "tv" || mode === "solo";
+    show("menu", mode === "home");
+    show("lobby", mode === "tv" && G.ph === "lobby");
+    show("end", g && (G.ph === "end" || G.ph === "tally"));
+    show("again", G.ph === "end");
+    show("mute", g);
+    show("hint", mode === "solo" && touch && (G.ph === "ready" || G.ph === "race" && G.rd === 0));
+    show("card", g && G.ph === "ready");
+    if (G.ph === "ready") {
+      const R = RD[G.rd];
+      txt("k1", "Γύρος " + (G.rd + 1) + " από " + RD.length);
+      txt("k2", R.n);
+      txt("k3", G.rd === 0 && mode === "solo" && !touch ? "Κράτα δεξί βελάκι για μπροστά, αριστερό για πίσω. Ασφαλής είσαι μόνο στις νησίδες." : R.t);
+    }
+    pub2();
+  }, inbox2 = function() {
+    if (mode !== "tv") return;
+    peers.forEach((q) => {
+      const s = q.presence;
+      if (s.r !== "p") return;
+      const o = seen[q.peer], g = num(s.g, 0);
+      seen[q.peer] = g;
+      if (o !== void 0 && g > o && (G.ph === "lobby" || G.ph === "end") && humans().length) begin2();
+    });
+    if (G.ph === "lobby") {
+      const e = $("who");
+      e.textContent = "";
+      humans().forEach((q, i) => {
+        const l = document.createElement("li");
+        l.textContent = nameOf(q);
+        l.style.setProperty("--c", COL[i]);
+        e.append(l);
+      });
+      $("start").disabled = !humans().length;
+    }
+    pub2();
+  }, pub2 = function() {
+    if (!room || mode !== "tv") return;
+    const o = { r: "tv", t0, ph: G.ph, rd: G.rd, pl: G.pl.filter((p) => !p.bot).map((p) => ({ p: p.p, c: COL.indexOf(p.c), st: p.st, t: p.st === "dead" ? Math.ceil(p.t) : 0, k: p.cb || 0, pos: p.pos, g: p.g, sc: p.sc })), w: G.ph === "end" ? G.win : null }, j = JSON.stringify(o);
+    if (j !== lastPub) {
+      lastPub = j;
+      room.presence(o).catch(() => {
+      });
+    }
+  }, scene2 = function() {
+    if (!window.THREE) return null;
+    const X = THREE, cn = $("cv");
+    let R;
+    try {
+      R = new X.WebGLRenderer({ canvas: cn, antialias: true, powerPreference: "high-performance" });
+    } catch (e) {
+      return null;
+    }
+    const small = Math.min(screen.width, screen.height) < 700;
+    R.outputEncoding = X.sRGBEncoding;
+    R.shadowMap.enabled = true;
+    R.shadowMap.type = X.PCFSoftShadowMap;
+    const sc = new X.Scene(), cam = new X.PerspectiveCamera(36, 1, 0.1, 160), bg = new X.Color("#8fd0f0");
+    sc.background = bg;
+    sc.fog = new X.Fog("#8fd0f0", 44, 90);
+    const hemi = new X.HemisphereLight("#fff", "#9ab07a", 0.6);
+    sc.add(hemi);
+    const sun = new X.DirectionalLight("#fff4d6", 0.75);
+    sun.position.set(-10, 20, 9);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+    {
+      const q = sun.shadow.camera;
+      q.left = -20;
+      q.right = 20;
+      q.top = 14;
+      q.bottom = -14;
+      q.far = 50;
+    }
+    sun.shadow.bias = -6e-4;
+    sun.shadow.normalBias = 0.04;
+    sc.add(sun, sun.target);
+    const box = (a, b, c) => new X.BoxGeometry(a, b, c), cyl = (a, b, h, n = 14) => new X.CylinderGeometry(a, b, h, n), sph = (r, a = 16, b = 12) => new X.SphereGeometry(r, a, b), cone = (r, h, n = 12) => new X.ConeGeometry(r, h, n), tmpC = new X.Color();
+    function fuse(ps) {
+      const P2 = [], N = [], C = [];
+      ps.forEach(([g, c, x = 0, y = 0, z = 0, o = {}]) => {
+        const m = new X.Matrix4().compose(new X.Vector3(x, y, z), new X.Quaternion().setFromEuler(new X.Euler(...o.r || [0, 0, 0])), new X.Vector3(...o.s || [1, 1, 1]));
+        const q = g.index ? g.toNonIndexed() : g.clone();
+        q.applyMatrix4(m);
+        tmpC.set(c).convertSRGBToLinear();
+        P2.push(...q.attributes.position.array);
+        N.push(...q.attributes.normal.array);
+        for (let i = 0; i < q.attributes.position.count; i++) C.push(tmpC.r, tmpC.g, tmpC.b);
+      });
+      const b = new X.BufferGeometry();
+      b.setAttribute("position", new X.Float32BufferAttribute(P2, 3));
+      b.setAttribute("normal", new X.Float32BufferAttribute(N, 3));
+      b.setAttribute("color", new X.Float32BufferAttribute(C, 3));
+      return b;
+    }
+    const VM = new X.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), VF = new X.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true }), glow = (c, o) => new X.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: X.AdditiveBlending, depthWrite: false, side: X.DoubleSide, fog: false });
+    const W = "#ffffff", K = "#1a2026", GL = "#2c4654", Y = "#fff3a8", RR = "#ff2d2d", whl = (w, zs, r = 0.27) => zs.flatMap((z) => [-1, 1].flatMap((s) => [[cyl(r, r, 0.2, 16), K, s * w, r, z, { r: [0, 0, Math.PI / 2] }], [cyl(r * 0.5, r * 0.5, 0.22, 10), "#aab3ba", s * w, r, z, { r: [0, 0, Math.PI / 2] }]])), lt = (w, y, l) => [-1, 1].flatMap((s) => [[box(0.26, 0.14, 0.06), Y, s * w, y, l], [box(0.24, 0.13, 0.06), RR, s * w, y, -l]]);
+    const MODEL = {
+      car: fuse([[box(1.24, 0.4, 2.55), W, 0, 0.46], [box(1.2, 0.12, 2.3), W, 0, 0.7], [box(1.04, 0.4, 1.35), GL, 0, 0.92, -0.12], [box(0.98, 0.08, 1.15), W, 0, 1.14, -0.12], ...whl(0.56, [-0.8, 0.8]), ...lt(0.42, 0.52, 1.28), [box(0.5, 0.1, 0.05), K, 0, 0.4, 1.29]]),
+      van: fuse([[box(1.3, 1.15, 2.9), W, 0, 0.86], [box(1.32, 0.36, 0.9), GL, 0, 1.12, 0.85], [box(1.1, 0.42, 0.06), GL, 0, 1.12, 1.44], [box(1.34, 0.12, 2.94), "#dfe6ea", 0, 0.5], ...whl(0.58, [-0.9, 0.9]), ...lt(0.46, 0.62, 1.46)]),
+      truck: fuse([[box(1.36, 1.75, 3.4), "#f2f5f6", 0, 1.32, -0.75], [box(1.38, 0.22, 3.42), W, 0, 1.05, -0.75], [box(1.3, 1.35, 1.2), W, 0, 1.02, 1.75], [box(1.14, 0.48, 0.06), GL, 0, 1.28, 2.36], [box(1.32, 0.42, 0.6), GL, 0, 1.28, 1.85], [box(1.3, 0.2, 4.9), K, 0, 0.36], ...whl(0.58, [-1.9, -1.1, 1.7], 0.33), ...lt(0.46, 0.66, 2.4)]),
+      bus: fuse([[box(1.4, 1.55, 5.5), W, 0, 1.1], [box(1.43, 0.5, 4.8), GL, 0, 1.35], [box(1.2, 0.7, 0.06), GL, 0, 1.25, 2.76], [box(1.44, 0.14, 5.52), "#ffe14d", 0, 0.72], ...whl(0.6, [-1.7, 1.7], 0.33), ...lt(0.48, 0.56, 2.77)]),
+      plow: fuse([[box(1.3, 1.25, 1.3), "#ff8a1f", 0, 1.05, 0.7], [box(1.12, 0.45, 0.06), GL, 0, 1.3, 1.36], [box(1.3, 0.5, 0.7), GL, 0, 1.3, 0.8], [box(1.36, 0.95, 1.9), "#ff8a1f", 0, 0.95, -0.85], [box(1.2, 0.3, 1.7), "#fff", 0, 1.5, -0.85], [box(1.3, 0.2, 3.4), K, 0, 0.36, -0.1], [box(1.8, 0.75, 0.12), "#ffd12e", 0, 0.45, 1.86, { r: [-0.25, 0.18, 0] }], [cyl(0.12, 0.14, 0.2, 10), "#ff4a1f", 0, 1.78, 0.7], ...whl(0.58, [-1.1, 0.8], 0.34)]),
+      hover: fuse([[sph(0.7, 20, 12), W, 0, 0.62, 0, { s: [0.95, 0.42, 2.05] }], [sph(0.5, 18, 12), "#101436", 0, 0.84, 0.1, { s: [0.8, 0.5, 1.35] }], [box(0.12, 0.34, 0.7), W, 0.5, 0.86, -1], [box(0.12, 0.34, 0.7), W, -0.5, 0.86, -1], [box(1.1, 0.05, 2.2), "#36f0ff", 0, 0.33], ...lt(0.38, 0.58, 1.28)]),
+      pod: fuse([[cyl(0.62, 0.62, 3.2, 20), W, 0, 0.85, 0, { r: [Math.PI / 2, 0, 0] }], [sph(0.62, 20, 14), "#101436", 0, 0.85, 1.6], [sph(0.62, 20, 14), W, 0, 0.85, -1.6], [box(1.28, 0.16, 2.6), "#ff3fd0", 0, 0.9], [box(1, 0.05, 3.4), "#36f0ff", 0, 0.26]]),
+      train: fuse([[box(1.6, 1.7, 4.6), W, 0, 1.25, 4.9], [box(1.3, 0.6, 0.08), GL, 0, 1.6, 7.22], [box(1.64, 0.3, 4.62), "#ffcc1f", 0, 0.85, 4.9], [cyl(0.16, 0.16, 0.08, 14), Y, 0, 0.95, 7.24, { r: [Math.PI / 2, 0, 0] }], ...[-5.2, -0.15].flatMap((z) => [[box(1.6, 1.6, 4.7), "#e9eef0", 0, 1.2, z], [box(1.63, 0.55, 4.2), GL, 0, 1.45, z], [box(1.64, 0.2, 4.72), W, 0, 0.75, z]]), [box(1.4, 0.3, 14.4), K, 0, 0.3]])
+    };
+    const inst = {}, IN = { car: 44, van: 30, truck: 26, bus: 16, plow: 26, hover: 44, pod: 20, train: 4 };
+    for (const k in MODEL) {
+      const m = new X.InstancedMesh(MODEL[k], VM, IN[k]);
+      m.castShadow = m.receiveShadow = true;
+      m.frustumCulled = false;
+      m.setColorAt(0, tmpC);
+      sc.add(m);
+      inst[k] = m;
+    }
+    const bm = new X.InstancedMesh((() => {
+      const g = new X.PlaneGeometry(1, 1);
+      g.rotateX(-Math.PI / 2);
+      g.translate(0, 0, 0.5);
+      const u = g.attributes.position, c = [];
+      for (let i = 0; i < 4; i++) {
+        const f = u.getZ(i);
+        if (f > 0.5) u.setX(i, u.getX(i) * 2.2);
+        const k = f > 0.5 ? 0 : 1;
+        c.push(k, k * 0.9, k * 0.6);
+      }
+      g.setAttribute("color", new X.Float32BufferAttribute(c, 3));
+      return g;
+    })(), new X.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8, blending: X.AdditiveBlending, depthWrite: false }), 60);
+    bm.frustumCulled = false;
+    sc.add(bm);
+    const tex = (w, h, f) => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      f(c.getContext("2d"));
+      const t = new X.CanvasTexture(c);
+      t.encoding = X.sRGBEncoding;
+      t.anisotropy = 8;
+      return t;
+    }, ZL = 64, flat = (w, d, m, x, y, z, g) => {
+      const e = new X.Mesh(new X.PlaneGeometry(w, d), m);
+      e.rotation.x = -Math.PI / 2;
+      e.position.set(x, y, z);
+      e.receiveShadow = true;
+      g.add(e);
+      return e;
+    }, solid = (g, geo, x = 0, z = 0, ry = 0, s = 1, m = VF) => {
+      const e = new X.Mesh(geo, m);
+      e.position.set(x, 0, z);
+      e.rotation.y = ry;
+      e.scale.setScalar(s);
+      e.castShadow = e.receiveShadow = true;
+      g.add(e);
+      return e;
+    };
+    const TH = { day: { bg: "#a8dcf2", h: ["#fff", "#9ab07a", 0.62], l: ["#fff4d6", 0.75], gr: "#86c95c", rd: "#4b5258", ln: "#fff" }, night: { bg: "#0d1430", h: ["#6f86d8", "#1a2040", 0.42], l: ["#9fb4ff", 0.2], gr: "#24404a", rd: "#1c2333", ln: "#cfd8ff" }, snow: { bg: "#dcebf5", h: ["#fff", "#b9d0e6", 0.66], l: ["#fff", 0.55], gr: "#f4f9fd", rd: "#8b9cab", ln: "#fff" }, rail: { bg: "#ffd9a0", h: ["#fff0d8", "#c98a4a", 0.62], l: ["#ffd9a0", 0.75], gr: "#e2a95a", rd: "#6b5348", ln: "#ffe9c4" }, neon: { bg: "#150a33", h: ["#b69cff", "#3a1a70", 0.55], l: ["#ff9ce8", 0.4], gr: "#2a1560", rd: "#150c30", ln: "#36f0ff" } };
+    const tree = fuse([[cyl(0.16, 0.22, 0.9, 7), "#7a4a2a", 0, 0.45], [new X.IcosahedronGeometry(0.95, 0), "#3f9a48", 0, 1.6], [new X.IcosahedronGeometry(0.65, 0), "#57b558", 0.45, 2.2, 0.2]]), pine = (c, t) => fuse([[cyl(0.14, 0.2, 0.7, 7), "#6b4a34", 0, 0.35], [cone(1, 1.3, 8), c, 0, 1.2], [cone(0.78, 1.1, 8), t, 0, 1.95], [cone(0.5, 0.9, 8), t, 0, 2.6]]), cactus = fuse([[cyl(0.28, 0.32, 2.2, 9), "#4e9a55", 0, 1.1], [sph(0.28, 9, 7), "#4e9a55", 0, 2.2], [cyl(0.16, 0.16, 0.7, 8), "#4e9a55", 0.5, 1.2, 0, { r: [0, 0, 1.57] }], [cyl(0.16, 0.16, 0.7, 8), "#4e9a55", 0.78, 1.5], [cyl(0.16, 0.16, 0.6, 8), "#4e9a55", -0.45, 0.8, 0, { r: [0, 0, 1.57] }], [cyl(0.16, 0.16, 0.6, 8), "#4e9a55", -0.7, 1.05]]), lamp = fuse([[cyl(0.07, 0.1, 4.4, 8), "#6d7a90", 0, 2.2], [box(1.5, 0.09, 0.12), "#6d7a90", 0.6, 4.35], [box(0.6, 0.12, 0.26), "#fff2b0", 1.2, 4.27]]), coop = fuse([[box(1.7, 1.3, 2), "#c8442f", 0, 0.65], [box(1.25, 0.12, 2.4), "#f5efe2", -0.5, 1.6, 0, { r: [0, 0, 0.75] }], [box(1.25, 0.12, 2.4), "#f5efe2", 0.45, 1.6, 0, { r: [0, 0, -0.75] }], [box(0.06, 0.8, 0.7), "#2a1a18", 0.86, 0.42], [box(0.05, 0.95, 0.1), "#fff", 0.87, 0.45, 0.4], [box(0.05, 0.95, 0.1), "#fff", 0.87, 0.45, -0.4]]), corn = fuse([[cyl(0.05, 0.07, 1.7, 6), "#5fa53a", 0, 0.85], [sph(0.16, 8, 8), "#ffcc1f", 0.08, 1.15, 0, { s: [1, 2, 1] }], [box(0.9, 0.05, 0.12), "#6cbf45", 0, 0.8, 0, { r: [0, 0.6, 0.5] }], [box(0.9, 0.05, 0.12), "#6cbf45", 0, 1, 0, { r: [0, -0.8, -0.5] }]]), tower = fuse([[box(2, 9, 2), "#241052", 0, 4.5], ...[...Array(12)].map((_, i) => [box(0.35, 0.3, 2.04), i % 3 ? "#36f0ff" : "#ff3fd0", (i % 4 - 1.5) * 0.45, 1 + Math.floor(i / 4) * 2.4 + i % 2 * 0.6])]), rail = fuse([[box(0.6, 0.5, ZL), "#b9c2c6", 0, 0.25], [box(0.5, 0.12, ZL), "#e8edef", 0, 0.55]]);
+    const worlds = {};
+    for (const k in TH) {
+      const t = TH[k], g = new X.Group();
+      g.visible = false;
+      sc.add(g);
+      worlds[k] = g;
+      const MB = (c) => new X.MeshStandardMaterial({ color: c, roughness: 0.95 });
+      flat(140, 120, MB(t.gr), 0, -0.03, 0, g);
+      const road = (x0, x1, n) => {
+        const w = x1 - x0, tx = tex(n * 128, 512, (c) => {
+          c.fillStyle = t.rd;
+          c.fillRect(0, 0, n * 128, 512);
+          for (let i = 0; i < n * 260; i++) {
+            c.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.05)";
+            c.fillRect(Math.random() * n * 128, Math.random() * 512, 3, 3);
+          }
+          c.fillStyle = t.ln;
+          for (let i = 1; i < n; i++) {
+            c.fillRect(i * 128 - 4, 40, 8, 190);
+            c.fillRect(i * 128 - 4, 296, 8, 190);
+          }
+          c.fillStyle = k === "neon" ? "#ff3fd0" : k === "snow" ? "#fff" : "#ffcc1f";
+          c.fillRect(3, 0, 8, 512);
+          c.fillRect(n * 128 - 11, 0, 8, 512);
+        });
+        tx.wrapT = X.RepeatWrapping;
+        tx.repeat.set(1, ZL / 9.6);
+        flat(w, ZL, k === "neon" ? new X.MeshBasicMaterial({ map: tx }) : new X.MeshStandardMaterial({ map: tx, roughness: k === "night" ? 0.35 : 0.9 }), (x0 + x1) / 2, 0, 0, g);
+      };
+      road(-13.6, -6.4, 3);
+      road(6.8, 14, 3);
+      if (k !== "rail") road(-4.6, 5, 4);
+      else {
+        flat(9.6, ZL, MB("#a5764e"), 0.2, 0, 0, g);
+        const sl = [];
+        LX.slice(3, 7).forEach((x) => {
+          for (let z = -20; z <= 16; z++) sl.push([box(1.9, 0.08, 0.32), "#5e3d28", x, 0.04, z * 0.9]);
+          for (const s of [-0.6, 0.6]) sl.push([box(0.09, 0.12, 36), "#cfd6da", x + s, 0.12, -2]);
+        });
+        solid(g, fuse(sl), 0, 0);
+        g.sig = LX.slice(3, 7).map((x) => [-8.2, 7.4].map((z) => {
+          const p = solid(g, fuse([[cyl(0.05, 0.06, 1.7, 8), "#eee", 0, 0.85], [box(1, 0.16, 0.06), "#fff", 0, 1.7, 0, { r: [0, 0, 0.7] }], [box(1, 0.16, 0.06), "#e5322d", 0, 1.7, 0.02, { r: [0, 0, -0.7] }]]), x - 1.1, z);
+          return [-0.22, 0.22].map((s) => {
+            const b = new X.Mesh(sph(0.17, 12, 10), new X.MeshBasicMaterial({ color: "#4a1512" }));
+            b.position.set(s, 1.25, 0.12);
+            p.add(b);
+            return b;
+          });
+        }));
+      }
+      for (const x of ISL) {
+        const m = flat(1.8, ZL, MB(k === "neon" ? "#3a1f80" : t.gr), x, 0.05, 0, g);
+        for (const s of [-0.86, 0.86]) solid(g, fuse([[box(0.16, 0.18, ZL), k === "neon" ? "#36f0ff" : "#eef1f2", s, 0.05]]), x, 0);
+        if (k === "day" || k === "night" || k === "snow") {
+          for (let z = -26; z < 20; z += 4) if (Math.abs(z) > 8) solid(g, k === "snow" ? pine("#dfeef8", "#fff") : tree, x, z, z, 0.55);
+        }
+      }
+      const chk = tex(64, 512, (c) => {
+        for (let y = 0; y < 32; y++) for (let x = 0; x < 4; x++) {
+          c.fillStyle = (x + y) % 2 ? "#fff" : "#14202a";
+          c.fillRect(x * 16, y * 16, 16, 16);
+        }
+      });
+      flat(0.9, 22, new X.MeshBasicMaterial({ map: chk }), 14.5, 0.02, -1, g);
+      flat(0.22, 22, new X.MeshBasicMaterial({ color: "#fff" }), -14.1, 0.02, -1, g);
+      const tr = k === "day" ? tree : k === "snow" ? pine("#cfe3f2", "#ffffff") : k === "rail" ? cactus : k === "night" ? pine("#1f5a4c", "#2a7560") : null;
+      for (let i = 0; i < 34; i++) {
+        const s = i % 2 ? 1 : -1, x = s * rnd(30, 18.6), z = -24 + i * 1.25;
+        if (tr) solid(g, tr, x, z, i, rnd(1.3, 0.8));
+        else if (i % 2 === 0 || x > 0) solid(g, tower, s * rnd(32, 20.5), z * 1.3, i % 4 * 1.57, rnd(1.25, 0.7));
+      }
+      for (let i = 0; i < 5; i++) solid(g, coop, -17.6, -7 + i * 3.6, 0, 1);
+      for (let i = 0; i < 20; i++) solid(g, corn, 17.2 + i % 2 * 0.8, -7.5 + (i >> 1) * 1.6, i, 1);
+      if (k === "night") for (const x of ISL) for (let z = -20; z < 12; z += 7) {
+        solid(g, lamp, x, z, 0, 1);
+        solid(g, lamp, x, z, Math.PI, 1);
+        for (const s of [-1, 1]) {
+          const c = new X.Mesh(new X.CircleGeometry(2.4, 28), glow("#ffdf90", 0.16));
+          c.rotation.x = -Math.PI / 2;
+          c.position.set(x + s * 1.3, 0.07, z);
+          g.add(c);
+        }
+      }
+      if (k === "day" || k === "rail") {
+        const st = [];
+        for (let i = 0; i < 9; i++) st.push([new X.IcosahedronGeometry(rnd(9, 6), 1), k === "rail" ? i % 2 ? "#c9743e" : "#b5602f" : i % 2 ? "#5fae4c" : "#78c05c", -44 + i * 11, -2, -46, { s: [1, k === "rail" ? 1.1 : 0.7, 1] }]);
+        solid(g, fuse(st));
+      }
+      if (k === "rail") {
+        for (const x of ISL) for (let z = -14; z < 10; z += 6) if (Math.abs(z) > 7) solid(g, cactus, x, z, z, 0.7);
+      }
+    }
+    const m4 = new X.Matrix4(), qt = new X.Quaternion(), eu = new X.Euler(), v3 = new X.Vector3(), s3 = new X.Vector3();
+    const WX = 320, wx = new X.InstancedMesh(box(1, 1, 1), new X.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: 0.7 }), WX);
+    wx.frustumCulled = false;
+    sc.add(wx);
+    const drops = [...Array(WX)].map(() => [rnd(21, -21), rnd(16), rnd(12, -16), rnd(1.3, 0.7), rnd(6)]);
+    const ORG = "#ff9a1f";
+    function hen(p) {
+      const c = p.c, g = new X.Group(), b = new X.Group();
+      sc.add(g);
+      g.add(b);
+      const mat = new X.MeshStandardMaterial({ vertexColors: true, roughness: 0.65 }), o = { g, b, mat };
+      const body = new X.Mesh(fuse([[sph(0.42, 20, 16), c, 0, 0.62, 0, { s: [1.12, 1, 0.95] }], [sph(0.3, 16, 12), c, 0.26, 0.98, 0, { s: [0.9, 1.2, 0.88] }], [sph(0.25, 16, 12), c, 0.33, 1.26], [cone(0.13, 0.26, 8), ORG, 0.62, 1.22, 0, { r: [0, 0, -1.57] }], [sph(0.09, 10, 8), "#e5322d", 0.5, 1.08, 0, { s: [0.8, 1.5, 0.8] }], [sph(0.1, 10, 8), "#e5322d", 0.2, 1.53], [sph(0.12, 10, 8), "#e5322d", 0.33, 1.58], [sph(0.09, 10, 8), "#e5322d", 0.45, 1.52], [sph(0.085, 10, 8), "#fff", 0.47, 1.33, 0.16], [sph(0.085, 10, 8), "#fff", 0.47, 1.33, -0.16], [sph(0.045, 8, 6), "#111", 0.53, 1.34, 0.2], [sph(0.045, 8, 6), "#111", 0.53, 1.34, -0.2], ...[-0.35, 0, 0.35].map((a, i) => [cone(0.15, 0.62, 8), i % 2 ? "#fff" : c, -0.55, 0.9 + (i === 1 ? 0.1 : 0), a * 0.5, { r: [a, 0, 0.95], s: [1, 1, 0.6] }])]), mat);
+      body.castShadow = true;
+      b.add(body);
+      o.wg = [-1, 1].map((s) => {
+        const w = new X.Group();
+        w.position.set(-0.02, 0.74, s * 0.38);
+        b.add(w);
+        const m = new X.Mesh(fuse([[sph(0.3, 14, 10), c, -0.08, -0.12, s * 0.04, { s: [1.15, 0.75, 0.3] }], [sph(0.16, 10, 8), "#fff", -0.34, -0.18, s * 0.05, { s: [1, 0.7, 0.35] }]]), mat);
+        m.castShadow = true;
+        w.add(m);
+        return w;
+      });
+      const lg = fuse([[cyl(0.045, 0.045, 0.3, 7), ORG, 0, -0.15], [box(0.24, 0.05, 0.18), ORG, 0.07, -0.3]]);
+      o.lg = [-1, 1].map((s) => {
+        const l = new X.Mesh(lg, VM);
+        l.position.set(0, 0.33, s * 0.15);
+        g.add(l);
+        return l;
+      });
+      o.halo = new X.Mesh(new X.TorusGeometry(0.26, 0.045, 8, 26), new X.MeshBasicMaterial({ color: "#ffe14d" }));
+      o.halo.rotation.x = 1.35;
+      o.halo.position.set(0.3, 1.95, 0);
+      g.add(o.halo);
+      o.ring = new X.Mesh(new X.RingGeometry(0.52, 0.64, 30), new X.MeshBasicMaterial({ color: p.bot ? c : "#fff", transparent: true, opacity: 0.85 }));
+      o.ring.rotation.x = -Math.PI / 2;
+      o.ring.position.y = 0.09;
+      g.add(o.ring);
+      const e = document.createElement("div");
+      e.style.setProperty("--c", c);
+      $("tags").append(e);
+      o.tag = e;
+      return o;
+    }
+    let hens = [], key = "", wk = "", parts = [], lay = null;
+    const PM = 360, pi = new X.InstancedMesh(box(1, 0.25, 0.5), new X.MeshLambertMaterial({ color: "#fff" }), PM);
+    pi.frustumCulled = false;
+    pi.setColorAt(0, tmpC);
+    sc.add(pi);
+    const spray = (x, y, z, n, cc, v, up) => {
+      if (calm) n = Math.min(n, 8);
+      for (let i = 0; i < n; i++) {
+        const a = rnd(TAU), k = rnd(v, v * 0.3);
+        parts.push({ x, y, z, vx: Math.cos(a) * k, vz: Math.sin(a) * k, vy: rnd(up, up * 0.4), c: cc[i % cc.length], s: rnd(0.26, 0.12), l: rnd(1.8, 0.9), r: rnd(6) });
+      }
+      if (parts.length > PM) parts.splice(0, parts.length - PM);
+    };
+    let W0 = 0, H0 = 0, ratio = Math.min(devicePixelRatio || 1, small ? 1.7 : 2), slow = 0, last = performance.now();
+    const cp = new X.Vector3(0, 26, 20), ct = new X.Vector3(), wp = new X.Vector3(), wt = new X.Vector3();
+    return { draw(dt) {
+      const w = innerWidth, h = innerHeight, now = performance.now(), ms = now - last;
+      last = now;
+      if (ms < 400) {
+        slow = slow * 0.95 + ms * 0.05;
+        if (slow > 36 && ratio > 0.75) {
+          ratio *= 0.85;
+          slow = 18;
+          W0 = 0;
+        }
+      }
+      const as = w / h, wide = as >= 1.2;
+      if (w !== W0 || h !== H0) {
+        W0 = w;
+        H0 = h;
+        R.setPixelRatio(ratio);
+        R.setSize(w, h, false);
+        cam.aspect = as;
+        cam.fov = wide ? 34 : 46;
+        cam.updateProjectionMatrix();
+      }
+      if (G.w !== wk) {
+        wk = G.w;
+        const t = TH[wk];
+        for (const k2 in worlds) worlds[k2].visible = k2 === wk;
+        bg.set(t.bg);
+        sc.fog.color.set(t.bg);
+        hemi.color.set(t.h[0]);
+        hemi.groundColor.set(t.h[1]);
+        hemi.intensity = t.h[2];
+        sun.color.set(t.l[0]);
+        sun.intensity = t.l[1];
+      }
+      const k = G.pl.map((p) => p.p + p.c + p.n).join();
+      if (k !== key) {
+        key = k;
+        hens.forEach((o) => {
+          sc.remove(o.g);
+          o.tag.remove();
+        });
+        hens = G.pl.map(hen);
+      }
+      const me = G.pl.find((p) => p.p === "me");
+      let e = 3.5;
+      if (mode === "home") {
+        const a = calm ? 0.2 : Math.sin(T * 0.18) * 0.35;
+        wp.set(Math.sin(a) * 13 - 3, wide ? 8 : 13, wide ? 14 : 17);
+        wt.set(-1, wide ? 0.8 : -1.5, wide ? 0 : 2);
+        e = 1.5;
+      } else if (wide) {
+        const d = 18.9 / (Math.tan(17 * Math.PI / 180) * as);
+        wp.set(-0.3, d * 0.8, d * 0.6 + 0.4);
+        wt.set(-0.3, 0, -0.1);
+      } else {
+        const f = me || G.pl.reduce((a, p) => p.x > a.x ? p : a, G.pl[0] || { x: 0, z: 0 }), fx = clamp(f.x + 1.6, -13, 13);
+        wp.set(fx, 17, 11 + f.z * 0.4);
+        wt.set(fx, 0, f.z * 0.4 - 1.2);
+      }
+      const kk = 1 - Math.exp(-e * dt);
+      cp.lerp(wp, kk);
+      ct.lerp(wt, kk);
+      cam.position.copy(cp);
+      if (G.shake > 0) {
+        cam.position.x += rnd(G.shake, -G.shake) * 0.5;
+        cam.position.y += rnd(G.shake, -G.shake) * 0.5;
+      }
+      cam.lookAt(ct);
+      const cnt = {};
+      let nb = 0;
+      for (const k2 in inst) cnt[k2] = 0;
+      const nt = wk === "night" || wk === "neon";
+      G.lanes.forEach((l) => l.cars.forEach((c2) => {
+        const i = cnt[c2.k];
+        if (i >= IN[c2.k]) return;
+        cnt[c2.k]++;
+        eu.set(0, l.dir > 0 ? 0 : Math.PI, 0);
+        qt.setFromEuler(eu);
+        const y = wk === "neon" ? 0.18 + Math.sin(T * 5 + c2.z) * 0.05 : Math.abs(Math.sin(c2.z * 2.4)) * 0.025;
+        m4.compose(v3.set(l.x, y, c2.z), qt, c2.k === "train" ? s3.set(1.2, 1.15, 1) : s3.set(1.36, 1.24, 1.2));
+        inst[c2.k].setMatrixAt(i, m4);
+        inst[c2.k].setColorAt(i, tmpC.set(c2.c).convertSRGBToLinear());
+        if (nt && nb < 60) {
+          m4.compose(v3.set(l.x, 0.08, c2.z + l.dir * LEN[c2.k] / 2), qt, s3.set(1.1, 1, 5.5));
+          bm.setMatrixAt(nb++, m4);
+        }
+      }));
+      for (const k2 in inst) {
+        inst[k2].count = cnt[k2];
+        inst[k2].visible = cnt[k2] > 0;
+        inst[k2].instanceMatrix.needsUpdate = true;
+        inst[k2].instanceColor.needsUpdate = true;
+      }
+      bm.count = nb;
+      bm.visible = nb > 0;
+      bm.instanceMatrix.needsUpdate = true;
+      if (wk === "rail") worlds.rail.sig.forEach((s, i) => s.forEach((b) => b.forEach((m, j) => m.material.color.set(G.lanes[3 + i].warn && Math.floor(T * 6) % 2 === j ? "#ff2a1a" : "#4a1512"))));
+      wx.visible = wk === "night" || wk === "snow";
+      if (wx.visible) {
+        const r = wk === "night";
+        drops.forEach((d, i) => {
+          const y = mod(d[1] - T * (r ? 26 : 2.6) * d[3], 16), x = d[0] + (r ? 0 : Math.sin(T * 1.2 + d[4]) * 0.8);
+          m4.compose(v3.set(x, y, d[2]), qt.identity(), r ? s3.set(0.025, 0.75, 0.025) : s3.set(0.13, 0.13, 0.13));
+          wx.setMatrixAt(i, m4);
+        });
+        wx.instanceMatrix.needsUpdate = true;
+        wx.material.opacity = r ? 0.4 : 0.95;
+      }
+      for (const [t, x, z, c2] of G.ev.splice(0)) {
+        if (t === "hit") spray(x, 0.6, z, 26, [c2, "#ffffff", c2], 5, 7);
+        else if (t === "egg") spray(x, 0.4, z, 12, ["#fff6e0", "#ffffff"], 3, 4);
+        else spray(x, 1, z, 30, COL, 5, 9);
+      }
+      if (!lay) {
+        lay = document.createElement("div");
+        lay.style.cssText = "position:absolute;inset:0;overflow:hidden;pointer-events:none";
+        $("tags").after(lay);
+      }
+      for (let i = G.pop.length - 1; i >= 0; i--) {
+        const p = G.pop[i];
+        if (!p.e) {
+          p.m = p.l;
+          p.e = document.createElement("div");
+          p.e.className = "big";
+          p.e.textContent = p.t;
+          p.e.style.cssText = `position:absolute;color:${p.c};font-size:clamp(24px,4.6vmin,54px);-webkit-text-stroke:.16em #14202a;paint-order:stroke fill;white-space:nowrap`;
+          lay.append(p.e);
+        }
+        p.l -= dt;
+        if (p.l <= 0 || mode === "home") {
+          p.e.remove();
+          G.pop.splice(i, 1);
+          continue;
+        }
+        v3.set(p.x, 3.2 + (p.m - p.l) * 2, p.z).project(cam);
+        p.e.style.transform = `translate(-50%,-50%) translate(${clamp((v3.x + 1) / 2 * w, 120, w - 120)}px,${(1 - v3.y) / 2 * h}px) scale(${Math.min(1, (p.m - p.l) * 10)})`;
+      }
+      const gb = G.pl.length <= 5 ? 1.3 : 1.08;
+      G.pl.forEach((p, i) => {
+        const o = hens[i];
+        if (!o) return;
+        const dead = p.st === "dead", fl = dead && p.t > 1.45, gh = dead && !fl, r = p.run * 3.4, mv = Math.min(1, Math.abs(p.v) / 2), win = p.st === "in" && p.v < 0.4 || G.ph === "end" && (G.win || []).includes(p.p);
+        let y = win ? Math.abs(Math.sin(T * 8 + i)) * 0.55 : Math.abs(Math.sin(r)) * 0.12 * mv;
+        if (gh) y = (1.45 - p.t) * 1.5 + Math.sin(T * 4) * 0.1;
+        o.g.position.set(p.x, y, p.z);
+        const s = gb * (p.pop > 0 ? 1 + Math.sin(p.pop * 9) * 0.25 : 1);
+        o.g.scale.set(s * (fl ? 1.5 : 1), fl ? 0.09 : s, s * (fl ? 1.5 : 1));
+        o.ry = (o.ry || 0) + ((p.face < 0 ? Math.PI : 0) - (o.ry || 0)) * Math.min(1, dt * 16);
+        o.g.rotation.y = o.ry;
+        o.b.rotation.set(Math.sin(r) * 0.1 * mv, win ? T * 4 : 0, -0.16 * mv);
+        o.b.position.x = 0;
+        o.wg.forEach((q, j) => {
+          const f = gh ? Math.sin(T * 16) * 0.9 - 0.5 : mv > 0.3 ? Math.sin(r * 2) * 0.5 * mv - 0.25 : win ? Math.sin(T * 22) * 0.8 - 0.5 : Math.sin(T * 2 + i) * 0.05;
+          q.rotation.x = (j ? -1 : 1) * -f * 1;
+        });
+        o.lg.forEach((q, j) => {
+          q.rotation.z = Math.sin(r + j * Math.PI) * 0.95 * mv;
+          q.visible = !fl;
+        });
+        o.mat.transparent = gh;
+        o.mat.opacity = gh ? 0.38 : 1;
+        o.halo.visible = gh;
+        o.ring.visible = !dead;
+        o.ring.material.color.set(p.h || p.bot ? p.c : "#ffffff");
+        if (p.cb > 1 && p.v > 1 && !dead && Math.random() < dt * 14 * p.cb) spray(p.x - 0.5, 0.5, p.z, 1, ["#ffcc1f", "#ff7a1a", "#ffffff"], 1.6, 2.4);
+        o.g.visible = !(p.inv > 0 && p.st === "run" && Math.floor(T * 12) % 2);
+        const lab = gh ? p.n + " " + Math.ceil(p.t) : p.pos ? p.pos + "η " + p.n : p.n;
+        v3.set(p.x - 0.1, y + (fl ? 0.4 : 0), p.z).applyMatrix4(cam.matrixWorldInverse);
+        v3.y += 2.25 * gb * 0.86;
+        v3.applyMatrix4(cam.projectionMatrix);
+        const vis = mode !== "home" && G.ph !== "lobby" && !fl;
+        o.tag.style.display = vis ? "" : "none";
+        if (vis) {
+          if (o.tag.textContent !== lab) o.tag.textContent = lab;
+          o.tag.className = gh ? "x" : "";
+          o.tag.style.transform = `translate(-50%,-50%) translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h}px)`;
+        }
+      });
+      let c = 0;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.l -= dt;
+        if (p.l <= 0) {
+          parts.splice(i, 1);
+          continue;
+        }
+        p.vy -= 9 * dt;
+        p.vy = Math.max(p.vy, -1.6);
+        p.vx *= 1 - 1.6 * dt;
+        p.vz *= 1 - 1.6 * dt;
+        p.x += p.vx * dt;
+        p.y = Math.max(0.06, p.y + p.vy * dt);
+        p.z += p.vz * dt;
+        const s = p.s * Math.min(1, p.l * 2);
+        eu.set(p.r + T * 3, p.r * 2 + T * 2, p.r);
+        m4.compose(v3.set(p.x, p.y, p.z), qt.setFromEuler(eu), s3.set(s, s, s));
+        pi.setMatrixAt(c, m4);
+        pi.setColorAt(c++, tmpC.set(p.c).convertSRGBToLinear());
+      }
+      pi.count = c;
+      pi.visible = c > 0;
+      pi.instanceMatrix.needsUpdate = true;
+      pi.instanceColor.needsUpdate = true;
+      R.render(sc, cam);
+    } };
+  }, loop2 = function(t) {
+    const dt = Math.min(0.05, (t - prev) / 1e3 || 0);
+    prev = t;
+    requestAnimationFrame(loop2);
+    if (mode === "phone") return;
+    T += dt;
+    step2(dt);
+    V && V.draw(dt);
+  }, goTv2 = function() {
+    mode = "tv";
+    G.ph = "lobby";
+    G.pl = [];
+    const u = URL_ + "#kinito", q = $("qr");
+    try {
+      const z = qrcode(0, "M");
+      z.addData(u);
+      z.make();
+      q.innerHTML = z.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } catch (e) {
+      q.textContent = u;
+    }
+    ui2();
+    inbox2();
+    if (!room && !$("conn").textContent) txt("conn", "Σύνδεση με τα κινητά…");
+  }, goPhone2 = function() {
+    mode = "phone";
+    show("game", false);
+    show("phone", true);
+    phone2();
+  }, phone2 = function() {
+    if (mode !== "phone") return;
+    const h = host(), s = h ? h.presence : {}, me = (Array.isArray(s.pl) ? s.pl : []).find((p) => p && p.p === myId()), pl = me && ["ready", "race", "done", "tally"].includes(s.ph), v = !P.n ? "pJoin" : pl ? "pPlay" : "pWait";
+    if (v !== "pPlay" && pid !== null) lift();
+    ["pJoin", "pWait", "pPlay"].forEach((i) => show(i, i === v));
+    const F = $("phone");
+    F.style.setProperty("--c", me ? COL[clamp(num(me.c, 0), 0, 7)] : "var(--yel)");
+    const st = pl ? me.st : "";
+    F.className = v === "pPlay" ? st === "dead" ? "bust" : P.h && st === "run" && s.ph === "race" ? "on" : "" : "";
+    if (st !== P.st) {
+      if (st === "dead") buzz([160, 50, 220]);
+      if (st === "in") buzz([40, 40, 40, 40, 90]);
+      P.st = st;
+    }
+    {
+      const k = me ? num(me.k, 0) : 0;
+      if (k > (P.k || 0)) buzz([25, 30, 45]);
+      P.k = k;
+    }
+    if (v === "pWait") {
+      const w = Array.isArray(s.w) && s.w.includes(myId()), t = !h ? ["Ψάχνω την τηλεόραση", "Άνοιξε το ίδιο παιχνίδι στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»."] : s.ph === "end" ? [w ? "Κέρδισες!" : "Τέλος", me ? num(me.sc, 0) + " πόντοι." : ""] : s.ph === "lobby" ? ["Είσαι κότα", "Κοίτα την τηλεόραση και ξεκινήστε όταν μπουν όλοι."] : ["Παίζουν ήδη", "Μπαίνεις στον επόμενο γύρο."];
+      txt("wt", t[0]);
+      txt("wp", t[1]);
+      show("pGo", !!h && (s.ph === "lobby" || s.ph === "end"));
+      txt("pGo", s.ph === "end" ? "Ρεβάνς" : "Πάμε");
+    }
+    if (v === "pPlay") {
+      $("z1").className = P.h < 0 ? "a" : "";
+      $("z2").className = P.h > 0 ? "a" : "";
+      txt("pn1", P.n);
+      txt("pn2", num(me.sc, 0) + " πόντοι");
+      const [a, b] = s.ph === "ready" ? ["Ετοιμάσου", "Δεξιά μπροστά, αριστερά πίσω"] : st === "dead" ? [num(me.t, 0) || 1, "Σε πάτησαν. Ξαναβγαίνεις εκεί που ήσουν"] : st === "in" ? [num(me.pos, 0) + "η θέση", "+" + num(me.g, 0) + " πόντοι"] : s.ph !== "race" ? ["Δεν πρόλαβες", "Στον επόμενο δρόμο"] : num(me.k, 0) ? ["Τούρμπο x" + num(me.k, 0), "Παρά τρίχα! Συνέχισε"] : P.h > 0 ? ["Τρέχεις!", "Άφησε για να σταματήσεις"] : P.h < 0 ? ["Πίσω!", "Άφησε για να σταματήσεις"] : ["Κράτα", "Δεξιά ή αριστερά"];
+      txt("pb", a);
+      txt("ps", b);
+    }
+  };
+  var snd = snd2, traffic = traffic2, roster = roster2, roster0 = roster02, place = place2, begin = begin2, ready = ready2, brain = brain2, step = step2, record = record2, board = board2, tally = tally2, ui = ui2, inbox = inbox2, pub = pub2, scene = scene2, loop = loop2, goTv = goTv2, goPhone = goPhone2, phone = phone2;
+  const URL_ = "";
+  const $ = (i) => document.getElementById(i), show = (e, v) => {
+    if ($(e).hidden === !!v) $(e).hidden = !v;
+  }, txt = (e, t) => {
+    t = String(t);
+    if ($(e).textContent !== t) $(e).textContent = t;
+  }, TAU = Math.PI * 2, rnd = (a = 1, b = 0) => b + Math.random() * (a - b), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), num = (v, d) => typeof v === "number" && isFinite(v) ? v : d, mod = (a, n) => (a % n + n) % n;
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, COL = ["#ffc62e", "#ff6f61", "#8fe04f", "#c08cff", "#4cc9ff", "#ff9a3d", "#ff9ed0", "#f4f7fa"];
+  let mode = "home", room = null, peers = [], T = 0, touch = matchMedia("(pointer:coarse)").matches;
+  let ac, mute = false, beat = 0, nextT = 0;
+  const wake = () => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+    } catch (e) {
+    }
+  };
+  addEventListener("pointerdown", wake);
+  addEventListener("keydown", wake);
+  const live = () => !mute && ac && ac.state === "running";
+  const cluck = (s = 1) => {
+    snd2(620 * s, 0.06, "sawtooth", 0.045, 0, 900 * s);
+    snd2(760 * s, 0.09, "sawtooth", 0.045, 0.08, 480 * s);
+  }, squash = () => {
+    snd2(1300, 0.32, "sawtooth", 0.11, 0, 260);
+    snd2(90, 0.25, "square", 0.16, 0.02, 40);
+  }, honk = () => {
+    for (const f of [349, 440]) snd2(f, 0.28, "square", 0.035);
+  };
+  const BAS = [0, 7, 0, 7, 5, 12, 5, 12, 7, 14, 7, 14, 0, 7, 0, 7], MEL = [12, 16, 19, 16, 24, 19, 16, 12, 17, 21, 24, 21, 19, 23, 26, 23], hz = (n) => 98 * Math.pow(2, n / 12);
+  setInterval(() => {
+    if (!live() || G.ph !== "race" || mode !== "tv" && mode !== "solo") {
+      nextT = 0;
+      return;
+    }
+    const st = 60 / (G.first ? 190 : [150, 132, 140, 156, 168][G.rd]) / 2;
+    if (!nextT || nextT < ac.currentTime) nextT = ac.currentTime + 0.05;
+    while (nextT < ac.currentTime + 0.25) {
+      const b = beat++, k = G.w === "night" ? -3 : G.w === "neon" ? 2 : 0;
+      if (b % 2 == 0) snd2(hz(BAS[(b >> 1) % 16] + k), 0.13, "triangle", 0.12, nextT);
+      else snd2(5200, 0.02, "square", 0.012, nextT);
+      if (b % 8 !== 7) snd2(hz(MEL[b % 16] + 12 + k), 0.07, G.w === "neon" ? "sawtooth" : "square", 0.016, nextT);
+      nextT += st;
+    }
+  }, 80);
+  const LW = 2.4, LX = [-12.4, -10, -7.6, -3.4, -1, 1.4, 3.8, 8, 10.4, 12.8], ISL = [-5.5, 5.9], START = -15.2, FIN = 14.7, SAFE = [START, ...ISL], RUN = 4.1;
+  const RD = [
+    { w: "day", n: "Εθνική οδός", t: "Κράτα δεξιά για μπροστά, αριστερά για πίσω. Ασφαλής είσαι μόνο στις νησίδες.", k: ["car", "car", "van", "truck", "bus"], v: [4.4, 6.2] },
+    { w: "night", n: "Νύχτα με βροχή", t: "Κοίτα τα φώτα, όχι τα αυτοκίνητα.", k: ["car", "car", "car", "van", "truck"], v: [5.4, 7.4] },
+    { w: "snow", n: "Χιόνια", t: "Γλιστράει. Η κότα δεν σταματάει αμέσως.", k: ["car", "van", "plow", "plow", "truck"], v: [4.8, 6.6] },
+    { w: "rail", n: "Τρένα", t: "Στη μέση περνάνε τρένα. Όταν αναβοσβήνει, μην πατήσεις.", k: ["car", "van", "truck"], v: [6, 8] },
+    { w: "neon", n: "Εθνική του 2090", t: "Τελικός, όλα μετράνε διπλά. Τρέχουν σαν τρελοί.", k: ["hover", "hover", "hover", "pod"], v: [7.6, 10.6] }
+  ];
+  const LEN = { car: 3.1, van: 3.6, truck: 6, bus: 6.7, plow: 4.7, hover: 3.5, pod: 5.3, train: 15 }, WID = { car: 1.3, van: 1.36, truck: 1.42, bus: 1.42, plow: 1.6, hover: 1.3, pod: 1.4, train: 1.7 }, PAINT = ["#e5322d", "#2f7de0", "#ffffff", "#ffb81f", "#2fa565", "#8b5bd6", "#30363d", "#ff7fa8"];
+  const PTS = [10, 7, 5, 4, 3, 2, 1, 1];
+  const G = { ph: "attract", rd: 0, w: "day", lanes: [], pl: [], cd: 0, time: 0, first: 0, done: 0, shake: 0, ev: [], pop: [] };
+  const hold = { me: 0 }, BN = ["Κοκό", "Πουλάδα", "Κικιρίκος", "Αυγούλα", "Φτερούγα"];
+  let msgT = 0;
+  const say = (a, b, s = 1.2) => {
+    const m = $("msg");
+    m.textContent = a;
+    if (b) {
+      const k = document.createElement("small");
+      k.textContent = b;
+      m.append(k);
+    }
+    msgT = s;
+    m.classList.remove("pop");
+    void m.offsetWidth;
+    m.classList.add("pop");
+  };
+  const mk = (p, n, bot, i) => ({ p, n, bot, c: COL[i % 8], sc: 0, x: START, z: 0, v: 0, st: "run", t: 0, ck: 0, pos: 0, g: 0, run: 0, hit: 0, think: 0, go: false, slop: bot ? rnd(0.03, 8e-3) : 0, nerve: rnd(0.16, -0.07), h: false, face: 0 });
+  const nameOf = (q) => String(q.presence.n || "Κότα").slice(0, 12), humans = () => peers.filter((q) => q.presence.r === "p" && q.presence.n).slice(0, 8);
+  const isHold = (p) => {
+    if (p.p === "me") return +hold.me;
+    const q = peers.find((q2) => q2.peer === p.p);
+    return q ? Math.sign(num(q.presence.h, 0)) : 0;
+  };
+  let REC = {};
+  try {
+    REC = JSON.parse(localStorage.getItem("kotodromos-rec")) || {};
+  } catch (e) {
+  }
+  const seen = {}, t0 = Date.now();
+  let lastPub = "";
+  setInterval(pub2, 80);
+  let V = null;
+  let prev = 0;
+  const press = (v) => {
+    if (mode === "solo") hold.me = v;
+  }, BACK = 0.38, side = (e, el) => {
+    const b = el.getBoundingClientRect();
+    return (e.clientX - b.left) / b.width < BACK ? -1 : 1;
+  };
+  let cid = null;
+  $("cv").addEventListener("pointerdown", (e) => {
+    if (mode !== "solo") return;
+    touch = e.pointerType !== "mouse";
+    try {
+      $("cv").setPointerCapture(e.pointerId);
+    } catch (_) {
+    }
+    cid = e.pointerId;
+    press(side(e, $("cv")));
+  });
+  $("cv").addEventListener("pointermove", (e) => {
+    if (e.pointerId === cid) press(side(e, $("cv")));
+  });
+  for (const n of ["pointerup", "pointercancel"]) addEventListener(n, (e) => {
+    if (e.pointerId === cid) {
+      cid = null;
+      press(0);
+    }
+  });
+  const KD = { Space: 1, ArrowRight: 1, KeyD: 1, ArrowLeft: -1, KeyA: -1 };
+  let kd = null;
+  addEventListener("keydown", (e) => {
+    if (KD[e.code] && mode === "solo" && G.ph !== "end") {
+      e.preventDefault();
+      kd = e.code;
+      press(KD[e.code]);
+    }
+  });
+  addEventListener("keyup", (e) => {
+    if (e.code === kd) {
+      kd = null;
+      press(0);
+    }
+  });
+  addEventListener("blur", () => press(0));
+  addEventListener("contextmenu", (e) => e.preventDefault());
+  $("mSolo").onclick = (e) => {
+    mode = "solo";
+    e.currentTarget.blur();
+    begin2();
+  };
+  $("mTv").onclick = () => goTv2();
+  $("mPh").onclick = () => goPhone2();
+  $("start").onclick = begin2;
+  $("again").onclick = (e) => {
+    e.currentTarget.blur();
+    begin2();
+  };
+  $("mute").onclick = (e) => {
+    mute = !mute;
+    txt("mute", "Ήχος: " + (mute ? "όχι" : "ναι"));
+    e.currentTarget.blur();
+  };
+  $("full").onclick = () => {
+    const r = document.documentElement;
+    (r.requestFullscreen ? r.requestFullscreen() : Promise.reject()).catch(() => {
+      $("full").hidden = true;
+    });
+  };
+  const P = { n: "", g: 0, h: 0, st: "" }, send = (o) => room && room.presence(o).catch(() => {
+  }), buzz = (p) => {
+    try {
+      navigator.vibrate && navigator.vibrate(p);
+    } catch (e) {
+    }
+  };
+  try {
+    $("nm").value = localStorage.getItem("kotodromos-name") || "";
+  } catch (e) {
+  }
+  const host = () => peers.filter((q) => q.presence.r === "tv").sort((a, b) => num(a.presence.t0, 0) - num(b.presence.t0, 0))[0], myId = () => (peers.find((q) => q.sameTab) || {}).peer;
+  $("join").onclick = () => {
+    const n = $("nm").value.trim();
+    if (!n) return txt("pErr", "Γράψε ένα όνομα.");
+    if (!room) return txt("pErr", "Δεν υπάρχει σύνδεση ακόμα. Δοκίμασε σε λίγο.");
+    P.n = n;
+    $("nm").blur();
+    try {
+      localStorage.setItem("kotodromos-name", n);
+    } catch (e) {
+    }
+    send({ r: "p", n, h: 0, g: 0 });
+    phone2();
+  };
+  $("pGo").onclick = () => send({ g: ++P.g });
+  const steer = (e) => {
+    const d = side(e, $("phone"));
+    if (d !== P.h) {
+      P.h = d;
+      buzz(12);
+      send({ h: d });
+      phone2();
+    }
+  };
+  let pid = null;
+  $("phone").addEventListener("pointerdown", (e) => {
+    if ($("pPlay").hidden || pid !== null) return;
+    pid = e.pointerId;
+    try {
+      $("phone").setPointerCapture(pid);
+    } catch (_) {
+    }
+    steer(e);
+  });
+  $("phone").addEventListener("pointermove", (e) => {
+    if (e.pointerId === pid) steer(e);
+  });
+  const lift = (e) => {
+    if (e && e.pointerId !== pid) return;
+    if (pid === null) return;
+    pid = null;
+    P.h = 0;
+    send({ h: 0 });
+    phone2();
+  };
+  for (const n of ["pointerup", "pointercancel"]) $("phone").addEventListener(n, lift);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) lift();
+  });
+  (async () => {
+    try {
+      room = await HUB.use("room");
+    } catch (e) {
+    }
+    if (!room) {
+      txt("conn", "Τα κινητά δεν συνδέονται σε αυτή την προβολή. Μπορείς να παίξεις μόνος από την αρχική.");
+      txt("pErr", "Δεν υπάρχει σύνδεση εδώ.");
+      return;
+    }
+    txt("conn", "");
+    const gone = () => {
+      room = null;
+      txt("conn", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+      txt("pErr", "Η σύνδεση δεν επιτρέπεται σε αυτή την προβολή.");
+    };
+    room.onPeers((c) => {
+      peers = c.peers;
+      if (mode === "tv") inbox2();
+      else phone2();
+    }, gone);
+    pub2();
+  })();
+  try {
+    V = scene2();
+  } catch (e) {
+    console.warn(e);
+  }
+  if (!V) txt("msg", "Χρειάζεται browser με 3D");
+  G.pl = [0, 1, 2, 3, 4].map((i) => mk("x" + i, BN[i], true, i));
+  place2();
+  traffic2(0);
+  G.pl.forEach((p, i) => {
+    p.x = SAFE[i % 3];
+    p.ck = i % 3;
+  });
+  requestAnimationFrame(loop2);
+  HUB.boot(goTv2, goPhone2);
+}
+</script></body></html>
