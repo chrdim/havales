@@ -388,6 +388,196 @@ body:not(.host) #inv {
 #hs:empty {
   display: none;
 }
+#home h1 {
+  text-shadow:
+    0.05em 0em 0 var(--ink),
+    -0.05em 0em 0 var(--ink),
+    0em 0.05em 0 var(--ink),
+    0em -0.05em 0 var(--ink),
+    0.036em 0.036em 0 var(--ink),
+    -0.036em 0.036em 0 var(--ink),
+    0.036em -0.036em 0 var(--ink),
+    -0.036em -0.036em 0 var(--ink),
+    0em 0.09em 0 var(--ink),
+    0.036em 0.08em 0 var(--ink),
+    -0.036em 0.08em 0 var(--ink);
+}
+#mds button:only-of-type {
+  max-width: 640px;
+}
+#hb {
+  display: block !important;
+  padding: 18px !important;
+}
+#hb h2 {
+  font-size: clamp(26px, 3.6vw, 44px);
+  margin: 2px 4px 14px;
+}
+#mds {
+  display: grid;
+  gap: 10px;
+}
+#mds button {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 14px 8px 10px;
+  min-height: 88px;
+  border-radius: 22px;
+  width: 100%;
+}
+#mds svg {
+  width: 104px;
+  height: 70px;
+  grid-row: 1/3;
+}
+#mds b {
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.1;
+  align-self: end;
+}
+#mds small {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.25;
+  align-self: start;
+}
+#mds button:first-child {
+  background: var(--sun);
+}
+#hbt {
+  display: flex;
+  gap: 26px;
+  justify-content: center;
+  margin-top: 6px;
+}
+@media (min-width: 760px) {
+  #mds {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: none;
+    gap: 16px;
+  }
+  #mds button {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    padding: 16px 20px 18px;
+  }
+  #mds svg {
+    width: auto;
+    height: min(15vh, 150px);
+    grid-row: auto;
+  }
+  #mds b {
+    font-size: clamp(20px, 2vw, 30px);
+  }
+  #mds small {
+    font-size: clamp(15px, 1.3vw, 20px);
+  }
+  #hbt {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 700px) {
+  #strip {
+    top: 34% !important;
+  }
+}
+#ent .f {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100%;
+  justify-content: center;
+}
+#ent h2 {
+  font-size: clamp(38px, 11vw, 58px);
+}
+.stp {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 4px 14px;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.stp i {
+  font: 900 22px/44px Commissioner, sans-serif;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  text-align: center;
+  grid-row: 1/3;
+}
+.stp p {
+  align-self: center;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+#adr {
+  font-weight: 900;
+  font-size: clamp(21px, 6.1vw, 30px);
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#kd4 {
+  font: 900 44px Commissioner, sans-serif;
+  letter-spacing: .3em;
+  text-indent: .3em;
+  text-align: center;
+  min-height: 84px;
+  border: 0;
+  border-radius: 22px;
+  padding: 6px;
+  color: var(--ink);
+  background: #fff;
+  width: 100%;
+}
+#kd4::placeholder {
+  color: var(--ink);
+  opacity: .3;
+}
+#eqr {
+  background: #fff;
+  border-radius: 24px;
+  padding: 18px;
+  width: min(100%, 300px);
+  align-self: center;
+}
+#eqr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#ent .txt,
+#meB {
+  align-self: center;
+}
+#snd {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 3vh;
+  z-index: 8;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: clamp(18px, 3vh, 34px);
+  padding: .5em 1em;
+  border-radius: .7em;
+  white-space: nowrap;
+}
 </style></head><body>
 
 <style>
@@ -460,7 +650,9 @@ body:not(.host) #inv {
 }
 </style>
 <section id="home" class="v"><h1>Χαβαλές</h1><div id="strip" aria-hidden="true"></div>
- <div id="hb"><p>Δεκαοκτώ παιχνίδια, με τηλεόραση ή μόνο με τα κινητά.</p><button id="bTv" class="main">Είμαι η τηλεόραση</button><button id="bPh">Είμαι το κινητό</button><button id="bNo">Χωρίς τηλεόραση</button><button id="bSo">Παίζω μόνος</button><button id="bHw">Οδηγίες</button></div></section>
+ <div id="hb"><h2>Πώς θα παίξετε;</h2><div id="mds"><button id="bTv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 106" aria-hidden="true"><rect x="18" y="6" width="124" height="76" rx="12" fill="#0e1450"/><rect x="26" y="14" width="108" height="60" rx="6" fill="#4cc9ff"/><clipPath id="tvk"><rect x="26" y="14" width="108" height="60" rx="6"/></clipPath><g clip-path="url(#tvk)"><ellipse cx="80" cy="84" rx="80" ry="26" fill="#8fe04f"/><g transform="translate(56 74)"><ellipse cx="-8.06" cy="-0.63" rx="5.46" ry="2.94" fill="#bf5349" stroke="#0e1450" stroke-width="2.52"/><ellipse cx="8.06" cy="-0.63" rx="5.46" ry="2.94" fill="#bf5349" stroke="#0e1450" stroke-width="2.52"/><path d="M-12.35 -18.85Q-19.38 -10.58 -20.11 -4.83" fill="none" stroke="#0e1450" stroke-width="7.98" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12.35 -18.85Q-19.38 -10.58 -20.11 -4.83" fill="none" stroke="#ff6f61" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.35 -18.85Q20.33 -24.14 22.01 -31.94" fill="none" stroke="#0e1450" stroke-width="7.98" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.35 -18.85Q20.33 -24.14 22.01 -31.94" fill="none" stroke="#ff6f61" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="b0"><path d="M-15.79 -2.52Q-19.15 -15.42 -14.45 -29.99C-10.42 -47.12 10.42 -47.12 14.45 -29.99Q19.15 -15.42 15.79 -2.52Q0 2.57 -15.79 -2.52Z"/></clipPath><path d="M-15.79 -2.52Q-19.15 -15.42 -14.45 -29.99C-10.42 -47.12 10.42 -47.12 14.45 -29.99Q19.15 -15.42 15.79 -2.52Q0 2.57 -15.79 -2.52Z" fill="#ff6f61"/><g clip-path="url(#b0)"><ellipse cx="-7.06" cy="-35.99" rx="5.04" ry="3.86" fill="#fff" fill-opacity=".35" transform="rotate(-28 -7.06 -35.99)"/><ellipse cx="8.4" cy="-4.28" rx="18.48" ry="10.28" fill="#0e1450" fill-opacity=".1"/></g><path d="M-15.79 -2.52Q-19.15 -15.42 -14.45 -29.99C-10.42 -47.12 10.42 -47.12 14.45 -29.99Q19.15 -15.42 15.79 -2.52Q0 2.57 -15.79 -2.52Z" fill="none" stroke="#0e1450" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round"/><path d="M-9.98 -28.13A3.36 3.36 0 0 1 -3.46 -28.13" fill="none" stroke="#0e1450" stroke-width="3.02" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.46 -28.13A3.36 3.36 0 0 1 9.98 -28.13" fill="none" stroke="#0e1450" stroke-width="3.02" stroke-linecap="round" stroke-linejoin="round"/><path d="M-5.88 -19.74Q0 -21 5.88 -19.74Q4.2 -10.92 0 -10.92Q-4.2 -10.92 -5.88 -19.74Z" fill="#7a1238" stroke="#0e1450" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-13.65" rx="2.52" ry="1.47" fill="#ff7b9d"/><ellipse cx="-11.76" cy="-22.68" rx="2.1" ry="1.34" fill="#ff3c6e" fill-opacity=".32"/><ellipse cx="11.76" cy="-22.68" rx="2.1" ry="1.34" fill="#ff3c6e" fill-opacity=".32"/></g><g transform="translate(104 74)"><ellipse cx="-8.06" cy="-0.63" rx="5.46" ry="2.94" fill="#bf9e2f" stroke="#0e1450" stroke-width="2.52"/><ellipse cx="8.06" cy="-0.63" rx="5.46" ry="2.94" fill="#bf9e2f" stroke="#0e1450" stroke-width="2.52"/><path d="M-12.35 -18.85Q-20.33 -24.14 -22.01 -31.94" fill="none" stroke="#0e1450" stroke-width="7.98" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12.35 -18.85Q-20.33 -24.14 -22.01 -31.94" fill="none" stroke="#ffd23f" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.35 -18.85Q19.38 -10.58 20.11 -4.83" fill="none" stroke="#0e1450" stroke-width="7.98" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.35 -18.85Q19.38 -10.58 20.11 -4.83" fill="none" stroke="#ffd23f" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="b1"><path d="M-15.79 -2.52Q-19.15 -15.42 -14.45 -29.99C-10.42 -47.12 10.42 -47.12 14.45 -29.99Q19.15 -15.42 15.79 -2.52Q0 2.57 -15.79 -2.52Z"/></clipPath><path d="M-15.79 -2.52Q-19.15 -15.42 -14.45 -29.99C-10.42 -47.12 10.42 -47.12 14.45 -29.99Q19.15 -15.42 15.79 -2.52Q0 2.57 -15.79 -2.52Z" fill="#ffd23f"/><g clip-path="url(#b1)"><ellipse cx="-7.06" cy="-35.99" rx="5.04" ry="3.86" fill="#fff" fill-opacity=".35" transform="rotate(-28 -7.06 -35.99)"/><ellipse cx="8.4" cy="-4.28" rx="18.48" ry="10.28" fill="#0e1450" fill-opacity=".1"/></g><path d="M-15.79 -2.52Q-19.15 -15.42 -14.45 -29.99C-10.42 -47.12 10.42 -47.12 14.45 -29.99Q19.15 -15.42 15.79 -2.52Q0 2.57 -15.79 -2.52Z" fill="none" stroke="#0e1450" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-6.72" cy="-28.98" rx="4.83" ry="5.25" fill="#fff" stroke="#0e1450" stroke-width="2.02"/><ellipse cx="-6.72" cy="-28.98" rx="2.35" ry="2.35" fill="#0e1450"/><ellipse cx="-7.39" cy="-29.86" rx="0.76" ry="0.76" fill="#fff"/><ellipse cx="6.72" cy="-28.98" rx="4.83" ry="5.25" fill="#fff" stroke="#0e1450" stroke-width="2.02"/><ellipse cx="6.72" cy="-28.98" rx="2.35" ry="2.35" fill="#0e1450"/><ellipse cx="6.05" cy="-29.86" rx="0.76" ry="0.76" fill="#fff"/><path d="M-5.88 -19.74Q0 -21 5.88 -19.74Q4.2 -10.92 0 -10.92Q-4.2 -10.92 -5.88 -19.74Z" fill="#7a1238" stroke="#0e1450" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-13.65" rx="2.52" ry="1.47" fill="#ff7b9d"/><ellipse cx="-11.76" cy="-22.68" rx="2.1" ry="1.34" fill="#ff3c6e" fill-opacity=".32"/><ellipse cx="11.76" cy="-22.68" rx="2.1" ry="1.34" fill="#ff3c6e" fill-opacity=".32"/></g></g><rect x="66" y="82" width="28" height="8" rx="2" fill="#0e1450"/><rect x="48" y="89" width="64" height="8" rx="4" fill="#0e1450"/><rect x="4" y="72" width="20" height="32" rx="5" fill="#fff" stroke="#0e1450" stroke-width="4"/><rect x="9" y="79" width="10" height="15" rx="2" fill="#ff6f61"/><rect x="136" y="72" width="20" height="32" rx="5" fill="#fff" stroke="#0e1450" stroke-width="4"/><rect x="141" y="79" width="10" height="15" rx="2" fill="#ffd23f"/></svg><b>Στην τηλεόραση</b><small>Μεγάλη οθόνη, και τα κινητά σας για χειριστήρια</small></button><button id="bNo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 106" aria-hidden="true"><g transform="translate(48 100)"><ellipse cx="-15.74" cy="-1.23" rx="10.66" ry="5.74" fill="#bf9e2f" stroke="#0e1450" stroke-width="4.1"/><ellipse cx="15.74" cy="-1.23" rx="10.66" ry="5.74" fill="#bf9e2f" stroke="#0e1450" stroke-width="4.1"/><path d="M-24.11 -36.8Q-37.84 -20.66 -39.27 -9.43" fill="none" stroke="#0e1450" stroke-width="14.76" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24.11 -36.8Q-37.84 -20.66 -39.27 -9.43" fill="none" stroke="#ffd23f" stroke-width="6.56" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(54.27 -22.94) rotate(8)"><rect x="-8.2" y="-21.32" width="16.4" height="27.88" rx="3.28" fill="#fff" stroke="#0e1450" stroke-width="4.1"/><rect x="-4.92" y="-17.22" width="9.84" height="16.4" rx="1.23" fill="#4cc9ff"/></g><path d="M24.11 -36.8Q45.34 -27.41 54.27 -22.94" fill="none" stroke="#0e1450" stroke-width="14.76" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.11 -36.8Q45.34 -27.41 54.27 -22.94" fill="none" stroke="#ffd23f" stroke-width="6.56" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="b2"><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z"/></clipPath><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z" fill="#ffd23f"/><g clip-path="url(#b2)"><ellipse cx="-13.78" cy="-70.26" rx="9.84" ry="7.53" fill="#fff" fill-opacity=".35" transform="rotate(-28 -13.78 -70.26)"/><ellipse cx="16.4" cy="-8.36" rx="36.08" ry="20.07" fill="#0e1450" fill-opacity=".1"/></g><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z" fill="none" stroke="#0e1450" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-13.12" cy="-56.58" rx="9.43" ry="10.25" fill="#fff" stroke="#0e1450" stroke-width="3.28"/><ellipse cx="-13.12" cy="-56.58" rx="4.59" ry="4.59" fill="#0e1450"/><ellipse cx="-14.43" cy="-58.3" rx="1.48" ry="1.48" fill="#fff"/><ellipse cx="13.12" cy="-56.58" rx="9.43" ry="10.25" fill="#fff" stroke="#0e1450" stroke-width="3.28"/><ellipse cx="13.12" cy="-56.58" rx="4.59" ry="4.59" fill="#0e1450"/><ellipse cx="11.81" cy="-58.3" rx="1.48" ry="1.48" fill="#fff"/><path d="M-11.48 -38.54Q0 -41 11.48 -38.54Q8.2 -21.32 0 -21.32Q-8.2 -21.32 -11.48 -38.54Z" fill="#7a1238" stroke="#0e1450" stroke-width="4.71" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-26.65" rx="4.92" ry="2.87" fill="#ff7b9d"/><ellipse cx="-22.96" cy="-44.28" rx="4.1" ry="2.62" fill="#ff3c6e" fill-opacity=".32"/><ellipse cx="22.96" cy="-44.28" rx="4.1" ry="2.62" fill="#ff3c6e" fill-opacity=".32"/></g><g transform="translate(160 0) scale(-1 1)"><g transform="translate(42 100)"><ellipse cx="-15.74" cy="-1.23" rx="10.66" ry="5.74" fill="#6ba83b" stroke="#0e1450" stroke-width="4.1"/><ellipse cx="15.74" cy="-1.23" rx="10.66" ry="5.74" fill="#6ba83b" stroke="#0e1450" stroke-width="4.1"/><path d="M-24.11 -36.8Q-37.84 -20.66 -39.27 -9.43" fill="none" stroke="#0e1450" stroke-width="14.76" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24.11 -36.8Q-37.84 -20.66 -39.27 -9.43" fill="none" stroke="#8fe04f" stroke-width="6.56" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(54.27 -22.94) rotate(8)"><rect x="-8.2" y="-21.32" width="16.4" height="27.88" rx="3.28" fill="#fff" stroke="#0e1450" stroke-width="4.1"/><rect x="-4.92" y="-17.22" width="9.84" height="16.4" rx="1.23" fill="#4cc9ff"/></g><path d="M24.11 -36.8Q45.34 -27.41 54.27 -22.94" fill="none" stroke="#0e1450" stroke-width="14.76" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.11 -36.8Q45.34 -27.41 54.27 -22.94" fill="none" stroke="#8fe04f" stroke-width="6.56" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="b3"><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z"/></clipPath><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z" fill="#8fe04f"/><g clip-path="url(#b3)"><ellipse cx="-13.78" cy="-70.26" rx="9.84" ry="7.53" fill="#fff" fill-opacity=".35" transform="rotate(-28 -13.78 -70.26)"/><ellipse cx="16.4" cy="-8.36" rx="36.08" ry="20.07" fill="#0e1450" fill-opacity=".1"/></g><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z" fill="none" stroke="#0e1450" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19.48 -54.92A6.56 6.56 0 0 1 -6.76 -54.92" fill="none" stroke="#0e1450" stroke-width="4.92" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.76 -54.92A6.56 6.56 0 0 1 19.48 -54.92" fill="none" stroke="#0e1450" stroke-width="4.92" stroke-linecap="round" stroke-linejoin="round"/><path d="M-11.48 -38.54Q0 -41 11.48 -38.54Q8.2 -21.32 0 -21.32Q-8.2 -21.32 -11.48 -38.54Z" fill="#7a1238" stroke="#0e1450" stroke-width="4.71" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="0" cy="-26.65" rx="4.92" ry="2.87" fill="#ff7b9d"/><ellipse cx="-22.96" cy="-44.28" rx="4.1" ry="2.62" fill="#ff3c6e" fill-opacity=".32"/><ellipse cx="22.96" cy="-44.28" rx="4.1" ry="2.62" fill="#ff3c6e" fill-opacity=".32"/></g></g></svg><b>Μόνο με τα κινητά</b><small>Με φίλους, ο καθένας από το δικό του</small></button><button id="bSo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 106" aria-hidden="true"><g transform="translate(48 100)"><ellipse cx="-15.74" cy="-1.23" rx="10.66" ry="5.74" fill="#bf9e2f" stroke="#0e1450" stroke-width="4.1"/><ellipse cx="15.74" cy="-1.23" rx="10.66" ry="5.74" fill="#bf9e2f" stroke="#0e1450" stroke-width="4.1"/><path d="M-24.11 -36.8Q-37.84 -20.66 -39.27 -9.43" fill="none" stroke="#0e1450" stroke-width="14.76" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24.11 -36.8Q-37.84 -20.66 -39.27 -9.43" fill="none" stroke="#ffd23f" stroke-width="6.56" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.11 -36.8Q37.84 -20.66 39.27 -9.43" fill="none" stroke="#0e1450" stroke-width="14.76" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.11 -36.8Q37.84 -20.66 39.27 -9.43" fill="none" stroke="#ffd23f" stroke-width="6.56" stroke-linecap="round" stroke-linejoin="round"/><clipPath id="b4"><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z"/></clipPath><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z" fill="#ffd23f"/><g clip-path="url(#b4)"><ellipse cx="-13.78" cy="-70.26" rx="9.84" ry="7.53" fill="#fff" fill-opacity=".35" transform="rotate(-28 -13.78 -70.26)"/><ellipse cx="16.4" cy="-8.36" rx="36.08" ry="20.07" fill="#0e1450" fill-opacity=".1"/></g><path d="M-30.83 -4.1Q-37.39 -30.11 -28.21 -58.55C-20.34 -92 20.34 -92 28.21 -58.55Q37.39 -30.11 30.83 -4.1Q0 5.02 -30.83 -4.1Z" fill="none" stroke="#0e1450" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-13.12" cy="-56.58" rx="9.43" ry="10.25" fill="#fff" stroke="#0e1450" stroke-width="3.28"/><ellipse cx="-10.17" cy="-56.58" rx="4.59" ry="4.59" fill="#0e1450"/><ellipse cx="-11.48" cy="-58.3" rx="1.48" ry="1.48" fill="#fff"/><path d="M-22.96 -70.52L-4.1 -64.78" fill="none" stroke="#0e1450" stroke-width="6.15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="13.12" cy="-56.58" rx="9.43" ry="10.25" fill="#fff" stroke="#0e1450" stroke-width="3.28"/><ellipse cx="16.07" cy="-56.58" rx="4.59" ry="4.59" fill="#0e1450"/><ellipse cx="14.76" cy="-58.3" rx="1.48" ry="1.48" fill="#fff"/><path d="M22.96 -70.52L4.1 -64.78" fill="none" stroke="#0e1450" stroke-width="6.15" stroke-linecap="round" stroke-linejoin="round"/><path d="M-6.56 -32.8Q3.28 -31.16 9.84 -39.36" fill="none" stroke="#0e1450" stroke-width="4.71" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M116 34V18" stroke="#0e1450" stroke-width="5"/><ellipse cx="116" cy="14" rx="7" ry="7" fill="#ff6f61" stroke="#0e1450" stroke-width="4"/><rect x="86" y="34" width="60" height="62" rx="14" fill="#c9d2ea" stroke="#0e1450" stroke-width="4.5"/><rect x="95" y="46" width="42" height="22" rx="8" fill="#0e1450"/><ellipse cx="107" cy="57" rx="5" ry="6" fill="#8fe04f"/><ellipse cx="125" cy="57" rx="5" ry="6" fill="#8fe04f"/><path d="M103 81H129M112 77V85M120 77V85" stroke="#0e1450" stroke-width="4" stroke-linecap="round"/><rect x="94" y="95" width="16" height="8" rx="4" fill="#0e1450"/><rect x="122" y="95" width="16" height="8" rx="4" fill="#0e1450"/></svg><b>Μόνος μου</b><small>Εναντίον του υπολογιστή, τώρα αμέσως</small></button></div><div id="hbt"><button id="bPh" class="txt">Έχω κωδικό</button><button id="bHw" class="txt">Οδηγίες</button></div></div></section>
+<section id="ent" class="v" hidden><div class="f"><h2 id="eh"></h2><div class="stp" id="e1"><i>1</i><p>Στον browser της τηλεόρασης γράψε:</p><b id="adr"></b></div><div class="stp" id="e2"><i>2</i><p>Σκάναρε με την κάμερα το QR που θα δείξει, ή γράψε εδώ τον κωδικό.</p></div><input id="kd4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Κωδικός"><div id="eqr" hidden></div><p id="ep" role="status"></p><button id="eB" class="txt">Πίσω</button></div></section>
+<div id="snd" hidden>Πάτα ΟΚ στο τηλεκοντρόλ για να ανοίξει ο ήχος</div>
 <div id="night" role="dialog" aria-label="Σκορ βραδιάς" hidden><h2 id="nh"></h2><p id="ns"></p><div id="nl"></div><div id="nb"></div></div>
 
 <style>
@@ -658,7 +850,7 @@ body:not(.host) #inv {
   }
 }
 </style>
-<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="rnd" class="main">Στην τύχη</button><button id="hwT" class="hw">Οδηγίες</button><button id="inv" class="main">Στείλε link</button><button id="nTv">Σκορ βραδιάς</button><button id="full">Πλήρης οθόνη</button><button id="tvBack">Αρχική</button></div></div><div class="grid" id="gTv"></div></section>
+<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="rnd" class="main">Στην τύχη</button><button id="hwT" class="hw">Οδηγίες</button><button id="inv" class="main">Στείλε link</button><button id="nTv">Σκορ βραδιάς</button><button id="full">Πλήρης οθόνη</button><button id="tvBack">Άλλος τρόπος</button></div></div><div class="grid" id="gTv"></div></section>
 
 <style>
 #solo h2,
@@ -762,7 +954,7 @@ body:not(.host) #inv {
 }
 </style>
 <section id="solo" class="v" hidden><div><button id="soBack" class="txt">Αρχική</button><h2 id="soh">Τι παίζουμε;</h2><button id="hwS" class="hw">Οδηγίες</button></div><div class="grid" id="gSo"></div></section>
-<section id="me" class="v" hidden><div class="f"><h2>Πώς σε λένε;</h2><input id="kod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Κωδικός τηλεόρασης" aria-label="Κωδικός τηλεόρασης"><input id="nm" maxlength="12" autocomplete="off" placeholder="Το όνομά σου" aria-label="Το όνομά σου"><fieldset id="sw"><legend>Διάλεξε χρώμα, θα το έχεις παντού</legend></fieldset><button id="ok" class="main">Μπαίνω</button><p id="err" role="status"></p></div></section>
+<section id="me" class="v" hidden><div class="f"><h2>Πώς σε λένε;</h2><input id="kod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Κωδικός τηλεόρασης" aria-label="Κωδικός τηλεόρασης"><input id="nm" maxlength="12" autocomplete="off" placeholder="Το όνομά σου" aria-label="Το όνομά σου"><fieldset id="sw"><legend>Διάλεξε χρώμα, θα το έχεις παντού</legend></fieldset><button id="ok" class="main">Μπαίνω</button><p id="err" role="status"></p><button id="meB" class="txt">Πίσω</button></div></section>
 <section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><span id="hs"></span><button id="edit" class="txt">Αλλαγή</button></div><button id="nPh" hidden>Σκορ βραδιάς</button><h2 id="lh"></h2><p id="lt"></p><button id="rndP" class="main">Διάλεξε στην τύχη</button><button id="hwL" class="hw">Οδηγίες</button><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
 
 <style>
@@ -1657,7 +1849,48 @@ const NET = (() => {
 <script src="how/data.js"></script>
 <script>
 {
-  let players2 = function() {
+  let ent2 = function(k) {
+    show("ent");
+    $("e1").hidden = $("e2").hidden = k !== "tv";
+    $("kd4").hidden = k === "qr";
+    $("eqr").hidden = k !== "qr";
+    txt("eh", { tv: "Άνοιξέ το στην τηλεόραση", kod: "Γράψε τον κωδικό", qr: "Πιάσε το κινητό σου" }[k]);
+    txt("ep", { tv: "", kod: "Είναι ο τετραψήφιος που δείχνει η τηλεόραση ή το κινητό που έστησε το παιχνίδι.", qr: "Σκάναρε με την κάμερα και διάλεξε «Μόνο με τα κινητά»." }[k]);
+    txt("adr", URL_.replace(/^https?:\/\//, "").replace(/\/$/, ""));
+    if (k === "qr") {
+      const z = qrcode(0, "M");
+      z.addData(URL_);
+      z.make();
+      $("eqr").innerHTML = z.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    }
+    if (k === "kod") $("kd4").focus();
+  }, sound2 = function() {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    let a;
+    try {
+      a = new C();
+    } catch (e) {
+      return;
+    }
+    const t = setInterval(() => {
+      const ua = navigator.userActivation;
+      if (a.state === "running" || ua && ua.hasBeenActive) {
+        $("snd").hidden = true;
+        clearInterval(t);
+        a.close && a.close();
+        try {
+          window.__wake();
+        } catch (e) {
+        }
+        return;
+      }
+      $("snd").hidden = false;
+      const r = a.resume();
+      r && r.catch && r.catch(() => {
+      });
+    }, 700);
+  }, players2 = function() {
     const used = /* @__PURE__ */ new Set(), l = peers.filter((q) => q.presence && q.presence.hr === "p" && typeof q.presence.n === "string" && q.presence.n && !(q.presence.id && peers.some((o) => o !== q && o.presence && o.presence.hr === "p" && o.presence.id === q.presence.id && num(o.presence.ld) > num(q.presence.ld)))).sort((a, b) => num(a.presence.jt) - num(b.presence.jt) || (a.peer < b.peer ? -1 : 1)).slice(0, 8).map((q) => ({ q, peer: q.peer, n: q.presence.n.slice(0, 12), want: Math.max(0, Math.min(7, Math.floor(num(q.presence.ci)))), ci: -1 }));
     l.forEach((p) => {
       if (!used.has(p.want)) {
@@ -1884,8 +2117,8 @@ const NET = (() => {
       $("hi").style.setProperty("--c", COL[p.ci][0]);
       txt("hn", p.n);
       const lead = p === pl[0];
-      txt("lh", !h ? "Πού είναι η τηλεόραση;" : lead ? "Διάλεξε παιχνίδι" : "Είσαι μέσα");
-      txt("lt", !h ? "Άνοιξε τον Χαβαλέ στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»." : lead ? "Μπήκες πρώτα, οπότε διαλέγεις για όλους. Περίμενε να μπουν και οι άλλοι." : "Παιχνίδι διαλέγει: " + pl[0].n + ". Κοίτα την τηλεόραση.");
+      txt("lh", !h ? "Χάθηκε το παιχνίδι" : lead ? "Διάλεξε παιχνίδι" : "Είσαι μέσα");
+      txt("lt", !h ? "Η οθόνη που το έστησε έκλεισε. Ανοίξτε το ξανά και σκανάρετε." : lead ? "Μπήκες πρώτα, οπότε διαλέγεις για όλους. Περίμενε να μπουν και οι άλλοι." : "Παιχνίδι διαλέγει: " + pl[0].n + ". Κοίτα την τηλεόραση.");
       $("gPh").hidden = !howP && (!h || !lead);
       $("rndP").hidden = howP || !h || !lead;
       if (howP) {
@@ -2202,7 +2435,7 @@ const NET = (() => {
     f.src = "g/" + cur.id + ".html";
     $("vw").append(f, i);
   };
-  var players = players2, cards = cards2, open_ = open_2, close_ = close_2, feed = feed2, count = count2, drawQr = drawQr2, goTv = goTv2, startTv = startTv2, lobbyTv = lobbyTv2, goPhone = goPhone2, enter = enter2, draw = draw2, howOpen = howOpen2, howFit = howFit2, howClose = howClose2, howTick = howTick2, howView = howView2, howTv = howTv2, howReady = howReady2, howPhone = howPhone2, howPick = howPick2, ranks = ranks2, night = night2, confetti = confetti2, goHost = goHost2, dropV = dropV2, openV = openV2;
+  var ent = ent2, sound = sound2, players = players2, cards = cards2, open_ = open_2, close_ = close_2, feed = feed2, count = count2, drawQr = drawQr2, goTv = goTv2, startTv = startTv2, lobbyTv = lobbyTv2, goPhone = goPhone2, enter = enter2, draw = draw2, howOpen = howOpen2, howFit = howFit2, howClose = howClose2, howTick = howTick2, howView = howView2, howTv = howTv2, howReady = howReady2, howPhone = howPhone2, howPick = howPick2, ranks = ranks2, night = night2, confetti = confetti2, goHost = goHost2, dropV = dropV2, openV = openV2;
   const URL_ = location.href.split("#")[0].split("?")[0].replace(/index\.html$/, "");
   const GAMES = [
     { id: "mpogia", n: "Μπογιατζήδες", s: "Βάψε το μεγαλύτερο κομμάτι", h: "Βάφεις ό,τι πατάς. Το κουμπί πετάει τον κουβά και κάνει μεγάλο λεκέ." },
@@ -2229,9 +2462,14 @@ const NET = (() => {
     t = String(t);
     if ($(i).textContent !== t) $(i).textContent = t;
   }, num = (v, d = 0) => typeof v === "number" && isFinite(v) ? v : d, game = (id) => GAMES.find((g) => g.id === id);
+  const DEV = (() => {
+    const u = navigator.userAgent, t = navigator.maxTouchPoints || 0;
+    if (/SMART-?TV|SmartTV|Tizen(?!.*Mobile)|Web0S|WebOS\.TV|NetCast|HbbTV|BRAVIA|\bAFT[A-Z]|CrKey|Google ?TV|Android ?TV|Viera|VIDAA|MiTV|MIBOX|SHIELD|Roku|TV Safari|TV Bro|PlayStation|Xbox/i.test(u) || /Android/.test(u) && !t && innerWidth >= 900) return "tv";
+    return matchMedia("(pointer:coarse)").matches || innerWidth < 700 ? "touch" : "pc";
+  })();
   let want = false, mode = "home", room = null, peers = [], cur = null, pick = 0, editing = false, me = { n: "", ci: 0, jt: 0, id: "" }, wins = {};
   const ld = Date.now();
-  const show_ = (i, v) => $(i).hidden = !v, show = (v) => ["home", "tv", "solo", "me", "lob", "play"].forEach((i) => $(i).hidden = i !== v);
+  const show_ = (i, v) => $(i).hidden = !v, show = (v) => ["home", "ent", "tv", "solo", "me", "lob", "play"].forEach((i) => $(i).hidden = i !== v);
   const load = (s, k) => {
     try {
       return JSON.parse(s.getItem(k));
@@ -2326,7 +2564,7 @@ const NET = (() => {
     }
     if (!NET.ok) {
       want = true;
-      return txt("err", "Ψάχνω την τηλεόραση…");
+      return txt("err", "Ψάχνω το παιχνίδι…");
     }
     want = false;
     const o = players2();
@@ -2366,8 +2604,8 @@ const NET = (() => {
       hw && (hw.g = 1);
     }
   };
-  $("bTv").onclick = goTv2;
-  $("bPh").onclick = () => goPhone2("");
+  $("bTv").onclick = () => DEV === "touch" ? ent2("tv") : goTv2();
+  $("bPh").onclick = () => ent2("kod");
   $("bSo").onclick = () => {
     mode = "solo";
     $("hwS").hidden = !Object.keys(HD).length;
@@ -2376,7 +2614,7 @@ const NET = (() => {
     show("solo");
   };
   $("tvBack").onclick = () => {
-    location.hash = "";
+    history.replaceState(null, "", location.pathname + (DEV === "tv" ? "#menu" : ""));
     location.reload();
   };
   $("soBack").onclick = () => {
@@ -2460,7 +2698,7 @@ const NET = (() => {
     draw2();
   });
   NET.onState((k) => {
-    const tv = { wait: "Ανοίγω δωμάτιο…", open: "", off: "Δεν υπάρχει σύνδεση στο ίντερνετ, ξαναδοκιμάζω…", bad: "Αυτός ο browser δεν μπορεί να συνδεθεί με τα κινητά." }[k], ph = { wait: "Ψάχνω την τηλεόραση…", open: "", none: "Δεν βρίσκω την τηλεόραση. Έλεγξε τον κωδικό και ότι είναι ανοιχτή στον Χαβαλέ.", off: "Δεν υπάρχει σύνδεση, ξαναδοκιμάζω…", lost: "Χάθηκε η σύνδεση, ξαναμπαίνω…", bad: "Αυτός ο browser δεν υποστηρίζεται. Δοκίμασε Safari ή Chrome." }[k];
+    const tv = { wait: "Ανοίγω δωμάτιο…", open: "", off: "Δεν υπάρχει σύνδεση στο ίντερνετ, ξαναδοκιμάζω…", bad: "Αυτός ο browser δεν μπορεί να συνδεθεί με τα κινητά." }[k], ph = { wait: "Ψάχνω το παιχνίδι…", open: "", none: "Δεν βρίσκω το παιχνίδι. Έλεγξε τον κωδικό και ότι είναι ακόμα ανοιχτό.", off: "Δεν υπάρχει σύνδεση, ξαναδοκιμάζω…", lost: "Χάθηκε η σύνδεση, ξαναμπαίνω…", bad: "Αυτός ο browser δεν υποστηρίζεται. Δοκίμασε Safari ή Chrome." }[k];
     if (mode === "tv") {
       txt("conn", tv || "");
       if (k === "open") drawQr2();
@@ -2489,6 +2727,21 @@ const NET = (() => {
     ntNew = true;
     send({ nt: ntPub() });
   };
+  $("kd4").oninput = () => {
+    const v = $("kd4").value.replace(/\D/g, "").slice(0, 4);
+    $("kd4").value = v;
+    if (v.length === 4) {
+      $("kd4").blur();
+      goPhone2(v);
+    }
+  };
+  $("eB").onclick = $("meB").onclick = () => {
+    history.replaceState(null, "", location.pathname);
+    location.reload();
+  };
+  if (DEV === "tv") $("bNo").hidden = $("bPh").hidden = true;
+  if (DEV === "pc") $("bTv").querySelector("b").textContent = "Σε αυτή την οθόνη";
+  if (location.hash === "#local") $("meB").hidden = true;
   let nf = 0;
   const ntDo = (k) => {
     if (k === "@f") {
@@ -2619,7 +2872,7 @@ const NET = (() => {
     night2(h && h.presence.nt || { n: 0, l: [] }, { lead: !!lead && lead.peer === mine(), go: (k) => send({ pk: { id: k, c: ++pick } }) });
   };
   $("nTv").onclick = () => ntDo("@n");
-  $("bNo").onclick = goHost2;
+  $("bNo").onclick = () => DEV === "touch" ? goHost2() : ent2("qr");
   $("inv").onclick = () => {
     const u = URL_ + "#" + NET.code;
     (navigator.share ? navigator.share({ title: "Χαβαλές", text: "Έλα να παίξουμε", url: u }) : navigator.clipboard ? navigator.clipboard.writeText(u).then(() => {
@@ -2634,7 +2887,10 @@ const NET = (() => {
     if (h === "local") goPhone2("local");
     else if (h === "host") goHost2();
     else if (/^\d{4}$/.test(h)) goPhone2(h);
-    else if (h === "tv") goTv2();
+    else if (h === "tv" || h === "" && DEV === "tv") {
+      goTv2();
+      sound2();
+    }
   }
   addEventListener("hashchange", () => location.reload());
 }
