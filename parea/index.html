@@ -2,7 +2,7 @@
 <html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Παρέα</title>
-<meta name="description" content="Παιχνίδια για γέλιο, χωρίς πόντους, με τηλεόραση ή μόνο με τα κινητά.">
+<meta name="description" content="Είκοσι ένα παιχνίδια για γέλιο, χωρίς πόντους, με τηλεόραση ή μόνο με τα κινητά.">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;900&display=swap">
 <script>if(self.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};if(![].flat)Array.prototype.flat=function(){return[].concat(...this)};if(!Object.fromEntries)Object.fromEntries=e=>{const o={};for(const[k,v]of e)o[k]=v;return o};if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...a){this.textContent='';this.append(...a)};</script>
@@ -100,6 +100,31 @@ section.v {
     animation: none !important;
     transition: none !important;
   }
+}
+@media (min-width: 821px) {
+  #tv .grid {
+    grid-template-rows: repeat(5, minmax(0, 1fr)) !important;
+  }
+  #gTv .gm img {
+    height: 78% !important;
+  }
+  .gm[data-id=tilefono] img {
+    object-position: 50% 35% !important;
+  }
+  #gTv .gm[data-id=psema] img {
+    height: 62% !important;
+    object-position: 50% 92% !important;
+  }
+  #gTv .gm:nth-child(1),
+  #gTv .gm:nth-child(8),
+  #gTv .gm:nth-child(14),
+  #gTv .gm:nth-child(21) {
+    grid-column: span 2;
+  }
+}
+.gm img {
+  height: 72% !important;
+  object-position: 50% 78%;
 }
 #gTv,
 #gPh {
@@ -496,7 +521,7 @@ body:not(.host) #inv {
 }
 </style>
 <section id="home" class="v"><h1>Παρέα</h1><div id="strip" aria-hidden="true"></div>
- <div id="hb"><p>Παιχνίδια για γέλιο, χωρίς πόντους. Με τηλεόραση ή μόνο με τα κινητά.</p><button id="bTv" class="main">Είμαι η τηλεόραση</button><button id="bPh">Είμαι το κινητό</button><button id="bNo">Χωρίς τηλεόραση</button><button id="bSo" hidden>Παίζω μόνος</button><button id="bHw">Οδηγίες</button></div></section>
+ <div id="hb"><p>Είκοσι ένα παιχνίδια για γέλιο, χωρίς πόντους. Με τηλεόραση ή μόνο με τα κινητά.</p><button id="bTv" class="main">Είμαι η τηλεόραση</button><button id="bPh">Είμαι το κινητό</button><button id="bNo">Χωρίς τηλεόραση</button><button id="bSo" hidden>Παίζω μόνος</button><button id="bHw">Οδηγίες</button></div></section>
 <div id="night" role="dialog" aria-label="Σκορ βραδιάς" hidden><h2 id="nh"></h2><p id="ns"></p><div id="nl"></div><div id="nb"></div></div>
 
 <style>
@@ -1686,6 +1711,7 @@ const NET = (() => {
   };
 })();
 </script>
+<script src="how/data.js"></script>
 <script>
 {
   let players2 = function() {
@@ -2232,7 +2258,27 @@ const NET = (() => {
   var players = players2, cards = cards2, open_ = open_2, close_ = close_2, feed = feed2, count = count2, drawQr = drawQr2, goTv = goTv2, startTv = startTv2, lobbyTv = lobbyTv2, goPhone = goPhone2, enter = enter2, draw = draw2, howOpen = howOpen2, howFit = howFit2, howClose = howClose2, howTick = howTick2, howView = howView2, howTv = howTv2, howReady = howReady2, howPhone = howPhone2, howPick = howPick2, ranks = ranks2, night = night2, confetti = confetti2, goHost = goHost2, dropV = dropV2, openV = openV2;
   const URL_ = location.href.split("#")[0].split("?")[0].replace(/index\.html$/, "");
   const GAMES = [
-    { id: "tilefono", n: "Χαλασμένο τηλέφωνο", s: "Γράψε, ζωγράφισε, μάντεψε. Από 3 άτομα", h: "Γράφεις μια φράση, ο επόμενος τη ζωγραφίζει, ο άλλος μαντεύει τι βλέπει.", min: 3 }
+    { id: "tilefono", n: "Χαλασμένο τηλέφωνο", s: "Γράψε, ζωγράφισε, μάντεψε. Από 3 άτομα", h: "Γράφεις μια φράση, ο επόμενος τη ζωγραφίζει, ο άλλος μαντεύει τι βλέπει.", min: 3 },
+    { id: "kataskopos", n: "Ο κατάσκοπος", s: "Ένας δεν ξέρει πού βρίσκεστε", h: "Κοίτα κρυφά το κινητό σου. Ρωτάτε ο ένας τον άλλον και ψάχνετε ποιος κάνει πως ξέρει.", min: 3 },
+    { id: "poios", n: "Ποιος από εμάς;", s: "Ψηφίστε τον πιο πιθανό", h: "Διαβάζετε μια ερώτηση και ψηφίζετε κρυφά κάποιον από την παρέα.", min: 3 },
+    { id: "kouzina", n: "Πανικός στην κουζίνα", s: "Φωνάξτε τις παραγγελίες", h: "Η εντολή που διαβάζεις μπορεί να είναι για το κινητό άλλου. Φώναξέ τη!", min: 2 },
+    { id: "koutelo", n: "Στο κούτελο", s: "Παντομίμα με το κινητό στο μέτωπο", h: "Βάλε το κινητό στο κούτελο. Οι άλλοι σου δείχνουν τη λέξη.", min: 2 },
+    { id: "teras", n: "Το τέρας", s: "Κεφάλι, σώμα, πόδια από άλλον", h: "Ο ένας ζωγραφίζει το κεφάλι, ο άλλος το σώμα, ο άλλος τα πόδια. Στα τυφλά.", min: 3 },
+    { id: "efimerida", n: "Ποιος, με ποιον, πού", s: "Εφημερίδα από τυχαίες απαντήσεις", h: "Απαντάτε στα τυφλά και βγαίνει πρωτοσέλιδο.", min: 3 },
+    { id: "varka", n: "Όλοι στη βάρκα", s: "Μία βάρκα, πολλά κουπιά", h: "Αριστερό και δεξί κουπί, όλοι μαζί. Συνεννοηθείτε!", min: 2 },
+    { id: "psema", n: "Δύο αλήθειες, ένα ψέμα", s: "Βρείτε τι δεν έγινε ποτέ", h: "Γράφεις δύο αλήθειες και ένα ψέμα. Οι άλλοι ψάχνουν το ψέμα.", min: 3 },
+    { id: "patata", n: "Καυτή πατάτα", s: "Πες μία λέξη και πάσα", h: "Λες μία λέξη δυνατά και πετάς την πατάτα, πριν σκάσει.", min: 3 },
+    { id: "dikastirio", n: "Το δικαστήριο", s: "Παράλογα εγκλήματα, σοβαρή δίκη", h: "Κατήγορος, συνήγορος και ένορκοι σε μια γελοία υπόθεση.", min: 3 },
+    { id: "banda", n: "Η μπάντα", s: "Φτιάξτε μουσική όλοι μαζί", h: "Άναψε κουτάκια στο κινητό σου και παίξε το όργανό σου.", min: 2 },
+    { id: "ixos", n: "Κάνε τον ήχο", s: "Με το στόμα, χωρίς λόγια", h: "Κάνεις τον ήχο που βλέπεις και οι άλλοι βρίσκουν τι είναι.", min: 3 },
+    { id: "istoria", n: "Η ιστορία", s: "Μία πρόταση ο καθένας", h: "Βλέπεις μόνο την τελευταία πρόταση και γράφεις την επόμενη.", min: 3 },
+    { id: "tharros", n: "Θάρρος ή αλήθεια", s: "Το μπουκάλι αποφασίζει", h: "Γυρνάει το μπουκάλι, διαλέγεις θάρρος ή αλήθεια.", min: 3 },
+    { id: "sovaros", n: "Μείνε σοβαρός", s: "Ειδήσεις που δεν διαβάζονται", h: "Διάβασε πέντε ειδήσεις χωρίς να γελάσεις.", min: 3 },
+    { id: "portreto", n: "Τα πορτρέτα", s: "Ζωγράφισε έναν φίλο", h: "Ζωγραφίζεις κάποιον από την παρέα και οι άλλοι βρίσκουν ποιος είναι.", min: 3 },
+    { id: "kantran", n: "Το καντράν", s: "Μία λέξη, μία βελόνα", h: "Ένας βλέπει το σημάδι και λέει μία λέξη. Οι άλλοι βάζουν τη βελόνα.", min: 3 },
+    { id: "skepsi", n: "Ίδια σκέψη", s: "Γράψτε όλοι την ίδια λέξη", h: "Βρείτε όλοι την ίδια λέξη, χωρίς να μιλήσετε.", min: 2 },
+    { id: "kamvas", n: "Ο κοινός καμβάς", s: "Όλοι στον ίδιο πίνακα", h: "Ζωγραφίζετε όλοι μαζί στον ίδιο πίνακα.", min: 2 },
+    { id: "metrima", n: "Μέχρι το 20", s: "Μετρήστε χωρίς να μιλάτε", h: "Μετράτε ένας ένας χωρίς σειρά. Αν πατήσουν δύο μαζί, πάλι από την αρχή.", min: 2 }
   ];
   const COL = [["#ffc62e", "Κίτρινο"], ["#ff6f61", "Κόκκινο"], ["#8fe04f", "Πράσινο"], ["#c08cff", "Μωβ"], ["#4cc9ff", "Γαλάζιο"], ["#ff9a3d", "Πορτοκαλί"], ["#ff9ed0", "Ροζ"], ["#f4f7fa", "Λευκό"]];
   const $ = (i) => document.getElementById(i), txt = (i, t) => {
@@ -2266,7 +2312,7 @@ const NET = (() => {
   };
   GAMES.filter((g) => g.min).forEach((g) => $("gSo").querySelector("[data-id=" + g.id + "]").hidden = true);
   cards2($("gPh"), (id) => howP ? howView2(id) : send({ pk: { id, c: ++pick } }));
-  ["tilefono"].forEach((id) => {
+  ["tilefono", "kataskopos", "poios", "kouzina", "koutelo", "teras", "efimerida", "varka", "psema", "patata", "dikastirio", "banda", "ixos", "istoria", "tharros", "sovaros", "portreto", "kantran", "skepsi", "kamvas", "metrima"].forEach((id) => {
     const i = document.createElement("img");
     i.src = "img/" + id + ".jpg";
     i.alt = "";
@@ -2523,6 +2569,7 @@ const NET = (() => {
     if (!id) return 0.42;
     if (!p) return 0.46;
     const FL = 56 / Math.max(300, innerHeight);
+    if (typeof s.vw === "number") return s.vw < 0.1 ? FL : s.vw;
     if (id === "tilefono") return p === "work" || p === "lobby" ? FL : p === "show" ? 0.6 : 0.58;
     if (id === "mparoufes" && p === "play") return s.sk === "w" ? FL : s.sk === "v" ? 0.36 : 0.64;
     if (id === "listeia") return p === "play" ? 0.44 : 0.4;

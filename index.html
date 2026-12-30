@@ -2510,6 +2510,7 @@ const NET = (() => {
     if (!id) return 0.42;
     if (!p) return 0.46;
     const FL = 56 / Math.max(300, innerHeight);
+    if (typeof s.vw === "number") return s.vw < 0.1 ? FL : s.vw;
     if (id === "tilefono") return p === "work" || p === "lobby" ? FL : p === "show" ? 0.6 : 0.58;
     if (id === "mparoufes" && p === "play") return s.sk === "w" ? FL : s.sk === "v" ? 0.36 : 0.64;
     if (id === "listeia") return p === "play" ? 0.44 : 0.4;
