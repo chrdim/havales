@@ -460,7 +460,7 @@ body:not(.host) #inv {
 }
 </style>
 <section id="home" class="v"><h1>Χαβαλές</h1><div id="strip" aria-hidden="true"></div>
- <div id="hb"><p>Δεκαοκτώ παιχνίδια, με τηλεόραση ή μόνο με τα κινητά.</p><button id="bTv" class="main">Είμαι η τηλεόραση</button><button id="bPh">Είμαι το κινητό</button><button id="bNo">Χωρίς τηλεόραση</button><button id="bSo">Παίζω μόνος</button></div></section>
+ <div id="hb"><p>Δεκαοκτώ παιχνίδια, με τηλεόραση ή μόνο με τα κινητά.</p><button id="bTv" class="main">Είμαι η τηλεόραση</button><button id="bPh">Είμαι το κινητό</button><button id="bNo">Χωρίς τηλεόραση</button><button id="bSo">Παίζω μόνος</button><button id="bHw">Οδηγίες</button></div></section>
 <div id="night" role="dialog" aria-label="Σκορ βραδιάς" hidden><h2 id="nh"></h2><p id="ns"></p><div id="nl"></div><div id="nb"></div></div>
 
 <style>
@@ -658,7 +658,7 @@ body:not(.host) #inv {
   }
 }
 </style>
-<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="rnd" class="main">Στην τύχη</button><button id="hwT" class="hw">Πώς παίζονται;</button><button id="inv" class="main">Στείλε link</button><button id="nTv">Σκορ βραδιάς</button><button id="full">Πλήρης οθόνη</button><button id="tvBack">Αρχική</button></div></div><div class="grid" id="gTv"></div></section>
+<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="rnd" class="main">Στην τύχη</button><button id="hwT" class="hw">Οδηγίες</button><button id="inv" class="main">Στείλε link</button><button id="nTv">Σκορ βραδιάς</button><button id="full">Πλήρης οθόνη</button><button id="tvBack">Αρχική</button></div></div><div class="grid" id="gTv"></div></section>
 
 <style>
 #solo h2,
@@ -761,9 +761,9 @@ body:not(.host) #inv {
   margin-bottom: 14px;
 }
 </style>
-<section id="solo" class="v" hidden><div><button id="soBack" class="txt">Αρχική</button><h2 id="soh">Τι παίζουμε;</h2><button id="hwS" class="hw">Πώς παίζονται;</button></div><div class="grid" id="gSo"></div></section>
+<section id="solo" class="v" hidden><div><button id="soBack" class="txt">Αρχική</button><h2 id="soh">Τι παίζουμε;</h2><button id="hwS" class="hw">Οδηγίες</button></div><div class="grid" id="gSo"></div></section>
 <section id="me" class="v" hidden><div class="f"><h2>Πώς σε λένε;</h2><input id="kod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Κωδικός τηλεόρασης" aria-label="Κωδικός τηλεόρασης"><input id="nm" maxlength="12" autocomplete="off" placeholder="Το όνομά σου" aria-label="Το όνομά σου"><fieldset id="sw"><legend>Διάλεξε χρώμα, θα το έχεις παντού</legend></fieldset><button id="ok" class="main">Μπαίνω</button><p id="err" role="status"></p></div></section>
-<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><span id="hs"></span><button id="edit" class="txt">Αλλαγή</button></div><button id="nPh" hidden>Σκορ βραδιάς</button><h2 id="lh"></h2><p id="lt"></p><button id="rndP" class="main">Διάλεξε στην τύχη</button><button id="hwL" class="hw">Πώς παίζονται;</button><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
+<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><span id="hs"></span><button id="edit" class="txt">Αλλαγή</button></div><button id="nPh" hidden>Σκορ βραδιάς</button><h2 id="lh"></h2><p id="lt"></p><button id="rndP" class="main">Διάλεξε στην τύχη</button><button id="hwL" class="hw">Οδηγίες</button><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
 
 <style>
 #play {
@@ -1085,9 +1085,16 @@ body.host #hwb {
   background: var(--sun);
   color: var(--ink);
 }
+#hwG {
+  margin-left: auto;
+}
+#bar #hwG {
+  background: var(--deep);
+  color: #fff;
+}
 </style>
 <div id="how" role="dialog" aria-label="Πώς παίζεται" hidden><div id="hwt"><h2 id="hwh"></h2><span id="hwn"></span></div><div id="hwp"><div class="hv" id="hv1"></div><div class="hv" id="hv2"></div></div><p id="hwc" aria-live="polite"></p><div id="hws"></div><div id="hwb"></div></div>
-<div id="play" hidden><div id="bar"><button id="quit">Έξοδος</button><span id="bn"></span></div><div id="vw"></div><div id="fr"><div id="wait"><img id="wi" alt=""><h2 id="wh"></h2><p id="wp"></p></div><button id="chg" class="main" hidden>Άλλο παιχνίδι</button></div>
+<div id="play" hidden><div id="bar"><button id="quit">Έξοδος</button><span id="bn"></span><button id="hwG" hidden>Οδηγίες</button></div><div id="vw"></div><div id="fr"><div id="wait"><img id="wi" alt=""><h2 id="wh"></h2><p id="wp"></p></div><button id="chg" class="main" hidden>Άλλο παιχνίδι</button></div>
  <div id="ask" role="dialog" aria-label="Έξοδος" hidden><h2>Φεύγουμε;</h2><button id="aAll" class="main">Άλλο παιχνίδι για όλους</button><button id="aMe">Βγαίνω μόνο εγώ</button><button id="aNo" class="txt">Συνεχίζω να παίζω</button></div></div>
 
 <script src="lib/qrcode.js"></script>
@@ -1706,6 +1713,7 @@ const NET = (() => {
     $("wait").hidden = false;
     $("chg").hidden = true;
     $("ask").hidden = true;
+    $("hwG").hidden = m !== "phone" || !hasHow(id);
     if (m !== "phone") try {
       history.pushState({ game: 1 }, "");
     } catch (e) {
@@ -1726,6 +1734,7 @@ const NET = (() => {
       }
     }, 7e3);
   }, close_2 = function() {
+    if (hw && hw.g) howClose2();
     if (cur) {
       cur.f.remove();
       cur = null;
@@ -1862,7 +1871,7 @@ const NET = (() => {
         howP && howPick2(false);
         return;
       }
-      if (s.hg && hw) howClose2();
+      if (s.hg && hw && hw.o.k) howClose2();
       if (s.hg && s.hk && game(s.hg)) {
         if (!cur || cur.key !== s.hk) open_2(s.hg, s.hk, "phone");
         feed2();
@@ -1871,6 +1880,7 @@ const NET = (() => {
       }
       close_2();
       show("lob");
+      if (hw && hw.g) howClose2();
       $("hi").style.setProperty("--c", COL[p.ci][0]);
       txt("hn", p.n);
       const lead = p === pl[0];
@@ -2052,9 +2062,10 @@ const NET = (() => {
     return true;
   }, howPick2 = function(v) {
     howP = v;
-    ["hwT", "hwL", "hwS"].forEach((i) => txt(i, v ? "Πίσω στα παιχνίδια" : "Πώς παίζονται;"));
+    ["hwT", "hwL", "hwS"].forEach((i) => txt(i, v ? "Πίσω στα παιχνίδια" : "Οδηγίες"));
     if (mode === "tv" || mode === "phone") draw2();
     else txt("soh", v ? "Ποιο να δούμε;" : "Τι παίζουμε;");
+    GAMES.filter((g) => g.min).forEach((g) => $("gSo").querySelector("[data-id=" + g.id + "]").hidden = !v);
   }, ranks2 = function(id, s) {
     const pl = players2(), L = (Array.isArray(s.pl) ? s.pl : []).map((p) => ({ p, q: pl.find((q) => q.peer === p.p) })).filter((o) => o.q);
     if (L.length < 2) return [];
@@ -2243,7 +2254,7 @@ const NET = (() => {
     howClose2();
     open_2(id, "solo", "solo");
   };
-  GAMES.filter((g) => g.min).forEach((g) => $("gSo").querySelector("[data-id=" + g.id + "]").remove());
+  GAMES.filter((g) => g.min).forEach((g) => $("gSo").querySelector("[data-id=" + g.id + "]").hidden = true);
   cards2($("gPh"), (id) => howP ? howView2(id) : send({ pk: { id, c: ++pick } }));
   ["koilia", "mpogia", "taxi", "gaidaroi", "psarema", "myges", "kota", "mpougelo", "pantofla", "karpouzi", "panigyri", "koumparas", "provata", "souvlaki", "mparoufes", "baza", "piata", "kratisou"].forEach((id) => {
     const i = document.createElement("img");
@@ -2342,10 +2353,24 @@ const NET = (() => {
     $(i).onclick = () => howPick2(!howP);
     $(i).hidden = !Object.keys(HD).length;
   });
+  $("bHw").hidden = !Object.keys(HD).length;
+  $("bHw").onclick = () => {
+    mode = "how";
+    howPick2(true);
+    $("hwS").hidden = true;
+    show("solo");
+  };
+  $("hwG").onclick = () => {
+    if (cur) {
+      howView2(cur.id);
+      hw && (hw.g = 1);
+    }
+  };
   $("bTv").onclick = goTv2;
   $("bPh").onclick = () => goPhone2("");
   $("bSo").onclick = () => {
     mode = "solo";
+    $("hwS").hidden = !Object.keys(HD).length;
     const l = load(localStorage, "havales-me");
     me.ci = l && l.ci >= 0 ? num(l.ci) : 0;
     show("solo");
@@ -2356,6 +2381,7 @@ const NET = (() => {
   };
   $("soBack").onclick = () => {
     mode = "home";
+    howPick2(false);
     show("home");
   };
   const exit = () => {
