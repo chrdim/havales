@@ -655,6 +655,37 @@ input:focus-visible {
     font-size: 18px;
   }
 }
+@media (max-height: 480px) and (orientation: portrait), (max-height: 480px) and (max-width: 520px) {
+  #phone {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  #pb {
+    font-size: 27px !important;
+  }
+  #ps {
+    font-size: 14px !important;
+    line-height: 1.25;
+    transform: none !important;
+  }
+  #pPlay {
+    padding-top: 30px !important;
+    gap: 3px !important;
+  }
+  #pWait h2,
+  #pn {
+    font-size: 16px;
+  }
+  #wt {
+    font-size: 34px !important;
+  }
+  #bel {
+    opacity: .5;
+  }
+  #nub[hidden] {
+    top: 64% !important;
+  }
+}
 </style>
 <script>
 const HUB = (() => {
@@ -665,8 +696,11 @@ const HUB = (() => {
     if (e.source !== parent || !d || d.hub !== 1) return;
     if (d.t === "init" && !cfg) {
       cfg = d;
+      HUB.me = d.mirror || d.cast ? d.me : void 0;
       go(d);
-    } else if (d.t === "peers") {
+    } else if (d.t === "c") HUB.mir && HUB.mir.on && HUB.mir.recv(d.d);
+    else if (d.t === "full") HUB.mir && HUB.mir.host && HUB.mir.full();
+    else if (d.t === "peers") {
       last = d.peers;
       cfg && (cfg.count = d.count);
       cb && cb({ peers: last });
@@ -695,9 +729,15 @@ const HUB = (() => {
     },
     use: async (n) => {
       const c = await ready;
+      if (c.mirror) return n === "room" && c.lights ? { presence: () => Promise.resolve(), onPeers(f) {
+        cb = (q) => f({ peers: q.peers.map((p) => ({ peer: p.peer, presence: p.presence.r === "p" ? { r: "p", n: p.presence.n, ci: p.presence.ci, on: p.presence.on, x: p.presence.x, y: p.presence.y } : {} })) });
+        cb({ peers: last });
+      } } : null;
       return n === "room" && c.mode !== "solo" ? room : null;
     },
     ci,
+    cfg: () => cfg || {},
+    up,
     /* κάθε παίκτης κρατάει το χρώμα του, τα ρομπότ παίρνουν ό,τι περισσεύει */
     fix(pl, COL, peers, mode) {
       pl.forEach((p) => {
@@ -717,7 +757,8 @@ const HUB = (() => {
         if (c.mode === "solo") {
           $("mSolo").click();
           up({ t: "on" });
-        } else if (c.mode === "tv") {
+        } else if (c.mirror) tv();
+        else if (c.mode === "tv") {
           tv();
           if (c.lobby) {
             up({ t: "on" });
@@ -768,10 +809,10 @@ HUB.pad = (el, o) => {
   let id = null, bid = null, cx = 0, cy = 0, sx = 0, sy = 0, t0 = 0, moved = false, x = 0, y = 0, rx = 0, ry = 0, bb = null;
   const zero = () => {
     const b = el.getBoundingClientRect(), w = b.width, h = b.height, wide = w > h;
-    rx = bt ? wide ? Math.max(120, w * 0.2) : Math.max(98, w * 0.29) : w / 2;
+    rx = bt ? w > 520 ? Math.max(120, w * 0.2) : Math.max(94, w * 0.27) : w / 2;
     ry = h - (wide ? Math.min(110, h * 0.34) : Math.max(120, h * 0.2));
     if (bt) {
-      const k = wide ? w - Math.max(120, w * 0.18) : w - Math.max(84, w * 0.21);
+      const k = w > 520 ? w - Math.max(120, w * 0.18) : w - Math.max(80, w * 0.2);
       bt.style.left = k + "px";
       bt.style.top = ry - (wide ? 0 : 14) + "px";
       bb = [k, ry];
@@ -1039,6 +1080,319 @@ HUB.party = () => {
     requestAnimationFrame(f);
   }).observe(e.parentNode, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
 };
+HUB.mir = (() => {
+  let O = null, G = null, acc = 0, seq = 0, nid = 0, ids = /* @__PURE__ */ new WeakMap(), known = /* @__PURE__ */ new Map(), evq = {}, calls = [], dom = {}, seenPop = /* @__PURE__ */ new WeakSet(), first = true;
+  const M = { host: false, on: false, ready: false };
+  const plain = (v) => {
+    if (Array.isArray(v)) return true;
+    const p = Object.getPrototypeOf(v);
+    return p === Object.prototype || p === null;
+  }, rd = (n) => Number.isInteger(n) ? n : isFinite(n) ? Math.round(n * 1e3) / 1e3 : n > 0 ? 1e9 : -1e9, skip = (k) => k[0] === "_" || O.skip.includes(k);
+  function val(v, todo) {
+    const t = typeof v;
+    if (t === "number") return rd(v);
+    if (t === "string" || t === "boolean" || v === null) return v;
+    if (t !== "object" || !plain(v)) return void 0;
+    let id = ids.get(v);
+    if (!id) {
+      id = ++nid;
+      ids.set(v, id);
+    }
+    todo.push([id, v]);
+    return [id];
+  }
+  const same = (a, b) => a === b || Array.isArray(a) && Array.isArray(b) && a[0] === b[0];
+  function snap() {
+    const ds = [], seen = /* @__PURE__ */ new Set(), root2 = { G, ...O.get() }, todo = [];
+    const put = (id, v) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      const L = known.get(id);
+      if (Array.isArray(v)) {
+        const c2 = v.map((q) => {
+          const e = val(q, todo);
+          return e === void 0 ? null : e;
+        });
+        if (!L || L.length !== c2.length || c2.some((q, i) => !same(q, L[i]))) {
+          known.set(id, c2);
+          ds.push([id, 1, c2]);
+        }
+        return;
+      }
+      const c = {}, ch = {};
+      let n = 0;
+      for (const k in v) {
+        if (skip(k)) continue;
+        const e = val(v[k], todo);
+        if (e === void 0) continue;
+        c[k] = e;
+        if (!L || !(k in L) || !same(e, L[k])) {
+          ch[k] = e;
+          n++;
+        }
+      }
+      const del = L ? Object.keys(L).filter((k) => !(k in c)) : [];
+      if (!L || n || del.length) {
+        known.set(id, c);
+        ds.push(del.length ? [id, 0, ch, del] : [id, 0, ch]);
+      }
+    };
+    put(0, root2);
+    while (todo.length) {
+      const [id, v] = todo.shift();
+      put(id, v);
+    }
+    const x = [];
+    known.forEach((_, id) => {
+      if (!seen.has(id)) {
+        known.delete(id);
+        x.push(id);
+      }
+    });
+    return [ds, x];
+  }
+  const grab = (id) => {
+    const e = document.getElementById(id);
+    return e ? [e.hidden ? 1 : 0, e.className, e.style.cssText, e.innerHTML] : null;
+  };
+  const morph = (a, b) => {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) {
+      a.replaceWith(b.cloneNode(true));
+      return;
+    }
+    if (a.nodeType === 3) {
+      if (a.data !== b.data) a.data = b.data;
+      return;
+    }
+    if (a.nodeType !== 1 || a.nodeName === "CANVAS") return;
+    for (const t of [...a.attributes]) if (!b.hasAttribute(t.name)) a.removeAttribute(t.name);
+    for (const t of [...b.attributes]) if (a.getAttribute(t.name) !== t.value) a.setAttribute(t.name, t.value);
+    kids(a, b);
+  }, kids = (a, b) => {
+    while (a.childNodes.length > b.childNodes.length) a.lastChild.remove();
+    for (let i = 0; i < b.childNodes.length; i++) {
+      if (i < a.childNodes.length) morph(a.childNodes[i], b.childNodes[i]);
+      else a.append(b.childNodes[i].cloneNode(true));
+    }
+  };
+  M.init = (o) => {
+    O = Object.assign({ skip: [], get: () => ({}), set() {
+    }, all: {}, pop: {}, vfn: [], fn: {}, dom: [], lim: 3 }, o);
+    O.skip = O.skip.concat(["ev", "pop", "q", "ai", "tg", "think"]);
+    G = O.G;
+    const c = HUB.cfg();
+    M.host = !!c.cast;
+    M.on = !!c.mirror;
+    if (M.host || M.on) document.documentElement.classList.add("np");
+    if (M.host) {
+      const V = O.V();
+      V && O.vfn.forEach((k) => {
+        const f = V[k];
+        V[k] = (...a) => {
+          calls.push(["V." + k, a.map((x) => x && typeof x === "object" && !Array.isArray(x) && !plain(x) ? null : x)]);
+          return f(...a);
+        };
+      });
+    }
+  };
+  M.call = (n, a) => {
+    if (M.host) calls.push([n, a]);
+  };
+  M.full = () => {
+    ids = /* @__PURE__ */ new WeakMap();
+    known = /* @__PURE__ */ new Map();
+    dom = {};
+    first = true;
+    O && O.onfull && O.onfull();
+  };
+  M.tick = (dt, T) => {
+    for (const k in O.all) {
+      const a = O.all[k]();
+      if (a.length) (evq[k] = evq[k] || []).push(...a.map((q) => Array.isArray(q) ? q.slice() : { ...q }));
+    }
+    for (const k in O.pop) O.pop[k]().forEach((p) => {
+      if (!seenPop.has(p)) {
+        seenPop.add(p);
+        const { e, ...r } = p;
+        (evq[k] = evq[k] || []).push(r);
+      }
+    });
+    acc += dt;
+    if (acc < 0.07) return;
+    acc = 0;
+    const [ds, x] = snap(), h = [];
+    O.dom.forEach((id) => {
+      const g = grab(id), s2 = JSON.stringify(g);
+      if (dom[id] !== s2) {
+        dom[id] = s2;
+        h.push([id, ...g || [1, "", "", ""]]);
+      }
+    });
+    if (calls.length > 40) calls.splice(0, calls.length - 40);
+    let s;
+    try {
+      s = JSON.stringify({ f: first ? 1 : 0, T: rd(T), d: ds, x, e: evq, c: calls, h });
+    } catch (e) {
+      s = null;
+    }
+    evq = {};
+    calls = [];
+    first = false;
+    if (s) HUB.up({ t: "c", d: s });
+  };
+  let ob = /* @__PURE__ */ new Map(), sh = /* @__PURE__ */ new Map(), tw = /* @__PURE__ */ new Map(), HT = 0, t0 = 0, du = 80;
+  const ANG = ["a", "hd", "rot"], now = () => performance.now();
+  const dv = (v) => Array.isArray(v) ? ob.get(v[0]) : v;
+  function fields(o, f, soft) {
+    for (const k in f) {
+      const n = dv(f[k]), c = o[k];
+      if (soft && typeof n === "number" && typeof c === "number" && n !== c && !(Number.isInteger(n) && Number.isInteger(c))) {
+        let d = n - c;
+        if (ANG.includes(k)) d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+        if (Math.abs(d) < O.lim) {
+          let m2 = tw.get(o);
+          if (!m2) tw.set(o, m2 = {});
+          m2[k] = [n - d, n];
+          continue;
+        }
+      }
+      const m = tw.get(o);
+      if (m) delete m[k];
+      o[k] = n;
+    }
+  }
+  const root = (f) => {
+    const s = {};
+    for (const k in f) if (k !== "G") s[k] = dv(f[k]);
+    if (Object.keys(s).length) O.set(s);
+  };
+  M.recv = (s) => {
+    let m;
+    try {
+      m = JSON.parse(s);
+    } catch (e) {
+      return;
+    }
+    if (!M.ready && !m.f) return;
+    if (m.f) {
+      ob.clear();
+      sh.clear();
+      tw.clear();
+      const r = m.d.find((q) => q[0] === 0);
+      if (r) ob.set(r[2].G[0], G);
+    }
+    tw.forEach((f, o) => {
+      for (const k in f) o[k] = f[k][1];
+    });
+    tw.clear();
+    const n = now();
+    if (t0) du = Math.max(50, Math.min(220, du * 0.8 + (n - t0) * 0.2));
+    t0 = n;
+    for (const q of m.d) if (q[0] && !ob.has(q[0])) ob.set(q[0], q[1] ? [] : {});
+    for (const [id, a, f, del] of m.d) {
+      if (a) {
+        const o2 = ob.get(id);
+        sh.set(id, f);
+        o2.length = f.length;
+        for (let i = 0; i < f.length; i++) o2[i] = dv(f[i]);
+        continue;
+      }
+      const S = sh.get(id) || {};
+      Object.assign(S, f);
+      if (del) del.forEach((k) => delete S[k]);
+      sh.set(id, S);
+      if (!id) {
+        root(f);
+        continue;
+      }
+      const o = ob.get(id);
+      fields(o, f, M.ready);
+      if (del) del.forEach((k) => delete o[k]);
+    }
+    m.x.forEach((id) => {
+      ob.delete(id);
+      sh.delete(id);
+    });
+    if (Math.abs(HT - m.T) > 0.35 || !M.ready) HT = m.T;
+    else HT += (m.T - HT) * 0.1;
+    const was = M.ready;
+    M.ready = true;
+    O.after && O.after();
+    for (const k in m.e) {
+      const a = O.all[k] || O.pop[k];
+      a && a().push(...m.e[k]);
+    }
+    m.c.forEach(([k, a]) => {
+      try {
+        k.slice(0, 2) === "V." ? O.V()[k.slice(2)](...a) : O.fn[k] && O.fn[k](...a);
+      } catch (e) {
+      }
+    });
+    m.h.forEach(([id, hd, cl, st, ht]) => {
+      const e = document.getElementById(id);
+      if (!e) return;
+      if (e.hidden !== !!hd) e.hidden = !!hd;
+      if (e.className !== cl) e.className = cl;
+      if (e.style.cssText !== st) e.style.cssText = st;
+      if (e.innerHTML !== ht) {
+        const b = document.createElement(e.nodeName);
+        b.innerHTML = ht;
+        kids(e, b);
+        if (id === "msg" && cl.includes("pop")) {
+          e.classList.remove("pop");
+          void e.offsetWidth;
+          e.classList.add("pop");
+        }
+      }
+    });
+    if (!was) HUB.up({ t: "on" });
+  };
+  M.redo = () => {
+    tw.clear();
+    sh.forEach((f, id) => {
+      if (!id) return root(f);
+      const o = ob.get(id);
+      if (Array.isArray(f)) {
+        o.length = f.length;
+        f.forEach((q, i) => o[i] = dv(q));
+      } else fields(o, f, false);
+    });
+  };
+  M.frame = (dt) => {
+    HT += dt;
+    const u = Math.min(1, (now() - t0) / du);
+    tw.forEach((f, o) => {
+      for (const k in f) o[k] = f[k][0] + (f[k][1] - f[k][0]) * u;
+    });
+    if (u >= 1) tw.clear();
+    return HT;
+  };
+  return M;
+})();
+["pointerdown", "pointerup"].forEach((n) => addEventListener(n, (q) => {
+  if (q.isTrusted) try {
+    top !== window && top.__wake && top.__wake();
+  } catch (e) {
+  }
+}, true));
+{
+  const s = document.createElement("style");
+  s.textContent = `.np #hud{top:5px;gap:4px;padding:0 4px}.np #hud span{font-size:12px;padding:.12em .5em;border-radius:8px}.np #clock{font-size:25px;border-radius:10px}.np #tags div{font-size:11px;width:auto}.np #pops div{font-size:22px!important}.np #obj{font-size:13px;bottom:5px;border-radius:9px}.np #mute,.np #tip,.np #hint,.np #stick,.np #again,.np #skip,.np #full{display:none!important}.np #msg{font-size:46px;top:30%}
+.np #card{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-width:none;transform:none;padding:10px 14px 12px;font-size:14px;border-radius:18px}.np #card h2{font-size:26px}.np #end{padding:8px;gap:0;align-items:flex-end}.np #end>div,.np .sheet{padding:12px 14px;border-radius:18px;width:100%;max-width:none;flex:1 1 auto}.np #end h2,.np .sheet h2{font-size:25px}.np #es{font-size:13px}.np #tb{gap:4px;margin:8px 0 0}.np #tb div{font-size:13px;grid-template-columns:minmax(0,6em) minmax(0,1fr) 6.2em}.np #sg{top:42px}.np #sg b{font-size:24px;border-radius:9px}.np #mb{top:36px;bottom:27%;left:8px;right:8px;gap:7px}.np #mb>h2{font-size:15px;border-radius:12px}.np #mb.big1>h2{font-size:25px}.np #ag,.np #ag.n3,.np #ag.n5,.np #ag.n6,.np #ag.n7,.np #ag.n8{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.np #ag div{min-height:0;padding:5px 8px;border-radius:11px}.np #ag p{font-size:14px}.np #ag small{font-size:11px;min-height:0}.np #ag span{font-size:14px;top:-7px;right:-3px;border-radius:7px}.np #ln{height:26vh}.np #ui{z-index:0}`;
+  document.head.append(s);
+}
+{
+  let x = 0, z = 0, k = 1;
+  HUB.zoom = (cam, ct, G, K, dt = 0.016) => {
+    if (!HUB.me || !HUB.mir.host && !HUB.mir.on) return;
+    const m = ["play", "race", "done", "count", "ready", "intro", "over"].includes(G.ph) && G.pl.find((p2) => p2.p === HUB.me), e = 1 - Math.exp(-3 * dt);
+    x += ((m && G.ph !== "intro" ? m.x * 0.36 : 0) - x) * e;
+    z += ((m && G.ph !== "intro" ? m.z * 0.3 : 0) - z) * e;
+    k += ((m && G.ph !== "intro" ? K : 1) - k) * e;
+    const p = cam.position, q = 1 - 1 / k;
+    p.set(p.x - (p.x - ct.x) * q + x, p.y - (p.y - ct.y) * q, p.z - (p.z - ct.z) * q + z);
+  };
+}
 </script>
 <script>
 {
@@ -2075,7 +2429,7 @@ HUB.party = () => {
         });
         men = G.pl.map(man);
       }
-      const me = G.pl.find((p) => p.p === "me");
+      const me = G.pl.find((p) => p.p === "me" || p.p === HUB.me);
       let e = 4;
       if (mode === "home") {
         const a = calm ? 0.1 : Math.sin(T * 0.2) * 0.3;
@@ -2101,6 +2455,7 @@ HUB.party = () => {
         cam.position.y += rnd(G.shake, -G.shake) * 0.5;
       }
       cam.lookAt(ct);
+      HUB.zoom(cam, ct, G, 1.3);
       roll += ((wk === "ship" && !calm && mode !== "home" ? -G.tilt * 0.07 : 0) - roll) * Math.min(1, dt * 6);
       cam.rotation.z += roll;
       if (wk === "ship") {
@@ -2305,8 +2660,14 @@ HUB.party = () => {
     prev = t;
     requestAnimationFrame(loop2);
     if (mode === "phone") return;
-    T += dt;
-    step2(dt);
+    if (HUB.mir.on) {
+      if (!HUB.mir.ready) return;
+      T = HUB.mir.frame(dt);
+    } else {
+      T += dt;
+      step2(dt);
+      HUB.mir.host && HUB.mir.tick(dt, T);
+    }
     V && V.draw(dt);
   }, joy2 = function(el, nub, R, cb, tap, on2) {
     let id = null, cx = 0, cy = 0, sx = 0, sy = 0, t02 = 0, moved = false, hold = 0;
@@ -2409,7 +2770,7 @@ HUB.party = () => {
       P.st = st;
     }
     if (v === "pWait") {
-      const won = Array.isArray(s.w) && s.w.includes(myId()), t = !h ? ["Ψάχνω την τηλεόραση", "Άνοιξε το ίδιο παιχνίδι στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»."] : s.ph === "end" ? [won ? "Χόρτασες!" : "Τέλος", me ? num(me.sc, 0) + " πόντοι." : ""] : s.ph === "tally" && me ? [num(me.sc, 0) + " πόντοι", "Κοίτα τη βαθμολογία."] : s.ph === "lobby" ? ["Είσαι μέσα", "Κοίτα την τηλεόραση και ξεκινήστε όταν μπουν όλοι."] : ["Παίζουν ήδη", "Μπαίνεις στον επόμενο γύρο."];
+      const won = Array.isArray(s.w) && s.w.includes(myId()), t = !h ? ["Ψάχνω το παιχνίδι", "Άνοιξε το ίδιο παιχνίδι στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»."] : s.ph === "end" ? [won ? "Χόρτασες!" : "Τέλος", me ? num(me.sc, 0) + " πόντοι." : ""] : s.ph === "tally" && me ? [num(me.sc, 0) + " πόντοι", "Κοίτα τη βαθμολογία."] : s.ph === "lobby" ? ["Είσαι μέσα", "Ξεκινήστε όταν μπουν όλοι."] : ["Παίζουν ήδη", "Μπαίνεις στον επόμενο γύρο."];
       txt("wt", t[0]);
       txt("wp", t[1]);
       show("pGo", !!h && (s.ph === "lobby" || s.ph === "end"));
@@ -2612,12 +2973,13 @@ HUB.party = () => {
   G.pl = [0, 1, 2, 3, 4].map((i) => mk("x" + i, BN[i], true, i));
   setup2(0);
   try {
-    V = scene2();
+    V = window.name === "pad" ? null : scene2();
   } catch (e) {
     console.warn(e);
   }
   if (!V) txt("msg", "Χρειάζεται browser με 3D");
   requestAnimationFrame(loop2);
+  HUB.ready.then(() => HUB.mir.init({ G, V: () => V, all: { ev: () => G.ev || [] }, pop: { pop: () => G.pop || [] }, dom: ["hud", "obj", "card", "msg", "end", "lobby"] }));
   HUB.boot(goTv2, goPhone2);
   HUB.party();
 }
