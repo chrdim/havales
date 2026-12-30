@@ -646,6 +646,310 @@ const HUB = (() => {
     }
   };
 })();
+HUB.subs = (dt) => Math.max(1, Math.ceil(dt / 0.05 - 0.01));
+HUB.perf = (() => {
+  const PX = [23e5, 15e5, 1e6, 72e4, 5e5, 32e4], KEY = "havales-q", ua = navigator.userAgent;
+  const tv = /SMART-?TV|SmartTV|Tizen|Web0S|WebOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|AndroidTV|Viera|Philips|Hisense|VIDAA|TCL|MiTV|MIBOX|SHIELD|TV Safari/i.test(ua), small = Math.min(screen.width, screen.height) < 700 && !tv, weak = (navigator.hardwareConcurrency || 8) <= 4 && !small;
+  let s = null;
+  try {
+    s = JSON.parse(localStorage.getItem(KEY));
+  } catch (e) {
+  }
+  const M = { tv, small, q: s && s.q >= 0 && s.q < 6 ? s.q : tv ? 2 : weak ? 1 : 0, lock: false, fps: 60 };
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ q: M.q, l: M.lock ? 1 : 0 }));
+    } catch (e) {
+    }
+  };
+  M.ratio = (two) => {
+    const w = Math.max(1, innerWidth * innerHeight);
+    return small ? Math.min(devicePixelRatio || 1, [two ? 2 : 1.7, 1.4, 1.15, 1, 0.85, 0.7][M.q]) : Math.min(devicePixelRatio || 1, 2, Math.sqrt(PX[M.q] / w));
+  };
+  let L = 0, b = [], from = -1, base = 0, good = 0, skip = 20;
+  const ch = [];
+  M.onq = (f) => ch.push(f);
+  const set = (q, k) => {
+    M.q = q;
+    b = [];
+    skip = k || 8;
+    save();
+    ch.forEach((f) => f());
+  };
+  M.frame = (n) => {
+    const d = n - L;
+    L = n;
+    if (d > 1500 || document.hidden || window.__hold || window.__still) {
+      b = [];
+      return;
+    }
+    if (skip > 0) {
+      skip--;
+      return;
+    }
+    b.push(d);
+    let sum = 0;
+    if (b.length < 30 && !(b.length >= 6 && (sum = b.reduce((a, x) => a + x, 0)) > 900)) return;
+    const m = b.slice().sort((a, x) => a - x)[b.length >> 1];
+    b = [];
+    M.fps = 1e3 / m;
+    if (from >= 0 && m < (M.q < 2 ? 25 : 37)) {
+      from = -1;
+      M.lock = true;
+      save();
+      return;
+    }
+    if (m > (M.q < 2 ? 25 : 37)) {
+      good = 0;
+      if (M.q < 5 && (from >= 0 || !M.done)) {
+        if (from < 0) {
+          from = M.q;
+          base = m;
+        }
+        set(Math.min(5, M.q + (m > 70 ? 2 : 1)));
+      } else if (from >= 0) {
+        const f = from;
+        from = -1;
+        M.done = true;
+        if (m > base * 0.85) set(f);
+        else {
+          M.lock = true;
+          save();
+        }
+      }
+      return;
+    }
+    if (!M.lock && M.q > 0 && m < 19 && ++good >= (M.up ? 20 : 8)) {
+      good = 0;
+      M.lock = true;
+      const q = M.q;
+      set(q - 1);
+      M.up = 1;
+    }
+  };
+  const go = (n) => {
+    M.on_ && M.frame(n);
+    requestAnimationFrame(go);
+  };
+  requestAnimationFrame(go);
+  HUB.ready.then(() => {
+    M.on_ = 1;
+  });
+  return M;
+})();
+HUB.gl = (X, o) => {
+  const P = HUB.perf, GL = X.WebGLRenderer, R = new GL(P.q >= 4 ? { ...o, antialias: false } : o);
+  window.__R = R;
+  let bat = R.capabilities.isWebGL2 || R.extensions.has("ANGLE_instanced_arrays") ? HUB.batch(X) : null;
+  R.nobat = (v) => {
+    bat = v ? null : HUB.batch(X);
+  };
+  if (P.q >= 2 && !X.__lam) {
+    X.__lam = 1;
+    X.MeshStandardMaterial = function(p = {}) {
+      const { roughness, metalness, envMapIntensity, normalMap, roughnessMap, metalnessMap, flatShading, ...r } = p;
+      return flatShading ? new X.MeshPhongMaterial({ ...r, flatShading, shininess: 0, specular: 0 }) : new X.MeshLambertMaterial(r);
+    };
+  }
+  if (P.q >= 2 && !X.__seg) {
+    X.__seg = 1;
+    const S0 = X.SphereGeometry, C0 = X.CylinderGeometry, k = (n2) => n2 >= 16 ? Math.max(12, Math.round(n2 * 0.72)) : n2, k2 = (n2) => n2 >= 10 ? Math.max(8, Math.round(n2 * 0.74)) : n2;
+    X.SphereGeometry = function(r, a = 8, b = 6, ...z) {
+      return new S0(r, k2(a), b >= 8 ? Math.max(6, Math.round(b * 0.74)) : b, ...z);
+    };
+    X.CylinderGeometry = function(a, b, h2, n2 = 8, ...z) {
+      return new C0(a, b, h2, k(n2), ...z);
+    };
+  }
+  if (P.q >= 2 && !X.__sh) {
+    X.__sh = 1;
+    const c = X.ShaderChunk, i = c.shadowmap_pars_fragment.indexOf("#if defined( SHADOWMAP_TYPE_PCF )"), z = c.shadowmap_pars_fragment.indexOf("#elif defined( SHADOWMAP_TYPE_PCF_SOFT )", i);
+    if (i > 0 && z > i) c.shadowmap_pars_fragment = c.shadowmap_pars_fragment.slice(0, i) + `#if defined( SHADOWMAP_TYPE_PCF )
+vec2 tx=vec2(1.0)/shadowMapSize,uv=shadowCoord.xy*shadowMapSize-0.5,f=fract(uv);uv=(floor(uv)+0.5)*tx;
+shadow=mix(mix(texture2DCompare(shadowMap,uv,shadowCoord.z),texture2DCompare(shadowMap,uv+vec2(tx.x,0.0),shadowCoord.z),f.x),mix(texture2DCompare(shadowMap,uv+vec2(0.0,tx.y),shadowCoord.z),texture2DCompare(shadowMap,uv+tx,shadowCoord.z),f.x),f.y);
+` + c.shadowmap_pars_fragment.slice(z);
+  }
+  const big = (o2) => {
+    const b = o2.geometry && o2.geometry.boundingSphere;
+    return b && !o2.isInstancedMesh && b.radius > 7 ? 1 : 0;
+  };
+  R.setOpaqueSort && R.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || big(a.object) - big(b.object) || (a.program && b.program ? a.program.id - b.program.id : 0) || a.material.id - b.material.id || a.z - b.z || a.id - b.id);
+  const size = R.setSize.bind(R), pr = R.setPixelRatio.bind(R), ren = R.render.bind(R);
+  let w = 0, h = 0, n = 0, lt = null, dirty = true;
+  R.setPixelRatio = () => {
+  };
+  R.setSize = (a, b) => {
+    w = a;
+    h = b;
+    dirty = true;
+  };
+  P.onq(() => dirty = true);
+  R.render = (s, c) => {
+    if (dirty && w) {
+      dirty = false;
+      if (!lt && P.q >= 2) R.shadowMap.type = X.PCFShadowMap;
+      const a = w, b = h;
+      pr(P.ratio());
+      size(a, b, false);
+      w = a;
+      h = b;
+      dirty = false;
+      if (!lt || lt.p !== P.q) {
+        lt = { p: P.q };
+        s.traverse((l) => {
+          if (l.isDirectionalLight && l.shadow && (l.castShadow || l.__ns)) {
+            l.castShadow = P.q < 5;
+            l.__ns = 1;
+            const z = Math.min(P.small ? 1024 : 2048, SHM[P.q]);
+            if (l.shadow.mapSize.x !== z) {
+              l.shadow.mapSize.set(z, z);
+              if (l.shadow.map) {
+                l.shadow.map.dispose();
+                l.shadow.map = null;
+              }
+            }
+          }
+        });
+      }
+      R.shadowMap.autoUpdate = false;
+      R.shadowMap.needsUpdate = true;
+    }
+    if (n++ % EVM[P.q] === 0) R.shadowMap.needsUpdate = true;
+    if (bat) {
+      bat.pre(s);
+      const u = s.autoUpdate;
+      s.autoUpdate = false;
+      ren(s, c);
+      s.autoUpdate = u;
+      bat.post();
+    } else ren(s, c);
+  };
+  const SHM = [2048, 1024, 1024, 512, 512, 512], EVM = [1, 1, 2, 2, 3, 3];
+  return R;
+};
+HUB.batch = (X) => {
+  const gk = /* @__PURE__ */ new WeakMap(), mk = /* @__PURE__ */ new WeakMap(), B = /* @__PURE__ */ new Map(), HID = 1 << 30, root = new X.Group(), col = new X.Color();
+  let gid = 0;
+  const GH = /* @__PURE__ */ new Map(), uid = /* @__PURE__ */ new WeakMap();
+  let un = 0;
+  root.matrixAutoUpdate = false;
+  root.userData.bt = 1;
+  const id = (o) => {
+    let u = uid.get(o);
+    if (!u) uid.set(o, u = ++un);
+    return u;
+  };
+  const geo = (g) => {
+    let k = gk.get(g);
+    if (k === void 0) {
+      const p = g.attributes.position;
+      if (!p || g.morphAttributes && g.morphAttributes.position || g.isInstancedBufferGeometry || p.usage !== X.StaticDrawUsage || p.isInterleavedBufferAttribute) k = 0;
+      else {
+        let h = 2166136261;
+        const add = (a) => {
+          for (let i = 0; i < a.length; i++) h = Math.imul(h ^ Math.round(a[i] * 5e3), 16777619);
+        };
+        add(p.array);
+        for (const n of ["normal", "color", "uv"]) if (g.attributes[n]) add(g.attributes[n].array);
+        if (g.index) add(g.index.array);
+        const s = h + "/" + p.count + "/" + (g.index ? g.index.count : 0) + "/" + Object.keys(g.attributes).join() + (g.drawRange.count === Infinity ? "" : "x" + id(g));
+        k = GH.get(s);
+        if (!k) GH.set(s, k = ++gid);
+      }
+      gk.set(g, k);
+    }
+    return k;
+  };
+  const mat = (m) => {
+    const e = m.emissive ? m.emissive.getHex() * (m.emissiveIntensity > 0 ? 1 : 0) + (m.emissive.getHex() ? m.emissiveIntensity : 0) : 0;
+    let c = mk.get(m);
+    if (c && c.e === e && c.v === m.version && c.t === m.map && c.tr === m.transparent) return c.k;
+    let k = "";
+    if (!m.isShaderMaterial && !Array.isArray(m) && !m.transparent && m.opacity === 1 && m.visible && m.depthWrite && m.depthTest && !m.wireframe && !Object.prototype.hasOwnProperty.call(m, "onBeforeCompile") && !m.polygonOffset && !m.alphaTest && m.color) k = [m.type, e, m.side, m.roughness, m.metalness, m.flatShading, m.vertexColors, m.fog, m.toneMapped, m.colorWrite, m.map ? id(m.map) : 0, m.shininess].join("|");
+    mk.set(m, c = { k, e, v: m.version, t: m.map, tr: m.transparent });
+    return c.k;
+  };
+  let L = [], last = null;
+  const M = /* @__PURE__ */ new Map();
+  const walk = (o) => {
+    if (!o.visible || o === root) return;
+    if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.renderOrder === 0 && !Array.isArray(o.material)) {
+      const g = geo(o.geometry), m = g && mat(o.material);
+      if (m && o.matrixWorld.determinant() > 0) {
+        const k = g + "~" + m + "~" + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0);
+        let a = M.get(k);
+        if (!a) M.set(k, a = []);
+        a.push(o);
+      }
+    }
+    const c = o.children;
+    for (let i = 0; i < c.length; i++) walk(c[i]);
+  };
+  return {
+    pre(s) {
+      if (last !== s) {
+        last = s;
+        s.add(root);
+      }
+      s.updateMatrixWorld();
+      M.clear();
+      walk(s);
+      B.forEach((b) => b.visible = false);
+      M.forEach((a, k) => {
+        if (a.length < 2) return;
+        let b = B.get(k);
+        if (!b || b.cap < a.length) {
+          if (b) {
+            root.remove(b);
+            b.dispose();
+          }
+          const m = a[0].material.clone();
+          m.color.set("#fff");
+          b = new X.InstancedMesh(a[0].geometry, m, Math.ceil(a.length * 1.5) + 2);
+          b.cap = Math.ceil(a.length * 1.5) + 2;
+          b.frustumCulled = false;
+          b.matrixAutoUpdate = false;
+          b.castShadow = a[0].castShadow;
+          b.receiveShadow = a[0].receiveShadow;
+          b.instanceMatrix.setUsage(X.DynamicDrawUsage);
+          b.setColorAt(0, col);
+          b.instanceColor.setUsage(X.DynamicDrawUsage);
+          root.add(b);
+          B.set(k, b);
+        }
+        b.visible = true;
+        b.count = a.length;
+        const q = b.instanceMatrix.array, c = b.instanceColor.array;
+        let dm = false, dc = false;
+        for (let i = 0; i < a.length; i++) {
+          const o = a[i], e = o.matrixWorld.elements, w = o.material.color, j = i * 16, n = i * 3;
+          for (let z = 0; z < 16; z++) {
+            const v = Math.fround(e[z]);
+            if (q[j + z] !== v) {
+              q[j + z] = v;
+              dm = true;
+            }
+          }
+          const r = Math.fround(w.r), g = Math.fround(w.g), l = Math.fround(w.b);
+          if (c[n] !== r || c[n + 1] !== g || c[n + 2] !== l) {
+            c[n] = r;
+            c[n + 1] = g;
+            c[n + 2] = l;
+            dc = true;
+          }
+          L.push(o, o.layers.mask);
+          o.layers.mask = HID;
+        }
+        if (dm) b.instanceMatrix.needsUpdate = true;
+        if (dc) b.instanceColor.needsUpdate = true;
+      });
+    },
+    post() {
+      for (let i = 0; i < L.length; i += 2) L[i].layers.mask = L[i + 1];
+      L.length = 0;
+    }
+  };
+};
 HUB.buzz = (p) => {
   try {
     navigator.vibrate && navigator.vibrate(p);
@@ -805,7 +1109,7 @@ HUB.pad = (el, o) => {
 };
 HUB.out = (ac) => {
   if (ac.__o) return ac.__o;
-  const g = ac.createGain(), c = ac.createDynamicsCompressor(), lp = ac.createBiquadFilter(), cv = ac.createConvolver(), w = ac.createGain(), n = Math.floor(ac.sampleRate * 1.1), b = ac.createBuffer(2, n, ac.sampleRate);
+  const g = ac.createGain(), c = ac.createDynamicsCompressor(), lp = ac.createBiquadFilter(), cv = ac.createConvolver(), w = ac.createGain(), n = Math.floor(ac.sampleRate * (HUB.perf && HUB.perf.q >= 2 ? 0.45 : 1.1)), b = ac.createBuffer(2, n, ac.sampleRate);
   for (let k = 0; k < 2; k++) {
     const d = b.getChannelData(k);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2);
@@ -1618,7 +1922,7 @@ HUB.mir = (() => {
       });
     }
   }, fit2 = function() {
-    const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, Math.min(screen.width, screen.height) < 700 ? 2 : 1.6, Math.sqrt(26e5 / Math.max(1, w * h)));
+    const w = innerWidth, h = innerHeight, d = HUB.perf.ratio(1);
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) {
       cv.width = Math.round(w * d);
       cv.height = Math.round(h * d);
@@ -2521,18 +2825,20 @@ HUB.mir = (() => {
       HUB.mir.init({ G, V: () => null, skip: ["res"], get: () => GAME.sync ? GAME.sync() : {}, set: (o) => GAME.sync_ && GAME.sync_(o), fn: { conf: conf2 }, dom: ["hd", "md", "clk"], lim: 60 });
       let pv = 0;
       const loop = (t) => {
-        const dt = Math.min(0.05, (t - pv) / 1e3 || 0);
+        const dt = Math.min(0.3, (t - pv) / 1e3 || 0);
         pv = t;
         requestAnimationFrame(loop);
         if (HUB.mir.on) {
           if (!HUB.mir.ready) return;
           T = HUB.mir.frame(dt);
         } else if (!window.__hold) {
-          T += dt;
-          step2(dt);
+          for (let n = HUB.subs(dt), i = 0; i < n; i++) {
+            T += dt / n;
+            step2(dt / n);
+          }
           HUB.mir.host && HUB.mir.tick(dt, T);
         }
-        view2(dt);
+        view2(Math.min(dt, 0.1));
       };
       window.__G = G;
       window.__enc = enc2;
