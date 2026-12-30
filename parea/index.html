@@ -690,7 +690,7 @@ body:not(.host) #inv {
   }
 }
 </style>
-<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="rnd" class="main">Στην τύχη</button><button id="inv" class="main">Στείλε link</button><button id="nTv" hidden>Σκορ βραδιάς</button><button id="full">Πλήρης οθόνη</button><button id="tvBack">Αρχική</button></div></div><div class="grid" id="gTv"></div></section>
+<section id="tv" class="v" hidden><div id="side"><h2 id="th">Ελάτε μέσα</h2><div id="qr"></div><p id="cd"></p><p id="tp">Σκανάρετε μία φορά με την κάμερα.</p><ul id="who"></ul><p id="conn"></p><div id="row"><button id="rnd" class="main">Στην τύχη</button><button id="hwT" class="hw">Πώς παίζονται;</button><button id="inv" class="main">Στείλε link</button><button id="nTv" hidden>Σκορ βραδιάς</button><button id="full">Πλήρης οθόνη</button><button id="tvBack">Αρχική</button></div></div><div class="grid" id="gTv"></div></section>
 
 <style>
 #solo h2,
@@ -793,9 +793,9 @@ body:not(.host) #inv {
   margin-bottom: 14px;
 }
 </style>
-<section id="solo" class="v" hidden><div><button id="soBack" class="txt">Αρχική</button><h2>Τι παίζουμε;</h2></div><div class="grid" id="gSo"></div></section>
+<section id="solo" class="v" hidden><div><button id="soBack" class="txt">Αρχική</button><h2 id="soh">Τι παίζουμε;</h2><button id="hwS" class="hw">Πώς παίζονται;</button></div><div class="grid" id="gSo"></div></section>
 <section id="me" class="v" hidden><div class="f"><h2>Πώς σε λένε;</h2><input id="kod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Κωδικός τηλεόρασης" aria-label="Κωδικός τηλεόρασης"><input id="nm" maxlength="12" autocomplete="off" placeholder="Το όνομά σου" aria-label="Το όνομά σου"><fieldset id="sw"><legend>Διάλεξε χρώμα, θα το έχεις παντού</legend></fieldset><button id="ok" class="main">Μπαίνω</button><p id="err" role="status"></p></div></section>
-<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><span id="hs"></span><button id="edit" class="txt">Αλλαγή</button></div><button id="nPh" hidden>Σκορ βραδιάς</button><h2 id="lh"></h2><p id="lt"></p><button id="rndP" class="main">Διάλεξε στην τύχη</button><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
+<section id="lob" class="v" hidden><div id="hi"><b id="hn"></b><span id="hs"></span><button id="edit" class="txt">Αλλαγή</button></div><button id="nPh" hidden>Σκορ βραδιάς</button><h2 id="lh"></h2><p id="lt"></p><button id="rndP" class="main">Διάλεξε στην τύχη</button><button id="hwL" class="hw">Πώς παίζονται;</button><div class="grid" id="gPh"></div><button id="out" class="txt">Βγαίνω</button></section>
 
 <style>
 #play {
@@ -906,6 +906,219 @@ body:not(.host) #inv {
   z-index: 1;
 }
 </style>
+<style>
+#how {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 7;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.8vh, 20px);
+  padding: max(14px, env(safe-area-inset-top)) clamp(14px, 2.4vw, 46px) max(14px, env(safe-area-inset-bottom));
+}
+#hwt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#hwt h2 {
+  flex: 1;
+  font-size: clamp(28px, 6.4vmin, 72px);
+}
+#hwt span {
+  font-weight: 900;
+  font-size: clamp(16px, 2.8vmin, 30px);
+  white-space: nowrap;
+}
+#hws {
+  display: flex;
+  gap: 6px;
+}
+#hws i {
+  flex: 1;
+  height: clamp(6px, 1.1vh, 12px);
+  border-radius: 9px;
+  background: var(--deep);
+  overflow: hidden;
+}
+#hws u {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--sun);
+  border-radius: 9px;
+}
+#hwp {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.hv {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--ink);
+  width: var(--vw,100%);
+  height: var(--vh,auto);
+}
+.hv video,
+.hv img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#hv2 {
+  display: none;
+}
+#hwc {
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1.02;
+  font-size: clamp(30px, 8.2vmin, 92px);
+  text-align: center;
+  text-wrap: balance;
+  min-height: 1.05em;
+  margin: 0;
+}
+#hwc.in {
+  animation: hwi .32s cubic-bezier(.2, 1.5, .4, 1);
+}
+@keyframes hwi {
+  from {
+    transform: scale(.86);
+    opacity: .2;
+  }
+}
+#hwb {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+#hwb button {
+  min-width: min(46vw, 260px);
+}
+@media (orientation: portrait) {
+  body:not(.host) #hwp {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  body:not(.host) .hv {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 960/540;
+    flex: none;
+  }
+  body:not(.host) .hv video {
+    object-position: 0 0;
+  }
+  body:not(.host) #hv2 {
+    display: block;
+    width: auto;
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: 300/540;
+    border: 5px solid var(--ink);
+  }
+  body:not(.host) #hv2 video {
+    object-position: 100% 0;
+  }
+  body:not(.host) #hwc {
+    min-height: 2.1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #hwb button {
+    flex: 1;
+  }
+}
+#how.mini #hwp,
+#how.mini #hws {
+  display: none;
+}
+#how.mini {
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+}
+#how.mini #hwt {
+  display: block;
+}
+#how.mini #hwt h2 {
+  font-size: clamp(38px, 11vw, 60px);
+}
+#how.mini #hwc {
+  font-size: 21px;
+  letter-spacing: 0;
+  line-height: 1.3;
+  font-weight: 700;
+  min-height: 0;
+}
+#how.mini #hwb button {
+  min-height: 84px;
+  font-size: 24px;
+  width: 100%;
+  max-width: 480px;
+}
+#how.mini #hwt span {
+  display: none;
+}
+body.host #how {
+  bottom: calc((1 - var(--v,.42))*100%);
+  padding: 10px 12px;
+  gap: 7px;
+}
+body.host #hwt h2 {
+  font-size: 24px;
+}
+body.host #hwc {
+  font-size: 23px;
+}
+body.host #hwb {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  body.host #how {
+    bottom: 0;
+    right: 44%;
+  }
+  #hwc {
+    font-size: 24px;
+  }
+  #hwb button {
+    min-height: 44px;
+    padding: 6px 18px;
+  }
+  #hwt h2 {
+    font-size: 24px;
+  }
+}
+.hw {
+  background: var(--deep);
+  color: #fff;
+}
+#hwL {
+  width: 100%;
+  margin-bottom: 14px;
+}
+#row .hw {
+  background: var(--sun);
+  color: var(--ink);
+}
+</style>
+<div id="how" role="dialog" aria-label="Πώς παίζεται" hidden><div id="hwt"><h2 id="hwh"></h2><span id="hwn"></span></div><div id="hwp"><div class="hv" id="hv1"></div><div class="hv" id="hv2"></div></div><p id="hwc" aria-live="polite"></p><div id="hws"></div><div id="hwb"></div></div>
 <div id="play" hidden><div id="bar"><button id="quit">Έξοδος</button><span id="bn"></span></div><div id="vw"></div><div id="fr"><div id="wait"><img id="wi" alt=""><h2 id="wh"></h2><p id="wp"></p></div><button id="chg" class="main" hidden>Άλλο παιχνίδι</button></div>
  <div id="ask" role="dialog" aria-label="Έξοδος" hidden><h2>Φεύγουμε;</h2><button id="aAll" class="main">Άλλο παιχνίδι για όλους</button><button id="aMe">Βγαίνω μόνο εγώ</button><button id="aNo" class="txt">Συνεχίζω να παίζω</button></div></div>
 
@@ -1577,7 +1790,9 @@ const NET = (() => {
   }, startTv2 = function(id) {
     $("night").hidden = true;
     clearTimeout(nightT);
-    if (!enough(id, players2().length)) return;
+    if (!enough(id, players2().length) || hw && hw.go) return;
+    if (howP) howPick2(false);
+    if (hasHow(id) && !hwSeen[id]) return howTv2(id, () => startTv2(id));
     const key = id + "-" + ht + "-" + ++seq;
     send({ hg: id, hk: key, k: key, s: {} });
     open_2(id, key, "tv");
@@ -1589,7 +1804,11 @@ const NET = (() => {
         if (!cur) night2(ntPub(), { auto: 1, lead: 1, go: ntDo });
       }, 150);
     }
-    send({ hg: "", hk: "", k: "", s: {} });
+    if (hw && hw.go) {
+      howClose2();
+      hwK = "";
+    }
+    send({ hg: "", hk: "", k: "", s: {}, hw: "", hwk: "" });
     show("tv");
     draw2();
   }, goPhone2 = function(c) {
@@ -1629,6 +1848,7 @@ const NET = (() => {
           } else if (p === lead && !cur && game(k.id)) startTv2(k.id);
         }
       });
+      howReady2(pl);
       if (!cur) {
         const e = $("who");
         e.textContent = "";
@@ -1644,8 +1864,8 @@ const NET = (() => {
           }
           e.append(l);
         });
-        txt("th", pl.length ? "Διαλέξτε παιχνίδι" : "Ελάτε μέσα");
-        [...$("gTv").children].forEach((b) => b.disabled = !enough(b.dataset.id, pl.length));
+        txt("th", howP ? "Ποιο να δούμε;" : pl.length ? "Διαλέξτε παιχνίδι" : "Ελάτε μέσα");
+        [...$("gTv").children].forEach((b) => b.disabled = !howP && !enough(b.dataset.id, pl.length));
       } else feed2();
     }
     if (mode === "phone") {
@@ -1665,6 +1885,11 @@ const NET = (() => {
         }
       }
       if (!p) return;
+      if (!s.hg && howPhone2(h)) {
+        howP && howPick2(false);
+        return;
+      }
+      if (s.hg && hw) howClose2();
       if (s.hg && s.hk && game(s.hg)) {
         if (!cur || cur.key !== s.hk) open_2(s.hg, s.hk, "phone");
         feed2();
@@ -1678,9 +1903,185 @@ const NET = (() => {
       const lead = p === pl[0];
       txt("lh", !h ? "Πού είναι η τηλεόραση;" : lead ? "Διάλεξε παιχνίδι" : "Είσαι μέσα");
       txt("lt", !h ? "Άνοιξε την Παρέα στη μεγάλη οθόνη και πάτα «Είμαι η τηλεόραση»." : lead ? "Μπήκες πρώτα, οπότε διαλέγεις για όλους. Περίμενε να μπουν και οι άλλοι." : "Παιχνίδι διαλέγει: " + pl[0].n + ". Κοίτα την τηλεόραση.");
-      $("gPh").hidden = $("rndP").hidden = !h || !lead;
-      [...$("gPh").children].forEach((b) => b.disabled = !enough(b.dataset.id, pl.length));
+      $("gPh").hidden = !howP && (!h || !lead);
+      $("rndP").hidden = howP || !h || !lead;
+      if (howP) {
+        txt("lh", "Ποιο να δούμε;");
+        txt("lt", "Πάτα ένα παιχνίδι για το demo του.");
+      }
+      [...$("gPh").children].forEach((b) => b.disabled = !howP && !enough(b.dataset.id, pl.length));
     }
+  }, howOpen2 = function(id, o = {}) {
+    howClose2();
+    const D = HD[id], g = game(id);
+    hw = { id, o, D, t: 0, last: performance.now(), step: -1, play: false, done: false };
+    const e = $("how");
+    e.className = o.mini ? "mini" : "";
+    e.hidden = false;
+    txt("hwh", g.n);
+    txt("hwn", "");
+    const B = $("hwb");
+    B.textContent = "";
+    (o.btn || []).forEach(([t, f, c], i) => {
+      const b = document.createElement("button");
+      b.textContent = t;
+      b.className = c || "";
+      b.onclick = () => f(b);
+      B.append(b);
+      if (!i) setTimeout(() => {
+        try {
+          b.focus({ preventScroll: true });
+        } catch (x) {
+        }
+      }, 30);
+    });
+    if (o.mini) {
+      txt("hwc", o.text || "");
+      return;
+    }
+    const S = $("hws");
+    S.textContent = "";
+    D.c.forEach(() => {
+      const i = document.createElement("i"), u = document.createElement("u");
+      i.append(u);
+      S.append(i);
+    });
+    txt("hwc", "");
+    const two = innerHeight > innerWidth && !document.body.classList.contains("host");
+    hw.v = [$("hv1"), ...two ? [$("hv2")] : []].map((p, i) => {
+      p.textContent = "";
+      const im = document.createElement("img"), v = document.createElement("video");
+      im.src = "img/" + id + ".jpg";
+      im.alt = "";
+      v.muted = true;
+      v.defaultMuted = true;
+      v.setAttribute("muted", "");
+      v.playsInline = true;
+      v.setAttribute("playsinline", "");
+      v.preload = "auto";
+      v.disablePictureInPicture = true;
+      p.append(im, v);
+      v.style.opacity = 0;
+      v.onplaying = () => {
+        v.style.opacity = 1;
+        if (hw && !i) hw.play = true;
+      };
+      let r = 0;
+      v.onerror = () => {
+        if (r++) return;
+        fetch(v.src).then((q) => q.blob()).then((b) => {
+          v.src = URL.createObjectURL(b);
+          go();
+        }).catch(() => {
+        });
+      };
+      const go = () => {
+        const q = v.play();
+        q && q.catch && q.catch(() => {
+        });
+      };
+      v.src = "how/" + id + ".mp4";
+      go();
+      return v;
+    });
+    hw.w = 4;
+    requestAnimationFrame(howTick2);
+  }, howFit2 = function() {
+    const p = $("hwp"), w = Math.floor(Math.min(p.clientWidth, p.clientHeight * 2.3333));
+    if (w > 0 && w !== hw.fw) {
+      hw.fw = w;
+      p.style.setProperty("--vw", w + "px");
+      p.style.setProperty("--vh", Math.round(w * 540 / 1260) + "px");
+    }
+  }, howClose2 = function() {
+    if (!hw) return;
+    (hw.v || []).forEach((v) => {
+      v.onerror = null;
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    });
+    ["hv1", "hv2"].forEach((i) => $(i).textContent = "");
+    hw = null;
+    $("how").hidden = true;
+  }, howTick2 = function(n) {
+    const h = hw;
+    if (!h || h.o.mini) return;
+    requestAnimationFrame(howTick2);
+    howFit2();
+    const dt = Math.min(0.1, (n - h.last) / 1e3 || 0);
+    h.last = n;
+    const v = h.v[0], D = h.D;
+    if (h.play) {
+      h.t = v.ended ? D.d : v.currentTime;
+      const b = h.v[1];
+      if (b && Math.abs(b.currentTime - v.currentTime) > 0.12 && b.readyState > 1) b.currentTime = v.currentTime;
+    } else if (h.w > 0) {
+      h.w -= dt;
+      if (h.w > 3.4) return;
+    } else h.t += dt;
+    let k = 0;
+    D.c.forEach((c, i) => {
+      if (h.t >= c[0] - 0.01) k = i;
+    });
+    if (k !== h.step) {
+      h.step = k;
+      const e = $("hwc");
+      e.textContent = D.c[k][1];
+      e.classList.remove("in");
+      void e.offsetWidth;
+      e.classList.add("in");
+    }
+    [...$("hws").children].forEach((i, j) => {
+      const a = D.c[j][0], b = j < D.c.length - 1 ? D.c[j + 1][0] : D.d;
+      i.firstChild.style.width = Math.max(0, Math.min(1, (h.t - a) / (b - a))) * 100 + "%";
+    });
+    if (h.t >= D.d - 0.06 && !h.done) {
+      h.done = true;
+      setTimeout(() => {
+        if (hw === h && h.o.end) h.o.end();
+      }, 700);
+    }
+  }, howView2 = function(id) {
+    if (!hasHow(id)) return;
+    howOpen2(id, { btn: [["Κατάλαβα", () => howClose2(), "main"], ["Ξανά", () => howView2(id)]] });
+  }, howTv2 = function(id, then) {
+    const go = () => {
+      howMark(id);
+      howClose2();
+      hwK = "";
+      send({ hw: "", hwk: "" });
+      then();
+    };
+    hwK = id + "-" + Date.now();
+    send({ hw: id, hwk: hwK });
+    howOpen2(id, { end: go, btn: [["Ξεκινάμε", go, "main"]] });
+    hw.go = go;
+    draw2();
+  }, howReady2 = function(pl) {
+    if (!hw || !hw.go || !hwK) return;
+    const r = pl.filter((p) => p.q.presence.hwr === hwK).length;
+    txt("hwn", r ? r + " από " + pl.length + " έτοιμοι" : "");
+    if (pl.length && r >= pl.length) hw.go();
+  }, howPhone2 = function(h) {
+    const s = h ? h.presence : {}, id = s.hw && hasHow(s.hw) ? s.hw : "";
+    if (!id) {
+      if (hw && hw.o.k) howClose2();
+      return false;
+    }
+    if (hw && hw.o.k === s.hwk) return true;
+    const np = s.np && !(typeof LOC !== "undefined" && LOC);
+    howOpen2(id, { k: s.hwk, mini: !np, text: np ? "" : s.np ? "Δες από πάνω πώς παίζεται." : "Δες στην τηλεόραση πώς παίζεται.", btn: [["Το ’πιασα", (b) => {
+      b.disabled = true;
+      b.textContent = "Περίμενε τους άλλους";
+      send({ hwr: s.hwk });
+    }, "main"]] });
+    return true;
+  }, howPick2 = function(v) {
+    howP = v;
+    ["hwT", "hwL", "hwS"].forEach((i) => txt(i, v ? "Πίσω στα παιχνίδια" : "Πώς παίζονται;"));
+    if (mode === "tv" || mode === "phone") draw2();
+    else txt("soh", v ? "Ποιο να δούμε;" : "Τι παίζουμε;");
   }, ranks2 = function(id, s) {
     const pl = players2(), L = (Array.isArray(s.pl) ? s.pl : []).map((p) => ({ p, q: pl.find((q) => q.peer === p.p) })).filter((o) => o.q);
     if (L.length < 2) return [];
@@ -1817,7 +2218,7 @@ const NET = (() => {
     f.src = "g/" + cur.id + ".html";
     $("vw").append(f, i);
   };
-  var players = players2, cards = cards2, open_ = open_2, close_ = close_2, feed = feed2, count = count2, drawQr = drawQr2, goTv = goTv2, startTv = startTv2, lobbyTv = lobbyTv2, goPhone = goPhone2, enter = enter2, draw = draw2, ranks = ranks2, night = night2, confetti = confetti2, goHost = goHost2, dropV = dropV2, openV = openV2;
+  var players = players2, cards = cards2, open_ = open_2, close_ = close_2, feed = feed2, count = count2, drawQr = drawQr2, goTv = goTv2, startTv = startTv2, lobbyTv = lobbyTv2, goPhone = goPhone2, enter = enter2, draw = draw2, howOpen = howOpen2, howFit = howFit2, howClose = howClose2, howTick = howTick2, howView = howView2, howTv = howTv2, howReady = howReady2, howPhone = howPhone2, howPick = howPick2, ranks = ranks2, night = night2, confetti = confetti2, goHost = goHost2, dropV = dropV2, openV = openV2;
   const URL_ = location.href.split("#")[0].split("?")[0].replace(/index\.html$/, "");
   const GAMES = [
     { id: "tilefono", n: "Χαλασμένο τηλέφωνο", s: "Γράψε, ζωγράφισε, μάντεψε. Από 3 άτομα", h: "Γράφεις μια φράση, ο επόμενος τη ζωγραφίζει, ο άλλος μαντεύει τι βλέπει.", min: 3 }
@@ -1845,10 +2246,15 @@ const NET = (() => {
   const send = (o) => room && room.presence(o).catch(() => {
   });
   const tvPeer = () => peers.filter((q) => q.presence && q.presence.hr === "tv").sort((a, b) => num(a.presence.ht) - num(b.presence.ht))[0], mine = () => (peers.find((q) => q.sameTab) || {}).peer;
-  cards2($("gTv"), (id) => startTv2(id));
-  cards2($("gSo"), (id) => open_2(id, "solo", "solo"));
+  cards2($("gTv"), (id) => howP ? howView2(id) : startTv2(id));
+  cards2($("gSo"), (id) => howP ? howView2(id) : hasHow(id) && !hwSeen[id] ? howOpen2(id, { end: () => soloGo(id), btn: [["Ξεκινάμε", () => soloGo(id), "main"]] }) : open_2(id, "solo", "solo"));
+  const soloGo = (id) => {
+    howMark(id);
+    howClose2();
+    open_2(id, "solo", "solo");
+  };
   GAMES.filter((g) => g.min).forEach((g) => $("gSo").querySelector("[data-id=" + g.id + "]").remove());
-  cards2($("gPh"), (id) => send({ pk: { id, c: ++pick } }));
+  cards2($("gPh"), (id) => howP ? howView2(id) : send({ pk: { id, c: ++pick } }));
   ["tilefono"].forEach((id) => {
     const i = document.createElement("img");
     i.src = "img/" + id + ".jpg";
@@ -1938,6 +2344,16 @@ const NET = (() => {
     editing = true;
     draw2();
   };
+  const HD = window.HOWD || {}, hasHow = (id) => !!HD[id], hwSeen = load(sessionStorage, "havales-how") || {}, HB = typeof HUBBASE === "string" ? HUBBASE : "";
+  let hw = null, howP = false, hwK = "";
+  const howMark = (id) => {
+    hwSeen[id] = 1;
+    save(sessionStorage, "havales-how", hwSeen);
+  };
+  ["hwT", "hwL", "hwS"].forEach((i) => {
+    $(i).onclick = () => howPick2(!howP);
+    $(i).hidden = !Object.keys(HD).length;
+  });
   $("bTv").onclick = goTv2;
   $("bPh").onclick = () => goPhone2("");
   $("bSo").onclick = () => {
@@ -1985,6 +2401,17 @@ const NET = (() => {
   addEventListener("popstate", () => {
     if (cur && cur.m !== "phone") exit();
   });
+  addEventListener("keydown", (e) => {
+    if (!cur && hw && !hw.o.k && back(e)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (hw.go) {
+        hwK = "";
+        howClose2();
+        send({ hw: "", hwk: "" });
+      } else howClose2();
+    }
+  }, true);
   const back = (e) => ["Escape", "GoBack", "BrowserBack", "XF86Back"].includes(e.key) || [461, 10009].includes(e.keyCode);
   addEventListener("keydown", (e) => {
     if (cur && back(e)) {
@@ -2140,7 +2567,7 @@ const NET = (() => {
   draw2 = function() {
     draw0();
     if (mode === "tv") {
-      if (party) setV(share(cur && cur.id, cur && cur.s));
+      if (party) setV(hw && hw.go ? 0.62 : share(cur && cur.id, cur && cur.s));
     }
     if (mode === "phone" && !LOC) {
       const h = tvPeer(), s = h && h.presence;
@@ -2161,7 +2588,7 @@ const NET = (() => {
     if (mode === "phone") {
       {
         const h2 = tvPeer(), pl = players2(), a = pl[0];
-        if (h2 && h2.presence.np && !$("lob").hidden && a && a.peer !== mine()) txt("lt", "Παιχνίδι διαλέγει: " + a.n + ".");
+        if (!howP && h2 && h2.presence.np && !$("lob").hidden && a && a.peer !== mine()) txt("lt", "Παιχνίδι διαλέγει: " + a.n + ".");
       }
       openV2();
       const h = tvPeer(), d = h && h.presence.nt, id = me.id, l = d && d.l || [], x = l.find((x2) => x2[0] === id), r = x ? l.filter((q) => q[3] > x[3]).length + 1 : 0;
